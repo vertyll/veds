@@ -4,9 +4,9 @@ java = "25"
 
 ktlint-plugin = "14.2.0"
 ktlint-engine = "1.8.0"
-detekt-plugin = "2.0.0-alpha.6"
+detekt-plugin = "2.0.0-alpha.7"
 dokka-plugin = "2.3.0"
-kotlin = "2.4.10"
+kotlin = "2.4.21"
 
 testcontainers = "2.0.5"
 avro = "1.12.2"

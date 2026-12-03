@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test
 import kotlin.test.assertFailsWith
 
 class VersionGuardTest {
-    private class Mismatch : RuntimeException()
+    class Mismatch : RuntimeException()
 
     @Test
     fun `passes when the versions agree`() {

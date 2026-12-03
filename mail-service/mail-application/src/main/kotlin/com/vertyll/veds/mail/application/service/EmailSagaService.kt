@@ -130,18 +130,18 @@ class EmailSagaService(
             logger.error("Failed to publish feedback event for saga $originSagaId", e)
         }
     }
-}
 
-private data class SentEmail(
-    val to: String,
-    val subject: String,
-    val originalEventId: String,
-)
+    private data class SentEmail(
+        val to: String,
+        val subject: String,
+        val originalEventId: String,
+    )
 
-private sealed interface EmailOutcome {
-    data object Sent : EmailOutcome
+    private sealed interface EmailOutcome {
+        data object Sent : EmailOutcome
 
-    data class Failed(
-        val reason: String,
-    ) : EmailOutcome
+        data class Failed(
+            val reason: String,
+        ) : EmailOutcome
+    }
 }

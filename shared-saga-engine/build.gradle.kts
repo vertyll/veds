@@ -15,8 +15,6 @@ plugins {
     alias(libs.plugins.sonarqube)
 }
 
-val kotlinVersion = libs.versions.kotlin.get()
-
 group = "com.vertyll.veds"
 version = "0.0.1-SNAPSHOT"
 description = "Saga orchestration engine, compensation and the JPA flavour of its ports"
@@ -75,10 +73,11 @@ dependencies {
     testImplementation(libs.bundles.test.common)
 }
 
-configurations.matching { it.name.startsWith("ktlint") }.configureEach {
+// ktlint and detekt run on the Kotlin compiler they declare, which the Spring Boot BOM would raise to the project's Kotlin.
+configurations.matching { it.name.startsWith("ktlint") || it.name == "detekt" }.configureEach {
     resolutionStrategy.eachDependency {
         if (requested.group == "org.jetbrains.kotlin") {
-            useVersion(kotlinVersion)
+            requested.version?.let(::useVersion)
         }
     }
 }

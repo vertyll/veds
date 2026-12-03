@@ -20,13 +20,9 @@ description = "Mail Microservice"
 extra["author"] = "Mikołaj Gawron"
 extra["email"] = "gawrmiko@gmail.com"
 
-val kotlinVersion = libs.versions.kotlin.get()
-
 allprojects {
     group = rootProject.group
     version = rootProject.version
-
-    extra["kotlin.version"] = kotlinVersion
 
     repositories {
         mavenCentral()
@@ -64,10 +60,13 @@ subprojects {
         }
     }
 
-    configurations.matching { it.name.startsWith("ktlint") }.configureEach {
-        resolutionStrategy.eachDependency {
-            if (requested.group == "org.jetbrains.kotlin") {
-                useVersion(kotlinVersion)
+    // ktlint and detekt run on the Kotlin compiler they declare, which the Spring Boot BOM would raise to the project's Kotlin.
+    plugins.withId(rootProject.libs.plugins.spring.dependency.management.get().pluginId) {
+        configurations.matching { it.name.startsWith("ktlint") || it.name == "detekt" }.configureEach {
+            resolutionStrategy.eachDependency {
+                if (requested.group == "org.jetbrains.kotlin") {
+                    requested.version?.let(::useVersion)
+                }
             }
         }
     }

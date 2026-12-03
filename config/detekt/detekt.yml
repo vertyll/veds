@@ -29,8 +29,6 @@ complexity:
     ignoreDefaultParameters: true
   NamedArguments:
     active: false
-  ReplaceSafeCallChainWithRun:
-    active: false
   TooManyFunctions:
     active: false
 
@@ -68,14 +66,22 @@ potential-bugs:
   LateinitUsage:
     active: true
     ignoreAnnotated: ['PersistenceContext']
-  MissingUseCall:
-    active: true
-    ignoreClass: ['java.io.ByteArrayInputStream', 'java.io.ByteArrayOutputStream', 'org.springframework.context.ConfigurableApplicationContext']
   NullableToStringCall:
     active: false
   UnnamedParameterUse:
     active: true
     excludes: ['**/test/**']
+
+standard-library:
+  active: true
+  MissingUseCall:
+    active: true
+    ignoreClass: ['java.io.ByteArrayInputStream', 'java.io.ByteArrayOutputStream', 'org.springframework.context.ConfigurableApplicationContext']
+  MultilineRawStringIndentation:
+    active: true
+    indentSize: 0
+  ReplaceSafeCallChainWithRun:
+    active: false
 
 style:
   active: true
@@ -95,9 +101,6 @@ style:
   ForbiddenVoid:
     active: true
     ignoreUsageInGenerics: true
-  MultilineRawStringIndentation:
-    active: true
-    indentSize: 0
   MaxLineLength:
     active: true
     maxLineLength: 140
@@ -121,3 +124,6 @@ style:
 
 coroutines:
   active: true
+  # It asks every exception to implement StackTraceRecoverable, an experimental API.
+  MissingStackTraceRecoverable:
+    active: false

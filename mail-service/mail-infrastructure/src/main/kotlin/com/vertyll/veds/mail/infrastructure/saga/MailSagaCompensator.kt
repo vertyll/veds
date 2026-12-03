@@ -21,8 +21,8 @@ internal class MailSagaCompensator : SagaCompensator<SagaJpaEntity, SagaStepJpaE
                 SagaStepNames.SEND_EMAIL.value -> {
                     val p = context.readStepPayload(step.payload)
                     MailCompensationCommand.LogEmailCompensation(
-                        emailId = requireNotNull(p["emailId"]?.toString()) { "Missing 'emailId' in step ${step.id}" },
-                        to = requireNotNull(p["to"]?.toString()) { "Missing 'to' in step ${step.id}" },
+                        emailId = requireNotNull(p["emailId"]) { "Missing 'emailId' in step ${step.id}" }.toString(),
+                        to = requireNotNull(p["to"]) { "Missing 'to' in step ${step.id}" }.toString(),
                     )
                 }
 
@@ -36,7 +36,7 @@ internal class MailSagaCompensator : SagaCompensator<SagaJpaEntity, SagaStepJpaE
                 SagaStepNames.TEMPLATE_UPDATE.value -> {
                     val p = context.readStepPayload(step.payload)
                     MailCompensationCommand.LogTemplateCompensation(
-                        templateName = requireNotNull(p["templateName"]?.toString()) { "Missing 'templateName' in step ${step.id}" },
+                        templateName = requireNotNull(p["templateName"]) { "Missing 'templateName' in step ${step.id}" }.toString(),
                     )
                 }
 
