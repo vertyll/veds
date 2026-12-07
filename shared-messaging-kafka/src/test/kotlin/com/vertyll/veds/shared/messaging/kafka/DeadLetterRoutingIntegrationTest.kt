@@ -18,8 +18,7 @@ import org.springframework.kafka.listener.CommonErrorHandler
 import org.springframework.kafka.listener.ContainerProperties
 import org.springframework.kafka.listener.KafkaMessageListenerContainer
 import org.springframework.kafka.listener.MessageListener
-import org.testcontainers.kafka.KafkaContainer
-import org.testcontainers.utility.DockerImageName
+import org.testcontainers.kafka.ConfluentKafkaContainer
 import java.time.Duration
 import java.util.Properties
 import java.util.concurrent.atomic.AtomicInteger
@@ -37,12 +36,13 @@ import kotlin.test.assertTrue
  */
 @Tag("integration")
 class DeadLetterRoutingIntegrationTest {
-    private val kafka: KafkaContainer =
-        KafkaContainer(
-            DockerImageName.parse("apache/kafka-native:4.4.0"),
-        ).withStartupTimeout(Duration.ofMinutes(2)).withStartupAttempts(3).apply {
-            start()
-        }
+    private val kafka: ConfluentKafkaContainer =
+        ConfluentKafkaContainer(TestcontainersConfiguration.KAFKA_IMAGE)
+            .withStartupTimeout(Duration.ofMinutes(2))
+            .withStartupAttempts(3)
+            .apply {
+                start()
+            }
 
     private fun producerFactory() =
         DefaultKafkaProducerFactory<String, ByteArray>(

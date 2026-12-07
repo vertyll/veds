@@ -34,6 +34,8 @@ Two of these are worth calling out because they protect properties that are easy
 ## Integration tests
 
 `IntegrationTestBase` starts one PostgreSQL and one Kafka container for the whole module.
+Each build's `TestcontainersConfiguration` names the images its tests start, at the tags `docker-compose.local.yml` and
+the cluster run, so the tests exercise the same PostgreSQL, Kafka and Redis; a version change updates all three.
 It injects both addresses into the `test` profile, so no test resource points at a fixed host. That profile also
 takes a fresh consumer group per run, so one run never replays another's offsets, and shortens the saga timeouts
 enough that a watchdog test does not wait on the production cooldown.
