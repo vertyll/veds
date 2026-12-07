@@ -13,11 +13,6 @@ dependencyManagement {
                 .get()
                 .toString(),
         )
-        mavenBom(
-            libs.testcontainers.bom
-                .get()
-                .toString(),
-        )
     }
 }
 
@@ -34,10 +29,8 @@ dependencies {
     implementation(libs.bundles.spring.boot.common)
     implementation(libs.bundles.spring.boot.webmvc.security)
     implementation(libs.springdoc.openapi.starter.webmvc.ui)
-    implementation(libs.spring.boot.starter.flyway) {
-        exclude(group = "org.flywaydb", module = "flyway-core")
-    }
-    implementation(libs.bundles.flyway)
+    implementation(libs.spring.boot.starter.flyway)
+    implementation(libs.flyway.database.postgresql)
 
     runtimeOnly(libs.postgresql)
 

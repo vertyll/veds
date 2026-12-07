@@ -10,7 +10,6 @@ detekt-plugin = "2.0.0-alpha.7"
 kotlin = "2.4.21"
 
 springdoc = "3.2.1"
-testcontainers = "2.0.5"
 springframework-cloud = "2026.0.0"
 
 [libraries]
@@ -37,7 +36,7 @@ jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" 
 
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
 kotlin-stdlib-jdk8 = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8" }
-kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version.ref = "kotlin" }
+kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5" }
 
 kotlinx-coroutines-reactor = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-reactor" }
 reactor-kotlin-extensions = { module = "io.projectreactor.kotlin:reactor-kotlin-extensions" }
@@ -57,7 +56,6 @@ testcontainers-kafka = { module = "org.testcontainers:testcontainers-kafka" }
 
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
 spring-cloud-dependencies = { module = "org.springframework.cloud:spring-cloud-dependencies", version.ref = "springframework-cloud" }
-testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }

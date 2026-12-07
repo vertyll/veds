@@ -42,11 +42,6 @@ dependencyManagement {
                 .get()
                 .toString(),
         )
-        mavenBom(
-            libs.testcontainers.bom
-                .get()
-                .toString(),
-        )
     }
 }
 

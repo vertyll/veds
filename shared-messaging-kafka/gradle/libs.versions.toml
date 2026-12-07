@@ -10,7 +10,6 @@ detekt-plugin = "2.0.0-alpha.7"
 dokka-plugin = "2.3.0"
 kotlin = "2.4.21"
 
-testcontainers = "2.0.5"
 avro = "1.12.2"
 confluent = "8.4.1"
 
@@ -33,7 +32,7 @@ confluent-kafka-avro-serializer = { module = "io.confluent:kafka-avro-serializer
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
 kotlin-stdlib-jdk8 = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8" }
 
-kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version.ref = "kotlin" }
+kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5" }
 spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
 spring-boot-testcontainers = { module = "org.springframework.boot:spring-boot-testcontainers" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
@@ -47,7 +46,6 @@ postgresql = { module = "org.postgresql:postgresql" }
 springframework-web = { module = "org.springframework:spring-web" }
 
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
-testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version.ref = "testcontainers" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
