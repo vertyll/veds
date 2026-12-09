@@ -18,7 +18,7 @@ internal class TestcontainersConfiguration {
 
     private companion object {
         // Kept equal to docker-compose.local.yml and the deployment.
-        private const val REDIS_IMAGE = "redis:8.12.1-alpine"
+        private const val REDIS_IMAGE = "redis:8.12.2-alpine"
         private const val REDIS_PORT = 6379
     }
 }
