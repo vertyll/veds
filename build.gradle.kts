@@ -1,5 +1,7 @@
 plugins {
     base
+    // ktlint-gradle needs the Kotlin Gradle plugin's classes, though this build compiles no Kotlin.
+    alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.ktlint)
 }
 
