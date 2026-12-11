@@ -1,5 +1,5 @@
 [versions]
-ktlint-plugin = "15.0.0"
+ktlint-plugin = "15.0.1"
 ktlint-engine = "1.8.0"
 kotlin = "2.4.21"
 
