@@ -12,6 +12,7 @@ class KeycloakJwtAuthenticationConverterTest {
     private val properties =
         SharedKeycloakProperties(
             serverUrl = "http://localhost:9000",
+            backchannelServerUrl = "http://localhost:9000",
             realm = "veds",
             adminClientId = "veds-service-account",
             adminClientSecret = "",

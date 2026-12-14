@@ -21,9 +21,12 @@ import org.springframework.validation.annotation.Validated
 @ConfigurationProperties(prefix = "application.shared.keycloak")
 @Validated
 data class SharedKeycloakProperties(
-    /** Base URL of the Keycloak server. */
+    /** Base URL of the Keycloak server, as browsers and token issuers know it. */
     @field:NotBlank
     val serverUrl: String,
+    /** Base URL the services reach Keycloak at for admin calls, inside the cluster in production. */
+    @field:NotBlank
+    val backchannelServerUrl: String,
     /** Realm every service authenticates against. */
     @field:NotBlank
     val realm: String,

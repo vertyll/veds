@@ -23,7 +23,7 @@ internal class KeycloakIdentityProviderAdapter(
     private val keycloak by lazy {
         KeycloakBuilder
             .builder()
-            .serverUrl(sharedConfig.serverUrl)
+            .serverUrl(sharedConfig.backchannelServerUrl)
             .realm(sharedConfig.realm)
             .clientId(sharedConfig.adminClientId)
             .clientSecret(sharedConfig.adminClientSecret)

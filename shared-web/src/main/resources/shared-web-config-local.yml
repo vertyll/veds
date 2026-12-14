@@ -10,6 +10,7 @@ application:
   shared:
     keycloak:
       server-url: http://localhost:9000
+      backchannel-server-url: http://localhost:9000
       realm: veds
       admin-client-id: veds-service-account
       admin-client-secret: "**********"
