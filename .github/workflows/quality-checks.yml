@@ -25,6 +25,10 @@ jobs:
   ktlint:
     name: ktlint
     runs-on: ${{ inputs.runner }}
+    env:
+      NEXUS_MIRROR_URL: https://nexus.vertyll.dev/repository/maven-public/
+      NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+      NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
 
     steps:
       - name: Checkout repository
@@ -38,6 +42,10 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+
+      - name: Use the Nexus mirror
+        if: env.NEXUS_USERNAME != ''
+        run: install -D -m 0644 "$GITHUB_WORKSPACE/.github/nexus-mirror.init.gradle.kts" ~/.gradle/init.d/nexus-mirror.init.gradle.kts
 
       - name: ktlint
         working-directory: ${{ inputs.service }}
@@ -56,6 +64,10 @@ jobs:
   detekt:
     name: detekt
     runs-on: ${{ inputs.runner }}
+    env:
+      NEXUS_MIRROR_URL: https://nexus.vertyll.dev/repository/maven-public/
+      NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+      NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
 
     steps:
       - name: Checkout repository
@@ -69,6 +81,10 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+
+      - name: Use the Nexus mirror
+        if: env.NEXUS_USERNAME != ''
+        run: install -D -m 0644 "$GITHUB_WORKSPACE/.github/nexus-mirror.init.gradle.kts" ~/.gradle/init.d/nexus-mirror.init.gradle.kts
 
       - name: detekt
         working-directory: ${{ inputs.service }}
@@ -87,6 +103,10 @@ jobs:
   test:
     name: Test
     runs-on: ${{ inputs.runner }}
+    env:
+      NEXUS_MIRROR_URL: https://nexus.vertyll.dev/repository/maven-public/
+      NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+      NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
 
     steps:
       - name: Checkout repository
@@ -102,6 +122,10 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+
+      - name: Use the Nexus mirror
+        if: env.NEXUS_USERNAME != ''
+        run: install -D -m 0644 "$GITHUB_WORKSPACE/.github/nexus-mirror.init.gradle.kts" ~/.gradle/init.d/nexus-mirror.init.gradle.kts
 
       - name: Test
         working-directory: ${{ inputs.service }}
@@ -128,6 +152,10 @@ jobs:
     name: Hexagonal
     if: ${{ inputs.hexagonal }}
     runs-on: ${{ inputs.runner }}
+    env:
+      NEXUS_MIRROR_URL: https://nexus.vertyll.dev/repository/maven-public/
+      NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+      NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
 
     steps:
       - name: Checkout repository
@@ -141,6 +169,10 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+
+      - name: Use the Nexus mirror
+        if: env.NEXUS_USERNAME != ''
+        run: install -D -m 0644 "$GITHUB_WORKSPACE/.github/nexus-mirror.init.gradle.kts" ~/.gradle/init.d/nexus-mirror.init.gradle.kts
 
       - name: No framework on the application layer's classpath
         working-directory: ${{ inputs.service }}
