@@ -73,8 +73,8 @@ class KafkaOutboxProcessor(
         val claimed =
             dispatchTx.claimBatch(
                 maxRetries = properties.maxRetries,
-                retriableBefore = now.minus(properties.retryCooldown),
-                stuckBefore = now.minus(properties.stuckThreshold),
+                retriableBefore = now - properties.retryCooldown,
+                stuckBefore = now - properties.stuckThreshold,
                 batchSize = properties.batchSize,
             )
         if (claimed.isEmpty()) return

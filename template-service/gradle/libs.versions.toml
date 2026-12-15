@@ -5,11 +5,11 @@ java = "25"
 spring-boot = "4.2.0"
 spring-dependency-management = "1.1.7"
 ktlint-plugin = "15.0.1"
-ktlint-engine = "1.8.0"
-detekt-plugin = "2.0.0-alpha.7"
+ktlint-engine = "2.0.0"
+detekt-plugin = "2.0.0-alpha.8"
 kotlin = "2.4.21"
 
-springdoc = "3.2.1"
+springdoc = "3.3.0"
 # The application modules do not import the Spring Boot BOM, so JUnit keeps its own version.
 junit-jupiter = "6.1.3"
 

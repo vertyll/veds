@@ -47,9 +47,9 @@ internal class TaskController(
     private val taskCommands: TaskCommandUseCase,
     private val taskQueries: TaskQueryUseCase,
 ) {
+    // Each request parameter is bound and documented on its own, as the endpoint's contract.
     @GetMapping("/project/{projectId}")
     @Operation(summary = "List tasks in a project")
-    // Each request parameter is bound and documented on its own, as the endpoint's contract.
     @Suppress("LongParameterList")
     fun getTasks(
         @AuthenticationPrincipal jwt: Jwt,

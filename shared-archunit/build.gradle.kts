@@ -33,7 +33,7 @@ dependencies {
     implementation(libs.kotlin.stdlib.jdk8)
 }
 
-// ktlint and detekt run on the Kotlin compiler they declare, which the Spring Boot BOM would raise to the project's Kotlin.
+// ktlint and detekt run on the Kotlin compiler they declare, which the Spring Boot BOM would replace with the Kotlin it manages.
 configurations.matching { it.name.startsWith("ktlint") || it.name == "detekt" }.configureEach {
     resolutionStrategy.eachDependency {
         if (requested.group == "org.jetbrains.kotlin") {

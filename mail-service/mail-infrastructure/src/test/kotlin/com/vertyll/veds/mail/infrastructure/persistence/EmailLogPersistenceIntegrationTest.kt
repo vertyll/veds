@@ -49,9 +49,9 @@ internal class EmailLogPersistenceIntegrationTest(
 
     @Test
     fun `sent logs are found and counted by when they went out`() {
-        val before = Instant.now().minus(Duration.ofMinutes(1))
+        val before = Instant.now() - Duration.ofMinutes(1)
         val sent = logs.save(log("sent@example.com").markAsSent())
-        val after = Instant.now().plus(Duration.ofMinutes(1))
+        val after = Instant.now() + Duration.ofMinutes(1)
 
         assertTrue(logs.findBySentAtBetween(before, after).any { it.id == sent.id })
         assertTrue(logs.countByStatusAndSentAtBetween(EmailStatus.SENT, before, after) >= 1)

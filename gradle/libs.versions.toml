@@ -1,6 +1,6 @@
 [versions]
 ktlint-plugin = "15.0.1"
-ktlint-engine = "1.8.0"
+ktlint-engine = "2.0.0"
 kotlin = "2.4.21"
 
 [plugins]

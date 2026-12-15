@@ -45,7 +45,7 @@ internal class SagaWatchdogTest {
             type = "CreateProject",
             status = status,
             payload = "{}",
-            updatedAt = Instant.now().minus(idleFor),
+            updatedAt = Instant.now() - idleFor,
         ),
     )
 

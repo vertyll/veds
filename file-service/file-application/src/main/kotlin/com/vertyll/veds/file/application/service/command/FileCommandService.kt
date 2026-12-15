@@ -134,7 +134,7 @@ class FileCommandService(
     }
 
     override fun purgeAbandonedUploads(): Int {
-        val abandoned = fileRepository.findAbandoned(UploadStatus.PENDING, Instant.now().minus(ABANDONED_AFTER))
+        val abandoned = fileRepository.findAbandoned(UploadStatus.PENDING, Instant.now() - ABANDONED_AFTER)
         if (abandoned.isEmpty()) return 0
 
         abandoned.forEach { file ->

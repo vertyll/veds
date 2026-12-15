@@ -72,11 +72,11 @@ internal class SingleFlightRefreshTokenProvider(
 
     private fun expiresSoon(accessToken: OAuth2AccessToken): Boolean {
         val expiresAt = accessToken.expiresAt ?: return false
-        return !clock.instant().isBefore(expiresAt.minus(CLOCK_SKEW))
+        return !clock.instant().isBefore(expiresAt - CLOCK_SKEW)
     }
 
     private fun forgetOldRefreshes() {
-        val oldest = clock.instant().minus(REUSE_WINDOW)
+        val oldest = clock.instant() - REUSE_WINDOW
         refreshes.values.removeIf { it.startedAt.isBefore(oldest) }
     }
 

@@ -46,7 +46,7 @@ internal class S3ObjectStorageAdapter(
 
         return PresignedUrl(
             url = presigned.url().toString(),
-            expiresAt = Instant.now().plus(properties.uploadUrlValidity),
+            expiresAt = Instant.now() + properties.uploadUrlValidity,
         )
     }
 
@@ -75,7 +75,7 @@ internal class S3ObjectStorageAdapter(
 
         return PresignedUrl(
             url = presigned.url().toString(),
-            expiresAt = Instant.now().plus(properties.downloadUrlValidity),
+            expiresAt = Instant.now() + properties.downloadUrlValidity,
         )
     }
 

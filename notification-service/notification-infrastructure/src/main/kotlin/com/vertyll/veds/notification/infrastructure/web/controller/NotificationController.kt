@@ -39,9 +39,9 @@ internal class NotificationController(
     private val commands: NotificationCommandUseCase,
     private val queries: NotificationQueryUseCase,
 ) {
+    // Each request parameter is bound and documented on its own, as the endpoint's contract.
     @GetMapping
     @Operation(summary = "List the caller's notifications")
-    // Each request parameter is bound and documented on its own, as the endpoint's contract.
     @Suppress("LongParameterList")
     fun list(
         @AuthenticationPrincipal jwt: Jwt,

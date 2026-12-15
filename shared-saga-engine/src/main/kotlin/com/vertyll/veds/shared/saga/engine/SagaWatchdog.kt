@@ -43,7 +43,7 @@ open class SagaWatchdog<S : Saga<S>, T : SagaStep<T>>(
     }
 
     private fun timeoutAwaitingResponseSagas() {
-        val cutoff = Instant.now().minus(properties.awaitResponseTimeout)
+        val cutoff = Instant.now() - properties.awaitResponseTimeout
         val timedOut =
             sagaRepository.findByStatusInAndUpdatedAtBefore(
                 statuses = listOf(SagaStatus.AWAITING_RESPONSE),
@@ -62,7 +62,7 @@ open class SagaWatchdog<S : Saga<S>, T : SagaStep<T>>(
     }
 
     private fun retryStuckCompensations() {
-        val cutoff = Instant.now().minus(properties.compensationRetryCooldown)
+        val cutoff = Instant.now() - properties.compensationRetryCooldown
         val candidates =
             sagaRepository.findByStatusInAndUpdatedAtBefore(
                 statuses = listOf(SagaStatus.COMPENSATING, SagaStatus.COMPENSATION_FAILED),

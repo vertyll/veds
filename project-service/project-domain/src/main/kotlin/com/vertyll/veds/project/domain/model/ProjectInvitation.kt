@@ -17,7 +17,7 @@ data class ProjectInvitation(
     val inviterId: UUID,
     val roleId: UUID,
     val status: InvitationStatus = InvitationStatus.PENDING,
-    val expiresAt: Instant = Instant.now().plus(DEFAULT_VALIDITY),
+    val expiresAt: Instant = Instant.now() + DEFAULT_VALIDITY,
     val createdAt: Instant = Instant.now(),
     val updatedAt: Instant = Instant.now(),
     val version: Long? = null,

@@ -71,9 +71,9 @@ internal class ProjectStatusController(
         return ResponseEntity.status(HttpStatus.CREATED).body(status)
     }
 
+    // Each request parameter is bound and documented on its own, as the endpoint's contract.
     @PutMapping("/{statusId}")
     @Operation(summary = "Update a status")
-    // Each request parameter is bound and documented on its own, as the endpoint's contract.
     @Suppress("LongParameterList")
     fun updateStatus(
         @AuthenticationPrincipal jwt: Jwt,
