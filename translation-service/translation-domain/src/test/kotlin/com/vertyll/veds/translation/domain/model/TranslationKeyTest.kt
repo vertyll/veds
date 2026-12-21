@@ -5,11 +5,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class TranslationKeyTest {
-    private fun key() = TranslationKey(key = "project.not_found", sourceService = PROJECT_SERVICE)
+    private fun key() = TranslationKey(key = "project.not_found", sourceService = PROJECT_MANAGEMENT_SERVICE)
 
     @Test
     fun `the owning service may re-declare its own key`() {
-        val updated = key().redeclaredBy(PROJECT_SERVICE, "Raised when a project id is unknown")
+        val updated = key().redeclaredBy(PROJECT_MANAGEMENT_SERVICE, "Raised when a project id is unknown")
 
         assertEquals("Raised when a project id is unknown", updated.description)
     }
@@ -21,18 +21,18 @@ class TranslationKeyTest {
 
     @Test
     fun `re-declaring without a description keeps the existing one`() {
-        val described = key().redeclaredBy(PROJECT_SERVICE, "Original")
-        val again = described.redeclaredBy(PROJECT_SERVICE, null)
+        val described = key().redeclaredBy(PROJECT_MANAGEMENT_SERVICE, "Original")
+        val again = described.redeclaredBy(PROJECT_MANAGEMENT_SERVICE, null)
 
         assertEquals("Original", again.description)
     }
 
     @Test
     fun `rejects a key that is not dotted lower case`() {
-        assertFailsWith<IllegalArgumentException> { TranslationKey("ProjectNotFound", PROJECT_SERVICE) }
-        assertFailsWith<IllegalArgumentException> { TranslationKey("project", PROJECT_SERVICE) }
-        assertFailsWith<IllegalArgumentException> { TranslationKey("", PROJECT_SERVICE) }
+        assertFailsWith<IllegalArgumentException> { TranslationKey("ProjectNotFound", PROJECT_MANAGEMENT_SERVICE) }
+        assertFailsWith<IllegalArgumentException> { TranslationKey("project", PROJECT_MANAGEMENT_SERVICE) }
+        assertFailsWith<IllegalArgumentException> { TranslationKey("", PROJECT_MANAGEMENT_SERVICE) }
     }
 }
 
-private const val PROJECT_SERVICE = "project-management-service"
+private const val PROJECT_MANAGEMENT_SERVICE = "project-management-service"

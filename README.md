@@ -39,7 +39,7 @@ flowchart LR
     garage[("Garage<br/>object storage")]
     smtp["SMTP server"]
 
-    subgraph services["Services, each with its own PostgreSQL database"]
+    subgraph services["Services"]
         iam["iam-service<br/>users, roles, permissions"]
         pm["project-management-service<br/>projects and tasks"]
         notification["notification-service<br/>notifications and STOMP push"]
@@ -48,12 +48,27 @@ flowchart LR
         translation["translation-service<br/>translation catalog"]
     end
 
+    subgraph databases["PostgreSQL, one database per service"]
+        iamDb[("iam_service")]
+        pmDb[("project_management_service")]
+        notificationDb[("notification_service")]
+        fileDb[("file_service")]
+        mailDb[("mail_service")]
+        translationDb[("translation_service")]
+    end
+
     browser -->|session cookie| gateway
     gateway -->|sign-in, token exchange| keycloak
     gateway --> redis
     gateway -->|token exchanged per service| iam & pm & notification & file & mail & translation
     iam -->|admin API| keycloak
     iam & pm & notification & file & mail <-->|events through the outbox| kafka
+    iam --> iamDb
+    pm --> pmDb
+    notification --> notificationDb
+    file --> fileDb
+    mail --> mailDb
+    translation --> translationDb
     file --> garage
     browser -.->|pre-signed URL| garage
     mail --> smtp

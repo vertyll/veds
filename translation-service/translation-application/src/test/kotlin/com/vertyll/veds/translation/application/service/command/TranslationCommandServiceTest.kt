@@ -8,8 +8,8 @@ import com.vertyll.veds.translation.application.InMemoryKeyRepository
 import com.vertyll.veds.translation.application.InMemoryLanguageRepository
 import com.vertyll.veds.translation.application.InMemoryValueRepository
 import com.vertyll.veds.translation.application.POLISH
+import com.vertyll.veds.translation.application.PROJECT_MANAGEMENT_SERVICE
 import com.vertyll.veds.translation.application.PROJECT_NOT_FOUND_KEY
-import com.vertyll.veds.translation.application.PROJECT_SERVICE
 import com.vertyll.veds.translation.application.SilentLogger
 import com.vertyll.veds.translation.application.command.CatalogueEntryCommand
 import com.vertyll.veds.translation.application.command.ClearOverrideCommand
@@ -54,7 +54,7 @@ internal class TranslationCommandServiceTest {
     ) = CatalogueEntryCommand(key = key, description = description, defaultValues = defaults)
 
     private fun register(
-        sourceService: String = PROJECT_SERVICE,
+        sourceService: String = PROJECT_MANAGEMENT_SERVICE,
         vararg entries: CatalogueEntryCommand,
     ) = service.registerCatalogue(RegisterCatalogueCommand(sourceService, entries.toList()))
 
@@ -63,7 +63,7 @@ internal class TranslationCommandServiceTest {
         register(entries = arrayOf(entry()))
 
         val key = keys.findByKey(PROJECT_NOT_FOUND_KEY)!!
-        assertEquals(PROJECT_SERVICE, key.sourceService)
+        assertEquals(PROJECT_MANAGEMENT_SERVICE, key.sourceService)
     }
 
     @Test
@@ -103,12 +103,12 @@ internal class TranslationCommandServiceTest {
 
     @Test
     fun `another service cannot take over a key`() {
-        register(sourceService = PROJECT_SERVICE, entries = arrayOf(entry()))
+        register(sourceService = PROJECT_MANAGEMENT_SERVICE, entries = arrayOf(entry()))
 
         val error = assertFailsWith<ApiException> { register(sourceService = "file-service", entries = arrayOf(entry())) }
 
         assertEquals(TranslationError.KEY_OWNED_BY_ANOTHER_SERVICE, error.error)
-        assertEquals(PROJECT_SERVICE, keys.findByKey(PROJECT_NOT_FOUND_KEY)!!.sourceService)
+        assertEquals(PROJECT_MANAGEMENT_SERVICE, keys.findByKey(PROJECT_NOT_FOUND_KEY)!!.sourceService)
     }
 
     @Test
@@ -133,7 +133,7 @@ internal class TranslationCommandServiceTest {
     }
 
     private fun givenKey(key: String = PROJECT_NOT_FOUND_KEY) =
-        TranslationKey(key = key, sourceService = PROJECT_SERVICE).also { keys.given(it) }
+        TranslationKey(key = key, sourceService = PROJECT_MANAGEMENT_SERVICE).also { keys.given(it) }
 
     @Test
     fun `an override becomes the value users see and records who wrote it`() {

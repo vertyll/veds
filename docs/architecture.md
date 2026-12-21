@@ -281,8 +281,8 @@ Both levels draw from one registry of permissions, and a permission names the le
 ### Permissions belong to roles
 
 A permission is granted to a role, never to a person. Attaching permissions to users directly is not RBAC: granting
-access becomes a list of tick boxes per person, and "what can a manager do" has no answer. project-service models
-project roles the same way.
+access becomes a list of tick boxes per person, and "what can a manager do" has no answer.
+project-management-service models project roles the same way.
 
 There are **no** per-user exceptions, by design: two sources of truth mean an audit has to consult both, and the
 administration screen could only ever show half the picture. A user references its roles by name, and a role its
