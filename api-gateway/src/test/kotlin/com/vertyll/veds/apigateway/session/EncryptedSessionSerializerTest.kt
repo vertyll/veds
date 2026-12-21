@@ -44,7 +44,7 @@ internal class EncryptedSessionSerializerTest {
             .userNameAttributeName("sub")
             .build()
 
-    private val taskService =
+    private val projectManagementService =
         ClientRegistration
             .withRegistrationId("veds-project-management-service")
             .clientId("veds-api-gateway")
@@ -86,7 +86,7 @@ internal class EncryptedSessionSerializerTest {
             hashMapOf(
                 "keycloak" to
                     OAuth2AuthorizedClient(signIn, "ada", accessToken("access-token"), OAuth2RefreshToken("refresh-token", now)),
-                "veds-project-management-service" to OAuth2AuthorizedClient(taskService, "ada", accessToken("exchanged")),
+                "veds-project-management-service" to OAuth2AuthorizedClient(projectManagementService, "ada", accessToken("exchanged")),
             )
 
         val read = assertIs<Map<*, *>>(serializer.deserialize(serializer.serialize(clients)))
