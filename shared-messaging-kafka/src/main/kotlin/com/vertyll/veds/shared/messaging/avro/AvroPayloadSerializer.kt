@@ -8,7 +8,9 @@ import org.springframework.kafka.core.KafkaTemplate
 
 /**
  * Thin Kotlin wrapper around Confluent's [KafkaAvroSerializer] configured
- * with the Schema Registry URL taken from [KafkaInfraProperties].
+ * with the Schema Registry URL and the registration settings taken from
+ * [KafkaInfraProperties]: in production it registers nothing and writes with
+ * the schema the contracts' pipeline registered.
  *
  * Serializes any Avro `SpecificRecord` / `GenericRecord` value to the
  * Confluent wire format (`[magic byte][schema-id][avro payload]`) so that
@@ -24,6 +26,8 @@ class AvroPayloadSerializer(
             configure(
                 mapOf(
                     AbstractKafkaSchemaSerDeConfig.SCHEMA_REGISTRY_URL_CONFIG to properties.schemaRegistryUrl,
+                    AbstractKafkaSchemaSerDeConfig.AUTO_REGISTER_SCHEMAS to properties.autoRegisterSchemas,
+                    AbstractKafkaSchemaSerDeConfig.USE_LATEST_VERSION to properties.useLatestSchemaVersion,
                 ),
                 false,
             )
@@ -31,9 +35,9 @@ class AvroPayloadSerializer(
 
     /**
      * Serializes [value] for the given [topic] and returns the Confluent
-     * Avro wire-format bytes (registers the schema in Schema Registry on
-     * first use). [value] must be an Avro `SpecificRecord` or
-     * `GenericRecord`.
+     * Avro wire-format bytes. A schema the registry does not hold fails here
+     * unless registration is on, as it is only locally and in tests. [value]
+     * must be an Avro `SpecificRecord` or `GenericRecord`.
      */
     fun serialize(
         topic: String,

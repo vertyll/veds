@@ -64,8 +64,9 @@ the stack:
 python scripts/schema_registry/register_schemas.py --registry-url http://localhost:8081
 ```
 
-Producers register on first publish, but doing it up front means an incompatible schema is caught now rather than at
-runtime, and consumers can start in any order.
+Locally producers also register on first publish, but doing it up front means an incompatible schema is caught now
+rather than at runtime, and consumers can start in any order. In the cluster producers register nothing, as
+[Event-Driven Communication](eventual-consistency.md#event-driven-communication) says.
 
 ## 4. Build
 

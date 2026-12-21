@@ -58,7 +58,11 @@ All of them live in `shared-messaging-kafka` and `shared-saga-engine`:
 ## Event-Driven Communication
 
 Services communicate asynchronously through Kafka events. Integration events are defined as **Avro** schemas under
-`contracts/<service>/<topic>/v<n>/*.avsc` and serialized in binary form with Schema Registry.
+`contracts/<service>/<topic>/v<n>/*.avsc` and serialized in binary form with Schema Registry. In the cluster the
+schemas are registered from `contracts/` by the provisioner, before the services start, and a service registers none
+of its own: its serializer writes with the latest schema registered for the topic (`auto.register.schemas: false`,
+`use.latest.version: true` in `shared-messaging-config.yml`), so a publish whose schema was never registered fails.
+Locally and in tests the serializer registers what it does not find.
 
 > [!NOTE]
 >

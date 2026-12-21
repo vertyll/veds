@@ -21,7 +21,12 @@ class KafkaTemplateAutoConfigurationTest {
         trustStore: String = "",
     ) = KafkaInfraProperties(
         bootstrapServers = "broker:9092",
-        properties = mapOf("schema.registry.url" to "mock://registry"),
+        properties =
+            mapOf(
+                "schema.registry.url" to "mock://registry",
+                "auto.register.schemas" to "true",
+                "use.latest.version" to "false",
+            ),
         security = KafkaInfraProperties.Security(protocol),
         ssl = KafkaInfraProperties.Ssl(trustStore, "PKCS12", "secret"),
         consumer = KafkaInfraProperties.Consumer("group", "earliest"),
