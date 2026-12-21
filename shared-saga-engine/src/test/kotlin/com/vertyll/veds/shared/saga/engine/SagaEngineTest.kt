@@ -107,7 +107,7 @@ class SagaEngineTest {
 
     /**
      * The same event can be delivered twice, so re-recording a step in the state it already holds
-     * must not add a second row — `uk_saga_step (saga_id, step_name)` would reject it anyway.
+     * must not add a second row — `uk_saga_step_saga_id_step_name` would reject it anyway.
      */
     @Test
     fun `re-recording a step in the same status is a no-op`() {

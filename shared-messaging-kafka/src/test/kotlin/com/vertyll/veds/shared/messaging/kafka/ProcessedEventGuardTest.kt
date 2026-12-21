@@ -31,7 +31,7 @@ class ProcessedEventGuardTest {
     private val repository =
         object : ProcessedEventRepositoryPort {
             override fun insert(processedEvent: ProcessedEvent): ProcessedEvent {
-                if (failNextInsert) throw DataIntegrityViolationException("uk_processed_event_event_id_consumer")
+                if (failNextInsert) throw DataIntegrityViolationException("uk_processed_event_event_id_consumer_group")
                 ledger += processedEvent.eventId to processedEvent.consumerGroup
                 return processedEvent
             }

@@ -24,7 +24,7 @@ import java.time.Instant
     name = "processed_event",
     uniqueConstraints = [
         UniqueConstraint(
-            name = "uk_processed_event_event_id_consumer",
+            name = "uk_processed_event_event_id_consumer_group",
             columnNames = ["event_id", "consumer_group"],
         ),
     ],

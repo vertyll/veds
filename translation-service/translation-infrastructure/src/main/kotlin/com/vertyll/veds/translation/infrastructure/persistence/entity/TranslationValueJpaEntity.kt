@@ -14,7 +14,7 @@ import java.util.UUID
 @Table(
     name = "translation_value",
     uniqueConstraints = [
-        UniqueConstraint(name = "uq_translation_value_key_language", columnNames = ["translation_key", "language"]),
+        UniqueConstraint(name = "uk_translation_value_translation_key_language", columnNames = ["translation_key", "language"]),
     ],
     indexes = [
         Index(name = "idx_translation_value_language", columnList = "language"),

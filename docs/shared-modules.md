@@ -110,7 +110,8 @@ Answer three questions. `template-service` is the worked example — it takes al
 
 1. **Does it serve HTTP and authenticate callers?** Take `shared-web`. Every service does, including the gateway.
 2. **Does it publish or consume integration events?** Take `shared-messaging-kafka`, copy the `kafka_outbox` and
-   `processed_event` tables from an existing service's first migration, and name the matching packages in
+   `processed_event` tables from an existing service's first migration, with the names its later migrations give
+   their constraints and indexes, and name the matching packages in
    `@EntityScan` and `@EnableJpaRepositories` — the mapping and the adapters come from the module, only the tables
    are yours. Consuming without publishing takes the inbox half alone: `translation-service` creates no
    `kafka_outbox` and excludes the outbox beans from its component scan.

@@ -14,7 +14,7 @@ import java.util.UUID
 @Table(
     name = "project_member",
     uniqueConstraints = [
-        UniqueConstraint(name = "uq_project_member_project_user", columnNames = ["project_id", "user_id"]),
+        UniqueConstraint(name = "uk_project_member_project_id_user_id", columnNames = ["project_id", "user_id"]),
     ],
     indexes = [
         Index(name = "idx_project_member_project_id", columnList = "project_id"),
