@@ -61,7 +61,7 @@ sequenceDiagram
     G-->>B: Set-Cookie __Host-VEDS_SESSION (opaque, Secure, HttpOnly, SameSite=Strict)
     B->>G: GET /projects + cookie
     G->>K: token exchange (RFC 8693)
-    K-->>G: token with aud = veds-project-service
+    K-->>G: token with aud = veds-project-management-service
     G->>S: GET /projects + Bearer exchanged token
 ```
 

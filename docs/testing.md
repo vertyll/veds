@@ -14,7 +14,7 @@ No Spring, no database, no containers — a direct consequence of the framework-
 `kotlin-test`, deliberately **not** `spring-boot-starter-test`: pulling that in would put Spring on the module's
 classpath and the architecture check would fail the build.
 
-What is covered in project-service:
+What is covered in the project module of project-management-service:
 
 | Test                      | Pins down                                                                     |
 |---------------------------|-------------------------------------------------------------------------------|
@@ -112,10 +112,11 @@ The rule is enforced three times over, each mechanism catching what the others c
 | `checkHexagonalDependencies` | a framework arriving transitively through another dependency                                                                       |
 | `shared-archunit`            | what a classpath cannot express — a JPA annotation on a domain model, a controller outside the web adapter, a port that is a class |
 
-Each service applies the shared rules with a single class:
+Each service applies the shared rules with a single class, and a service built of several modules with one class per
+module:
 
 ```kotlin
-class ProjectArchitectureTest : VedsArchitectureTest("com.vertyll.veds.project")
+class ProjectArchitectureTest : VedsArchitectureTest("com.vertyll.veds.projectmanagement.project")
 ```
 
 See [shared-archunit](../shared-archunit/README.md) for the full list and the two deliberate exemptions.
@@ -127,15 +128,15 @@ one impossible to miss, which is the failure that hides best.
 
 ## Coverage by service
 
-| Service                | Domain tests                                                       |
-|------------------------|--------------------------------------------------------------------|
-| `project-service`      | access policy, invitations, translations, version guard, aggregate |
-| `task-service`         | access policy, task aggregate, comment authorship                  |
-| `iam-service`          | role permissions, permissions derived from roles                   |
-| `notification-service` | delivery settings, notification lifecycle                          |
-| `translation-service`  | default/override columns, language tags, key ownership             |
-| `file-service`         | upload lifecycle, scope limits                                     |
-| `mail-service`         | none — its logic is delivery, which mocks cannot prove             |
+| Service                                 | Domain tests                                                       |
+|-----------------------------------------|--------------------------------------------------------------------|
+| `project-management-service` (projects) | access policy, invitations, translations, version guard, aggregate |
+| `project-management-service` (tasks)    | access policy, task aggregate, comment authorship                  |
+| `iam-service`                           | role permissions, permissions derived from roles                   |
+| `notification-service`                  | delivery settings, notification lifecycle                          |
+| `translation-service`                   | default/override columns, language tags, key ownership             |
+| `file-service`                          | upload lifecycle, scope limits                                     |
+| `mail-service`                          | none — its logic is delivery, which mocks cannot prove             |
 
 Several of these exist to pin down a property that is easy to regress silently:
 

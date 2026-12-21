@@ -46,12 +46,12 @@ internal class EncryptedSessionSerializerTest {
 
     private val taskService =
         ClientRegistration
-            .withRegistrationId("veds-task-service")
+            .withRegistrationId("veds-project-management-service")
             .clientId("veds-api-gateway")
             .clientSecret("secret")
             .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
             .authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)
-            .scope("veds-task-service-audience")
+            .scope("veds-project-management-service-audience")
             .tokenUri("http://localhost:9000/realms/veds/protocol/openid-connect/token")
             .build()
 
@@ -86,7 +86,7 @@ internal class EncryptedSessionSerializerTest {
             hashMapOf(
                 "keycloak" to
                     OAuth2AuthorizedClient(signIn, "ada", accessToken("access-token"), OAuth2RefreshToken("refresh-token", now)),
-                "veds-task-service" to OAuth2AuthorizedClient(taskService, "ada", accessToken("exchanged")),
+                "veds-project-management-service" to OAuth2AuthorizedClient(taskService, "ada", accessToken("exchanged")),
             )
 
         val read = assertIs<Map<*, *>>(serializer.deserialize(serializer.serialize(clients)))
@@ -94,7 +94,7 @@ internal class EncryptedSessionSerializerTest {
         val signedIn = assertIs<OAuth2AuthorizedClient>(read["keycloak"])
         assertEquals("access-token", signedIn.accessToken.tokenValue)
         assertEquals("refresh-token", assertNotNull(signedIn.refreshToken).tokenValue)
-        val exchanged = assertIs<OAuth2AuthorizedClient>(read["veds-task-service"])
+        val exchanged = assertIs<OAuth2AuthorizedClient>(read["veds-project-management-service"])
         assertEquals(AuthorizationGrantType.TOKEN_EXCHANGE, exchanged.clientRegistration.authorizationGrantType)
         assertEquals("exchanged", exchanged.accessToken.tokenValue)
     }

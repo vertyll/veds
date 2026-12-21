@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 /**
  * The claim decides whether a delivery is handled or skipped, so getting it wrong either drops
  * messages or processes them twice. The transactional half of the contract — that a failed
- * handler leaves nothing claimed — needs a database and lives in project-service's integration
+ * handler leaves nothing claimed — needs a database and lives in project-management-service's integration
  * tests; what is checked here is the decision itself.
  */
 class ProcessedEventGuardTest {
@@ -54,15 +54,15 @@ class ProcessedEventGuardTest {
 
     @Test
     fun `claims an event the group has not seen`() {
-        assertTrue(guard.claim("e-1", "project-service:mail"))
-        assertTrue(repository.exists("e-1", "project-service:mail"))
+        assertTrue(guard.claim("e-1", "project-management-service:mail"))
+        assertTrue(repository.exists("e-1", "project-management-service:mail"))
     }
 
     @Test
     fun `skips an event the group already handled`() {
-        guard.claim("e-1", "project-service:mail")
+        guard.claim("e-1", "project-management-service:mail")
 
-        assertFalse(guard.claim("e-1", "project-service:mail"))
+        assertFalse(guard.claim("e-1", "project-management-service:mail"))
     }
 
     /**
@@ -71,9 +71,9 @@ class ProcessedEventGuardTest {
      */
     @Test
     fun `lets a different consumer group handle the same event`() {
-        guard.claim("e-1", "project-service:mail")
+        guard.claim("e-1", "project-management-service:mail")
 
-        assertTrue(guard.claim("e-1", "task-service:mail"))
+        assertTrue(guard.claim("e-1", "notification-service:mail"))
     }
 
     /**
@@ -85,7 +85,7 @@ class ProcessedEventGuardTest {
     fun `lets a lost race surface instead of reporting a duplicate`() {
         failNextInsert = true
 
-        assertFailsWith<DataIntegrityViolationException> { guard.claim("e-1", "project-service:mail") }
+        assertFailsWith<DataIntegrityViolationException> { guard.claim("e-1", "project-management-service:mail") }
     }
 
     @Test

@@ -43,18 +43,12 @@ spring:
                 - Path=/mail/**
               filters:
                 - TokenRelay=veds-mail-service
-            - id: project-service
-              uri: ${application.gateway.services.project}
+            - id: project-management-service
+              uri: ${application.gateway.services.project-management}
               predicates:
-                - Path=/projects/**, /project-types/**, /project-roles/**, /project-user-roles/**
+                - Path=/projects/**, /project-types/**, /project-roles/**, /project-user-roles/**, /tasks/**
               filters:
-                - TokenRelay=veds-project-service
-            - id: task-service
-              uri: ${application.gateway.services.task}
-              predicates:
-                - Path=/tasks/**
-              filters:
-                - TokenRelay=veds-task-service
+                - TokenRelay=veds-project-management-service
             - id: translation-service
               uri: ${application.gateway.services.translation}
               predicates:
@@ -116,8 +110,7 @@ application:
       service-audiences:
         - veds-iam-service
         - veds-mail-service
-        - veds-project-service
-        - veds-task-service
+        - veds-project-management-service
         - veds-translation-service
         - veds-file-service
         - veds-notification-service

@@ -5,8 +5,7 @@
     <toRun name="IAMServiceApplication" type="SpringBootApplicationConfigurationType" />
     <toRun name="MailServiceApplication" type="SpringBootApplicationConfigurationType" />
     <toRun name="NotificationServiceApplication" type="SpringBootApplicationConfigurationType" />
-    <toRun name="ProjectServiceApplication" type="SpringBootApplicationConfigurationType" />
-    <toRun name="TaskServiceApplication" type="SpringBootApplicationConfigurationType" />
+    <toRun name="ProjectManagementServiceApplication" type="SpringBootApplicationConfigurationType" />
     <toRun name="TranslationServiceApplication" type="SpringBootApplicationConfigurationType" />
     <method v="2" />
   </configuration>

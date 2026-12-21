@@ -10,31 +10,32 @@ mail-service even though mail-service never produces it.
 
 ## Domain events
 
-| Topic                      | Owner           | Consumed by                      |
-|----------------------------|-----------------|----------------------------------|
-| `user-registered`          | iam-service     | project, task, notification      |
-| `user-profile-updated`     | iam-service     | project, task, notification      |
-| `role-permissions-changed` | iam-service     | project, task, translation, mail |
-| `project-created`          | project-service | task                             |
-| `project-updated`          | project-service | task                             |
-| `project-archived`         | project-service | task                             |
-| `project-member-invited`   | project-service | notification                     |
-| `project-member-joined`    | project-service | task, notification               |
-| `project-member-removed`   | project-service | task                             |
-| `project-category-changed` | project-service | task                             |
-| `project-status-changed`   | project-service | task                             |
-| `task-created`             | task-service    | notification                     |
-| `task-assigned`            | task-service    | notification                     |
-| `task-status-changed`      | task-service    | notification                     |
-| `task-archived`            | task-service    | notification                     |
-| `task-comment-added`       | task-service    | notification                     |
-| `file-confirmed`           | file-service    | —                                |
-| `file-deleted`             | file-service    | task                             |
-| `mail-sent`                | mail-service    | project                          |
-| `mail-failed`              | mail-service    | project                          |
+| Topic                      | Owner                      | Consumed by                           |
+|----------------------------|----------------------------|---------------------------------------|
+| `user-registered`          | iam-service                | project management, notification      |
+| `user-profile-updated`     | iam-service                | project management, notification      |
+| `role-permissions-changed` | iam-service                | project management, translation, mail |
+| `project-created`          | project-management-service | —                                     |
+| `project-updated`          | project-management-service | —                                     |
+| `project-archived`         | project-management-service | —                                     |
+| `project-member-invited`   | project-management-service | notification                          |
+| `project-member-joined`    | project-management-service | notification                          |
+| `project-member-removed`   | project-management-service | —                                     |
+| `project-category-changed` | project-management-service | —                                     |
+| `project-status-changed`   | project-management-service | —                                     |
+| `task-created`             | project-management-service | notification                          |
+| `task-assigned`            | project-management-service | notification                          |
+| `task-status-changed`      | project-management-service | notification                          |
+| `task-archived`            | project-management-service | notification                          |
+| `task-comment-added`       | project-management-service | notification                          |
+| `file-confirmed`           | file-service               | —                                     |
+| `file-deleted`             | file-service               | project management                    |
+| `mail-sent`                | mail-service               | project management                    |
+| `mail-failed`              | mail-service               | project management                    |
 
-`file-confirmed` has no consumer yet. It is published because the alternative — adding it later, once something needs
-it — means a producer change at the moment a consumer is already waiting.
+`file-confirmed` has no consumer yet, and neither have the project events the task module once copied before it became
+part of project-management-service. They are published because the alternative — adding them later, once something
+needs them — means a producer change at the moment a consumer is already waiting.
 
 ## Commands
 
@@ -47,15 +48,15 @@ the wording belongs to `mail-service`. See [Translations](mechanisms/translation
 
 ## Compensation
 
-| Topic                       | Service         |
-|-----------------------------|-----------------|
-| `saga-compensation-mail`    | mail-service    |
-| `saga-compensation-project` | project-service |
+| Topic                       | Service                    |
+|-----------------------------|----------------------------|
+| `saga-compensation-mail`    | mail-service               |
+| `saga-compensation-project` | project-management-service |
 
 Internal to one service: a compensation event is how a saga undoes its own steps, never a message another context reacts
 to. See [Eventual Consistency](eventual-consistency.md).
 
-`iam-service`, `task-service`, `notification-service`, `translation-service` and `file-service` have no compensation
+`iam-service`, `notification-service`, `translation-service` and `file-service` have no compensation
 topic — none of them starts a saga or owns a step of one. They react to events other contexts publish, and a consumer
 has nothing to undo: re-reading the event is the recovery.
 

@@ -41,7 +41,7 @@ class TranslationCatalogueBuilder(
  * Declares the translation keys owned by one service.
  *
  * ```
- * val catalogue = translations("project-service") {
+ * val catalogue = translations("project-management-service") {
  *     key("project.not_found") {
  *         pl("Nie znaleziono projektu")
  *         en("Project not found")

@@ -1,0 +1,80 @@
+name: Project Management Service
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+    paths:
+      - "project-management-service/**"
+      - "shared-saga-api/**"
+      - "shared-web/**"
+      - "shared-error/**"
+      - "shared-archunit/**"
+      - "shared-translation-client/**"
+      - "shared-saga-engine/**"
+      - "shared-messaging-kafka/**"
+      - "project-management-contracts/**"
+      - "file-contracts/**"
+      - "mail-contracts/**"
+      - "iam-contracts/**"
+      - "contracts/**"
+      - "shared-authz/**"
+      - "shared-authz-client/**"
+      - "shared-translation/**"
+      - ".github/workflows/project-management-service.yml"
+      - ".github/workflows/_image.yml"
+      - ".github/workflows/quality-checks.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "project-management-service/**"
+      - "shared-saga-api/**"
+      - "shared-web/**"
+      - "shared-error/**"
+      - "shared-archunit/**"
+      - "shared-translation-client/**"
+      - "shared-saga-engine/**"
+      - "shared-messaging-kafka/**"
+      - "project-management-contracts/**"
+      - "file-contracts/**"
+      - "mail-contracts/**"
+      - "iam-contracts/**"
+      - "contracts/**"
+      - "shared-authz/**"
+      - "shared-authz-client/**"
+      - "shared-translation/**"
+      - ".github/workflows/project-management-service.yml"
+      - ".github/workflows/_image.yml"
+      - ".github/workflows/quality-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality
+    uses: ./.github/workflows/quality-checks.yml
+    with:
+      service: project-management-service
+      hexagonal: true
+    secrets: inherit
+
+  image:
+    name: Image
+    needs: quality
+    if: github.event_name != 'push' || github.ref_type == 'tag'
+    uses: ./.github/workflows/_image.yml
+    with:
+      context: .
+      dockerfile: ./project-management-service/Dockerfile
+      image-name: vertyll/veds-project-management-service
+      tag-prefix: v
+    secrets: inherit

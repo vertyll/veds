@@ -26,8 +26,7 @@ dependencies {
     implementation("com.vertyll.veds:iam-contracts")
     implementation(libs.spring.boot.starter.websocket)
     implementation("com.vertyll.veds:notification-contracts")
-    implementation("com.vertyll.veds:project-contracts")
-    implementation("com.vertyll.veds:task-contracts")
+    implementation("com.vertyll.veds:project-management-contracts")
     implementation("com.vertyll.veds:mail-contracts")
 
     implementation(libs.bundles.spring.boot.common)

@@ -963,8 +963,7 @@
         "microprofile-jwt",
         "veds-iam-service-audience",
         "veds-mail-service-audience",
-        "veds-project-service-audience",
-        "veds-task-service-audience",
+        "veds-project-management-service-audience",
         "veds-translation-service-audience",
         "veds-file-service-audience",
         "veds-notification-service-audience"
@@ -1086,34 +1085,9 @@
     },
     {
       "id": "41f11018-e536-5cb7-875c-b791b88e30bd",
-      "clientId": "veds-project-service",
-      "name": "VEDS project service",
-      "description": "Audience of tokens the gateway exchanges for project-service; no flow of its own",
-      "enabled": true,
-      "clientAuthenticatorType": "client-secret",
-      "bearerOnly": false,
-      "consentRequired": false,
-      "standardFlowEnabled": false,
-      "implicitFlowEnabled": false,
-      "directAccessGrantsEnabled": false,
-      "serviceAccountsEnabled": false,
-      "publicClient": false,
-      "frontchannelLogout": false,
-      "protocol": "openid-connect",
-      "attributes": {
-        "standard.token.exchange.enabled": "false",
-        "oauth2.device.authorization.grant.enabled": "false",
-        "oidc.ciba.grant.enabled": "false"
-      },
-      "fullScopeAllowed": false,
-      "defaultClientScopes": [],
-      "optionalClientScopes": []
-    },
-    {
-      "id": "ae161775-646b-538f-84a3-e0bec3c1b696",
-      "clientId": "veds-task-service",
-      "name": "VEDS task service",
-      "description": "Audience of tokens the gateway exchanges for task-service; no flow of its own",
+      "clientId": "veds-project-management-service",
+      "name": "VEDS project management service",
+      "description": "Audience of tokens the gateway exchanges for project-management-service; no flow of its own",
       "enabled": true,
       "clientAuthenticatorType": "client-secret",
       "bearerOnly": false,
@@ -1950,8 +1924,8 @@
     },
     {
       "id": "888c36e1-26fe-5240-90f0-b67930d461e1",
-      "name": "veds-project-service-audience",
-      "description": "Adds veds-project-service to the audience of a token exchanged for it",
+      "name": "veds-project-management-service-audience",
+      "description": "Adds veds-project-management-service to the audience of a token exchanged for it",
       "protocol": "openid-connect",
       "attributes": {
         "include.in.token.scope": "false",
@@ -1960,38 +1934,12 @@
       "protocolMappers": [
         {
           "id": "f119559c-29ca-52cf-a9a8-d758c91e783b",
-          "name": "veds-project-service audience",
+          "name": "veds-project-management-service audience",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-mapper",
           "consentRequired": false,
           "config": {
-            "included.client.audience": "veds-project-service",
-            "id.token.claim": "false",
-            "access.token.claim": "true",
-            "introspection.token.claim": "true",
-            "lightweight.claim": "false"
-          }
-        }
-      ]
-    },
-    {
-      "id": "7867cc7f-930c-5dab-8345-82378181dfbc",
-      "name": "veds-task-service-audience",
-      "description": "Adds veds-task-service to the audience of a token exchanged for it",
-      "protocol": "openid-connect",
-      "attributes": {
-        "include.in.token.scope": "false",
-        "display.on.consent.screen": "false"
-      },
-      "protocolMappers": [
-        {
-          "id": "dce108fc-9976-5eef-a4d2-3525eb8016c7",
-          "name": "veds-task-service audience",
-          "protocol": "openid-connect",
-          "protocolMapper": "oidc-audience-mapper",
-          "consentRequired": false,
-          "config": {
-            "included.client.audience": "veds-task-service",
+            "included.client.audience": "veds-project-management-service",
             "id.token.claim": "false",
             "access.token.claim": "true",
             "introspection.token.claim": "true",

@@ -13,8 +13,7 @@ COPY shared-archunit/ ./shared-archunit/
 COPY contracts/ ./contracts/
 COPY notification-contracts/ ./notification-contracts/
 COPY iam-contracts/ ./iam-contracts/
-COPY project-contracts/ ./project-contracts/
-COPY task-contracts/ ./task-contracts/
+COPY project-management-contracts/ ./project-management-contracts/
 COPY mail-contracts/ ./mail-contracts/
 COPY notification-service/ ./notification-service/
 WORKDIR /workspace/notification-service

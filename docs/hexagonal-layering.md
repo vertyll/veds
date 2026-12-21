@@ -4,7 +4,7 @@ How the dependency rule is enforced in practice, and what it cost.
 
 > [!NOTE]
 >
-> Applied in **project-service**, **iam-service**, **mail-service** and
+> Applied in **project-management-service**, **iam-service**, **mail-service** and
 > **template-service** — see [Status](#status).
 
 ## The rule
@@ -29,7 +29,7 @@ jar and its Sonar module name the service it belongs to.
 dependency. Keeping them out of the Spring-bound modules is what stops an import of a saga status from putting the
 whole framework on the application classpath.
 
-In project-service the application layer's entire external import surface is:
+In the project module of project-management-service the application layer's entire external import surface is:
 
 ```text
 com.vertyll.veds.shared.saga.SagaStatus

@@ -14,7 +14,7 @@ class TranslationCatalogueTest {
     fun `refuses a key declared twice in one catalogue`() {
         val failure =
             assertFailsWith<IllegalArgumentException> {
-                translations("project-service") {
+                translations("project-management-service") {
                     key("project.not_found") { pl("Nie znaleziono") }
                     key("project.not_found") { pl("Brak") }
                 }
@@ -30,7 +30,7 @@ class TranslationCatalogueTest {
     @Test
     fun `refuses a malformed pattern at declaration time`() {
         assertFailsWith<IllegalArgumentException> {
-            translations("project-service") {
+            translations("project-management-service") {
                 key("project.count") { pl("{count, plural, one{") }
             }
         }
@@ -39,14 +39,14 @@ class TranslationCatalogueTest {
     @Test
     fun `carries the declared keys and their languages`() {
         val catalogue =
-            translations("project-service") {
+            translations("project-management-service") {
                 key("project.not_found", description = "Shown when a project id resolves to nothing") {
                     pl("Nie znaleziono projektu.")
                     en("Project not found.")
                 }
             }
 
-        assertEquals("project-service", catalogue.sourceService)
+        assertEquals("project-management-service", catalogue.sourceService)
         val definition = catalogue.definitions.single()
         assertEquals("project.not_found", definition.key)
         assertEquals("Project not found.", definition.defaultValues["en"])

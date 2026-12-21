@@ -101,16 +101,15 @@ cd <service-name>
 > the others log a failed registration and recover on their next restart
 > ([Service Dependencies](service-dependencies.md)).
 
-| Service                | Port |
-|------------------------|------|
-| `api-gateway`          | 8080 |
-| `iam-service`          | 8082 |
-| `mail-service`         | 8083 |
-| `project-service`      | 8084 |
-| `task-service`         | 8085 |
-| `notification-service` | 8086 |
-| `translation-service`  | 8087 |
-| `file-service`         | 8088 |
+| Service                      | Port |
+|------------------------------|------|
+| `api-gateway`                | 8080 |
+| `iam-service`                | 8082 |
+| `mail-service`               | 8083 |
+| `project-management-service` | 8084 |
+| `notification-service`       | 8086 |
+| `translation-service`        | 8087 |
+| `file-service`               | 8088 |
 
 `template-service` is a reference for cloning and is not meant to be run.
 
@@ -127,7 +126,7 @@ cd <service-name>
 | Object storage (S3)    | <http://localhost:9100> |
 | Object storage console | <http://localhost:9101> |
 
-Databases are exposed on 5432 (iam), 5433 (mail), 5434 (keycloak), 5435 (project), 5436 (task), 5437 (notification),
+Databases are exposed on 5432 (iam), 5433 (mail), 5434 (keycloak), 5435 (project management), 5437 (notification),
 5438 (translation), 5439 (file).
 
 ### Re-running after a contract change
@@ -162,7 +161,7 @@ Under Podman they also need `DOCKER_HOST` and `TESTCONTAINERS_RYUK_DISABLED` —
 ## API documentation
 
 Each service serves its own Swagger UI at `/swagger-ui.html` — for example
-`http://localhost:8084/swagger-ui.html` for project-service.
+`http://localhost:8084/swagger-ui.html` for project-management-service.
 
 Library API documentation is generated with Dokka:
 

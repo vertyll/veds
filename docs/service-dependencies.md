@@ -8,20 +8,20 @@ no service calls another to serve a request, so any one of them can be down with
 
 Composite-build dependencies, from each service's `settings.gradle.kts`.
 
-| Service              | Shared libraries                                                                                             | Contract modules                                                                                   |
-|----------------------|--------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
-| api-gateway          | `shared-web`                                                                                                 | —                                                                                                  |
-| iam-service          | `shared-web`, `shared-translation-client`, `shared-authz`, `shared-messaging-kafka`                          | `iam-contracts`, `mail-contracts`                                                                  |
-| mail-service         | `shared-saga-api`, `shared-web`, `shared-translation-client`, `shared-saga-engine`, `shared-messaging-kafka` | `mail-contracts`, `iam-contracts`                                                                  |
-| project-service      | `shared-saga-api`, `shared-web`, `shared-translation-client`, `shared-saga-engine`, `shared-messaging-kafka` | `project-contracts`, `mail-contracts`, `iam-contracts`                                             |
-| task-service         | `shared-web`, `shared-translation-client`, `shared-messaging-kafka`                                          | `task-contracts`, `project-contracts`, `iam-contracts`, `file-contracts`                           |
-| notification-service | `shared-web`, `shared-translation-client`, `shared-messaging-kafka`                                          | `notification-contracts`, `project-contracts`, `task-contracts`, `mail-contracts`, `iam-contracts` |
-| translation-service  | `shared-web`, `shared-translation`                                                                           | —                                                                                                  |
-| file-service         | `shared-web`, `shared-translation-client`, `shared-messaging-kafka`                                          | `file-contracts`                                                                                   |
+| Service                    | Shared libraries                                                                                             | Contract modules                                                                            |
+|----------------------------|--------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
+| api-gateway                | `shared-web`                                                                                                 | —                                                                                           |
+| iam-service                | `shared-web`, `shared-translation-client`, `shared-authz`, `shared-messaging-kafka`                          | `iam-contracts`, `mail-contracts`                                                           |
+| mail-service               | `shared-saga-api`, `shared-web`, `shared-translation-client`, `shared-saga-engine`, `shared-messaging-kafka` | `mail-contracts`, `iam-contracts`                                                           |
+| project-management-service | `shared-saga-api`, `shared-web`, `shared-translation-client`, `shared-saga-engine`, `shared-messaging-kafka` | `project-management-contracts`, `mail-contracts`, `iam-contracts`, `file-contracts`         |
+| notification-service       | `shared-web`, `shared-translation-client`, `shared-messaging-kafka`                                          | `notification-contracts`, `project-management-contracts`, `mail-contracts`, `iam-contracts` |
+| translation-service        | `shared-web`, `shared-translation`                                                                           | —                                                                                           |
+| file-service               | `shared-web`, `shared-translation-client`, `shared-messaging-kafka`                                          | `file-contracts`                                                                            |
 
 A `-contracts` dependency means the service **reads or writes that context's events**, nothing more: it pulls in
-generated Avro classes, not code. `task-service` depending on
-`project-contracts` does not let it call project-service; it lets it deserialize the events project-service publishes.
+generated Avro classes, not code. `notification-service` depending on
+`project-management-contracts` does not let it call project-management-service; it lets it deserialize the events
+project-management-service publishes.
 
 ### What each shared library is for
 
@@ -47,16 +47,15 @@ which a library carrying persistence would force on it.
 
 ## Infrastructure at runtime
 
-| Service              | Postgres               | Kafka + Schema Registry | Keycloak             | Other            |
-|----------------------|------------------------|-------------------------|----------------------|------------------|
-| api-gateway          | —                      | —                       | required             | Redis (sessions) |
-| iam-service          | `iam_db`               | required                | required (admin API) | —                |
-| mail-service         | `mail_service`         | required                | required (JWT)       | SMTP             |
-| project-service      | `project_service`      | required                | required (JWT)       | —                |
-| task-service         | `task_service`         | required                | required (JWT)       | —                |
-| notification-service | `notification_service` | required                | required (JWT)       | —                |
-| translation-service  | `translation_service`  | **not needed**          | required (JWT)       | —                |
-| file-service         | `file_service`         | required                | required (JWT)       | Garage (S3 API)  |
+| Service                    | Postgres                     | Kafka + Schema Registry | Keycloak             | Other            |
+|----------------------------|------------------------------|-------------------------|----------------------|------------------|
+| api-gateway                | —                            | —                       | required             | Redis (sessions) |
+| iam-service                | `iam_db`                     | required                | required (admin API) | —                |
+| mail-service               | `mail_service`               | required                | required (JWT)       | SMTP             |
+| project-management-service | `project_management_service` | required                | required (JWT)       | —                |
+| notification-service       | `notification_service`       | required                | required (JWT)       | —                |
+| translation-service        | `translation_service`        | **not needed**          | required (JWT)       | —                |
+| file-service               | `file_service`               | required                | required (JWT)       | Garage (S3 API)  |
 
 Kafka is required wherever `shared-messaging-kafka` is: the outbox dispatcher and, through it, saga compensation.
 translation-service publishes nothing and consumes nothing, so it takes neither that module nor the saga engine, and
@@ -77,12 +76,16 @@ Everything else travels through Kafka. See the [Event Catalog](events.md) for wh
 ## What that buys, and what it costs
 
 A service keeps working when the ones it hears from are down, because it holds its own projection of what it needs —
-`task-service` renders a board with project names and assignee names without asking anybody.
+project-management-service renders a board with assignee names from its copy of iam-service's users without asking
+anybody.
 
-The cost is stated rather than hidden: those projections are **eventually consistent**. A member removed from a project
-a second ago may still pass an authorization check in task-service until the event arrives. The alternative — asking
-project-service on every task read — would couple the availability of the two services, which is the thing this design
+The cost is stated rather than hidden: those projections are **eventually consistent**. A permission iam-service took
+from a role a second ago may still be granted by project-management-service until the event arrives. The alternative —
+asking iam-service on every request — would couple the availability of the two services, which is the thing this design
 is spending consistency to avoid.
+
+Inside one service there is no such cost: the task module reads projects, memberships, statuses and categories from the
+project module in the same transaction, so a member removed from a project is refused at once.
 
 ## Start-up order
 

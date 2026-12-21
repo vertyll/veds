@@ -73,17 +73,16 @@ A URL expires — a stored one is a broken link waiting to happen. A path assume
 of them do. An id is the only thing that stays true, and it is what a client exchanges for a signed link at the moment
 it needs one.
 
-| Context         | Field                                        |
-|-----------------|----------------------------------------------|
-| iam-service     | `user.avatar_file_id`                        |
-| project-service | `project.icon_file_id`                       |
-| task-service    | `task_attachment`, `task_comment_attachment` |
+| Context                    | Field                                                                |
+|----------------------------|----------------------------------------------------------------------|
+| iam-service                | `user.avatar_file_id`                                                |
+| project-management-service | `project.icon_file_id`, `task_attachment`, `task_comment_attachment` |
 
 ### Keeping references honest
 
-`file-deleted` is consumed by task-service, which removes the id from every task and comment that held it. Without that
-a task keeps an attachment resolving to nothing, and the user meets it as a download that fails days later with no clue
-why.
+`file-deleted` is consumed by the task module of project-management-service, which removes the id from every task and
+comment that held it. Without that a task keeps an attachment resolving to nothing, and the user meets it as a download
+that fails days later with no clue why.
 
 Idempotent by construction: dropping an id that is already gone is a no-op, so an at-least-once redelivery costs
 nothing.
@@ -123,5 +122,5 @@ object.
 ## What file-service does not decide
 
 Whether a project member may read another member's attachment is a *project* question, and the answer lives in
-project-service. file-service enforces ownership only. Duplicating the project rule here would mean two copies of an
-access rule that must never disagree.
+project-management-service. file-service enforces ownership only. Duplicating the project rule here would mean two
+copies of an access rule that must never disagree.

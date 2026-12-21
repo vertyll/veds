@@ -27,9 +27,40 @@ The front-end is [FastDo](https://github.com/vertyll/fastdo).
 
 ## Link: <https://fastdo.vertyll.dev>
 
-## Architecture Graph
+## Architecture
 
-![Architecture graph](https://raw.githubusercontent.com/vertyll/veds/refs/heads/main/screenshots/veds-architecture-graph.png)
+```mermaid
+flowchart LR
+    browser["FastDo in the browser"]
+    gateway["api-gateway<br/>BFF and routing"]
+    keycloak["Keycloak"]
+    redis[("Redis<br/>sessions")]
+    kafka[["Kafka and Schema Registry"]]
+    garage[("Garage<br/>object storage")]
+    smtp["SMTP server"]
+
+    subgraph services["Services, each with its own PostgreSQL database"]
+        iam["iam-service<br/>users, roles, permissions"]
+        pm["project-management-service<br/>projects and tasks"]
+        notification["notification-service<br/>notifications and STOMP push"]
+        file["file-service<br/>file metadata"]
+        mail["mail-service<br/>mail delivery"]
+        translation["translation-service<br/>translation catalog"]
+    end
+
+    browser -->|session cookie| gateway
+    gateway -->|sign-in, token exchange| keycloak
+    gateway --> redis
+    gateway -->|token exchanged per service| iam & pm & notification & file & mail & translation
+    iam -->|admin API| keycloak
+    iam & pm & notification & file & mail <-->|events through the outbox| kafka
+    file --> garage
+    browser -.->|pre-signed URL| garage
+    mail --> smtp
+```
+
+At start-up the services register their translation keys with translation-service, and those that guard requests with
+permissions of their own register them with iam-service; no service calls another to serve a request.
 
 ## Technology Stack
 

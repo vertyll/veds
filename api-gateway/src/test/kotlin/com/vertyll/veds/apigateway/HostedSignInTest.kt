@@ -274,13 +274,13 @@ internal class HostedSignInTest {
 
         browser.send(client.get().uri("/tasks/1"))
         browser.send(client.get().uri("/tasks/2"))
-        browser.send(client.get().uri("/projects/1"))
+        browser.send(client.get().uri("/translations/1"))
 
         assertEquals(
             listOf(
-                "/tasks/1" to "Bearer exchanged-for-veds-task-service",
-                "/tasks/2" to "Bearer exchanged-for-veds-task-service",
-                "/projects/1" to "Bearer exchanged-for-veds-project-service",
+                "/tasks/1" to "Bearer exchanged-for-veds-project-management-service",
+                "/tasks/2" to "Bearer exchanged-for-veds-project-management-service",
+                "/translations/1" to "Bearer exchanged-for-veds-translation-service",
             ),
             received.toList(),
         )
@@ -300,7 +300,7 @@ internal class HostedSignInTest {
                 .expectBody()
                 .returnResult()
 
-        assertEquals(listOf("/tasks/1" to "Bearer exchanged-for-veds-task-service"), received.toList())
+        assertEquals(listOf("/tasks/1" to "Bearer exchanged-for-veds-project-management-service"), received.toList())
         assertNull(cookie(result, SESSION_COOKIE))
     }
 
@@ -400,7 +400,7 @@ internal class HostedSignInTest {
         val csrfToken = csrfToken(browser)
 
         assertEquals(HttpStatus.OK, browser.send(client.post().uri("/tasks").header(CSRF_HEADER, csrfToken)).status)
-        assertEquals(listOf("/tasks" to "Bearer exchanged-for-veds-task-service"), received.toList())
+        assertEquals(listOf("/tasks" to "Bearer exchanged-for-veds-project-management-service"), received.toList())
     }
 
     @Test
@@ -424,7 +424,7 @@ internal class HostedSignInTest {
             .expectStatus()
             .isOk
 
-        assertEquals(listOf("/tasks" to "Bearer exchanged-for-veds-task-service"), received.toList())
+        assertEquals(listOf("/tasks" to "Bearer exchanged-for-veds-project-management-service"), received.toList())
     }
 
     @Test
@@ -604,7 +604,7 @@ internal class HostedSignInTest {
         @JvmStatic
         @DynamicPropertySource
         fun properties(registry: DynamicPropertyRegistry) {
-            listOf("iam", "mail", "project", "task", "translation", "file", "notification").forEach { name ->
+            listOf("iam", "mail", "project-management", "translation", "file", "notification").forEach { name ->
                 registry.add("application.gateway.services.$name") { "http://localhost:${service.port()}" }
             }
         }

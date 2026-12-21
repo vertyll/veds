@@ -9,14 +9,11 @@ import org.springframework.security.config.annotation.web.reactive.EnableWebFlux
 import org.springframework.security.config.web.server.SecurityWebFiltersOrder
 import org.springframework.security.config.web.server.ServerHttpSecurity
 import org.springframework.security.oauth2.client.ReactiveOAuth2AuthorizedClientManager
-import org.springframework.security.oauth2.client.registration.ReactiveClientRegistrationRepository
-import org.springframework.security.oauth2.client.web.server.ServerOAuth2AuthorizedClientRepository
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder
 import org.springframework.security.web.server.SecurityWebFilterChain
 import org.springframework.security.web.server.csrf.CsrfWebFilter
 import org.springframework.security.web.server.util.matcher.AndServerWebExchangeMatcher
 import org.springframework.security.web.server.util.matcher.NegatedServerWebExchangeMatcher
-import org.springframework.security.web.server.util.matcher.PathPatternParserServerWebExchangeMatcher
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.reactive.CorsConfigurationSource
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource
@@ -31,11 +28,8 @@ internal class SecurityConfig(
     @Bean
     fun springSecurityFilterChain(
         http: ServerHttpSecurity,
-        clientRegistrations: ReactiveClientRegistrationRepository,
-        authorizedClients: ServerOAuth2AuthorizedClientRepository,
+        hostedSignIn: HostedSignIn,
         authorizedClientManager: ReactiveOAuth2AuthorizedClientManager,
-        authorizationRequests: CookieAuthorizationRequestRepository,
-        signInRedirects: SignInRedirects,
         accessTokens: ReactiveJwtDecoder,
         server: ServerProperties,
     ): SecurityWebFilterChain =
@@ -75,9 +69,7 @@ internal class SecurityConfig(
                     .authenticated()
                     .pathMatchers(PUBLIC_TRANSLATION_ENDPOINTS)
                     .permitAll()
-                    .pathMatchers(*PROJECT_ENDPOINTS)
-                    .authenticated()
-                    .pathMatchers(*TASK_ENDPOINTS)
+                    .pathMatchers(*PROJECT_MANAGEMENT_ENDPOINTS)
                     .authenticated()
                     .pathMatchers(FILE_ENDPOINTS)
                     .authenticated()
@@ -85,15 +77,8 @@ internal class SecurityConfig(
                     .authenticated()
                     .anyExchange()
                     .authenticated()
-            }.oauth2Login { login ->
-                login
-                    .authorizationRequestResolver(HostedSignInRequests(clientRegistrations))
-                    .authorizationRequestRepository(authorizationRequests)
-                    .authenticationMatcher(PathPatternParserServerWebExchangeMatcher(CALLBACK_PATH))
-                    .authorizedClientRepository(authorizedClients)
-                    .authenticationSuccessHandler(signInRedirects)
-                    .authenticationFailureHandler(signInRedirects)
-            }.oauth2ResourceServer { oauth2 ->
+            }.oauth2Login(hostedSignIn::configure)
+            .oauth2ResourceServer { oauth2 ->
                 oauth2.jwt { jwt ->
                     jwt.jwtAuthenticationConverter(reactiveKeycloakJwtConverter)
                 }
@@ -117,8 +102,6 @@ internal class SecurityConfig(
     }
 
     private companion object {
-        private const val CALLBACK_PATH = "/auth/callback"
-
         private val PUBLIC_AUTH_ENDPOINTS =
             arrayOf(
                 "/auth/authorize",
@@ -162,15 +145,14 @@ internal class SecurityConfig(
 
         private const val MAIL_ENDPOINTS = "/mail/**"
 
-        private val PROJECT_ENDPOINTS =
+        private val PROJECT_MANAGEMENT_ENDPOINTS =
             arrayOf(
                 "/projects/**",
                 "/project-types/**",
                 "/project-roles/**",
                 "/project-user-roles/**",
+                "/tasks/**",
             )
-
-        private val TASK_ENDPOINTS = arrayOf("/tasks/**")
 
         private const val FILE_ENDPOINTS = "/files/**"
 

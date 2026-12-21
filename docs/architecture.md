@@ -23,12 +23,13 @@ The project is split into the following components:
 4. **Shared Infrastructure** – Engines, contracts, and utilities used across all microservices.
 5. **Each `*-contracts`** – Per-bounded-context Avro Published Language modules. Each holds only Avro schemas and the
    Java `SpecificRecord` classes generated from them.
-6. **Project Service** – Owns projects, project types, categories, statuses, project roles and memberships.
-7. **Task Service** – Owns tasks, comments and the board.
-8. **Notification Service** – Owns in-app notifications, delivery settings and the STOMP push transport.
-9. **Translation Service** – Owns the translation catalog: keys, languages and their text.
-10. **File Service** – Owns file metadata and issues pre-signed URLs; the bytes live in object storage.
-11. **Template Service** – Baseline configuration for future microservices.
+6. **Project Management Service** – Owns projects and their tasks, in two modules with layers of their own: the project
+   module (projects, project types, categories, statuses, project roles and memberships) and the task module (tasks,
+   comments, the work log and the board).
+7. **Notification Service** – Owns in-app notifications, delivery settings and the STOMP push transport.
+8. **Translation Service** – Owns the translation catalog: keys, languages and their text.
+9. **File Service** – Owns file metadata and issues pre-signed URLs; the bytes live in object storage.
+10. **Template Service** – Baseline configuration for future microservices.
 
 Each service documents its own decisions in its `README.md`; this page covers what is true across all of them.
 

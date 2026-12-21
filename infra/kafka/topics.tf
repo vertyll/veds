@@ -8,7 +8,7 @@ locals {
     "role-permissions-changed",
     "saga-compensation-mail",
 
-    # project bounded context
+    # project management bounded context: projects
     "project-created",
     "project-updated",
     "project-archived",
@@ -19,7 +19,7 @@ locals {
     "project-status-changed",
     "saga-compensation-project",
 
-    # task bounded context — no saga: it starts none and compensates none
+    # project management bounded context: tasks, which start no saga and compensate none
     "task-created",
     "task-assigned",
     "task-status-changed",

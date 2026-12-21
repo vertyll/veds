@@ -1,0 +1,55 @@
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.spring)
+    alias(libs.plugins.kotlin.jpa)
+    alias(libs.plugins.spring.dependency.management)
+}
+
+dependencyManagement {
+    imports {
+        mavenBom(
+            libs.spring.boot.dependencies
+                .get()
+                .toString(),
+        )
+    }
+}
+
+dependencies {
+    implementation(project(":project-application"))
+    implementation(project(":project-domain"))
+    implementation("com.vertyll.veds:shared-web")
+    implementation("com.vertyll.veds:shared-authz")
+    implementation("com.vertyll.veds:shared-authz-client")
+    implementation("com.vertyll.veds:shared-translation")
+    implementation("com.vertyll.veds:shared-translation-client")
+    implementation("com.vertyll.veds:shared-saga-engine")
+    implementation("com.vertyll.veds:shared-messaging-kafka")
+    implementation("com.vertyll.veds:iam-contracts")
+    implementation("com.vertyll.veds:project-management-contracts")
+    implementation("com.vertyll.veds:mail-contracts")
+
+    implementation(libs.bundles.spring.boot.common)
+    implementation(libs.bundles.spring.boot.webmvc.security)
+    implementation(libs.springdoc.openapi.starter.webmvc.ui)
+
+    testImplementation(project(":project-management-bootstrap")) {
+        // The application class, its configuration and the schema; the modules it assembles
+        // are on the test classpath already or added below, so nothing comes back around.
+        isTransitive = false
+    }
+    testImplementation("com.vertyll.veds:shared-archunit")
+    testImplementation(libs.spring.boot.starter.flyway)
+    testImplementation(libs.flyway.database.postgresql)
+    testImplementation(libs.bundles.test.common)
+
+    testRuntimeOnly(project(":task-infrastructure"))
+    testRuntimeOnly(libs.postgresql)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+allOpen {
+    annotation("jakarta.persistence.Entity")
+    annotation("jakarta.persistence.MappedSuperclass")
+    annotation("jakarta.persistence.Embeddable")
+}

@@ -28,14 +28,14 @@ Service-local `SchedulingConfig` wires `@EnableScheduling` so `KafkaOutboxProces
 
 ## Example: Inviting Somebody to a Project
 
-The saga that spans `project-service` and `mail-service`, by way of `notification-service`.
+The saga that spans `project-management-service` and `mail-service`, by way of `notification-service`.
 
 > [!IMPORTANT]
 >
 > Compensation only exists where effects are reversible. A sent e-mail cannot be un-sent, therefore `mail-service`
 > has no compensation of its own.
 
-### Phase 1 — Init (`project-service`)
+### Phase 1 — Init (`project-management-service`)
 
 Begins local saga `ProjectInvitation` and records `PersistInvitation`. The invitation row and the
 `project-member-invited` event commit together; the event carries the saga id.
@@ -47,15 +47,15 @@ Relays the Avro-serialized event to Kafka.
 ### Phase 3 — Relay (`notification-service`)
 
 Claims the event through `ProcessedEventGuard`, raises the in-app notification, and asks for the mail. It runs no
-saga of its own — it copies the saga id through to `mail-requested`, which is the only reason `project-service` can
-recognize the answer later.
+saga of its own — it copies the saga id through to `mail-requested`, which is the only reason
+`project-management-service` can recognize the answer later.
 
 ### Phase 4 — Process (`mail-service`)
 
 Claims the command, begins local saga `EmailSending`, performs `ProcessTemplate` and `SendEmail`, completes the saga
 and writes `mail-sent` (or `mail-failed`) to its outbox, carrying the same saga id back.
 
-### Phase 5 — Feedback (`project-service`)
+### Phase 5 — Feedback (`project-management-service`)
 
 Consumes the feedback and matches it by saga id.
 

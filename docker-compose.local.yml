@@ -41,41 +41,21 @@ services:
       retries: 5
       start_period: 10s
 
-  project-db:
+  project-management-db:
     image: docker.io/library/postgres:18.7-alpine
     restart: unless-stopped
     volumes:
-      - project-postgres-data:/var/lib/postgresql
+      - project-management-postgres-data:/var/lib/postgresql
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: project_service
+      POSTGRES_DB: project_management_service
     ports:
       - "127.0.0.1:5435:5432"
     networks:
       - microservices-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d project_service -h 127.0.0.1"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-
-  task-db:
-    image: docker.io/library/postgres:18.7-alpine
-    restart: unless-stopped
-    volumes:
-      - task-postgres-data:/var/lib/postgresql
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: task_service
-    ports:
-      - "127.0.0.1:5436:5432"
-    networks:
-      - microservices-network
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d task_service -h 127.0.0.1"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d project_management_service -h 127.0.0.1"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -444,8 +424,7 @@ networks:
 volumes:
   iam-postgres-data:
   mail-postgres-data:
-  project-postgres-data:
-  task-postgres-data:
+  project-management-postgres-data:
   notification-postgres-data:
   translation-postgres-data:
   file-postgres-data:

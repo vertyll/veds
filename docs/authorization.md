@@ -105,13 +105,13 @@ joins it.
 
 ## Who holds what
 
-| Service             | Module        | Projection      | Guards                                   |
-|---------------------|---------------|-----------------|------------------------------------------|
-| iam-service         | `admin`       | own tables      | `USERS_*`, `ROLES_*`                     |
-| translation-service | `translation` | `GLOBAL` roles  | `TRANSLATIONS_VIEW`, `TRANSLATIONS_EDIT` |
-| mail-service        | `mail`        | `GLOBAL` roles  | `MAIL_LOGS_VIEW`                         |
-| project-service     | `project`     | `PROJECT` roles | `ProjectAccessPolicy`                    |
-| task-service        | `task`        | `PROJECT` roles | `TaskAccessPolicy`                       |
+| Service                    | Module        | Projection                                    | Guards                                   |
+|----------------------------|---------------|-----------------------------------------------|------------------------------------------|
+| iam-service                | `admin`       | own tables                                    | `USERS_*`, `ROLES_*`                     |
+| translation-service        | `translation` | `GLOBAL` roles                                | `TRANSLATIONS_VIEW`, `TRANSLATIONS_EDIT` |
+| mail-service               | `mail`        | `GLOBAL` roles                                | `MAIL_LOGS_VIEW`                         |
+| project-management-service | `project`     | `PROJECT` roles                               | `ProjectAccessPolicy`                    |
+| project-management-service | `task`        | `PROJECT` roles, read from the project module | `TaskAccessPolicy`                       |
 
 ## Adding a module
 

@@ -25,8 +25,7 @@ application:
     services:
       iam: ${IAM_SERVICE_URL}
       mail: ${MAIL_SERVICE_URL}
-      project: ${PROJECT_SERVICE_URL}
-      task: ${TASK_SERVICE_URL}
+      project-management: ${PROJECT_MANAGEMENT_SERVICE_URL}
       translation: ${TRANSLATION_SERVICE_URL}
       file: ${FILE_SERVICE_URL}
       notification: ${NOTIFICATION_SERVICE_URL}

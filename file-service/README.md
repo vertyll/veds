@@ -11,7 +11,7 @@ File metadata and signed URLs. The bytes never pass through it.
 | Consumes       | nothing                          |
 
 Why the bytes stay out of this service, the three-step exchange, two-step deletion and what it leaves to
-project-service are in [Files](../docs/mechanisms/files.md), which describes the whole flow.
+project-management-service are in [Files](../docs/mechanisms/files.md), which describes the whole flow.
 
 ## Mechanisms
 

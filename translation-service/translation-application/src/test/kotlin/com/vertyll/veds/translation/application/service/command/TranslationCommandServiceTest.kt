@@ -105,7 +105,7 @@ internal class TranslationCommandServiceTest {
     fun `another service cannot take over a key`() {
         register(sourceService = PROJECT_SERVICE, entries = arrayOf(entry()))
 
-        val error = assertFailsWith<ApiException> { register(sourceService = "task-service", entries = arrayOf(entry())) }
+        val error = assertFailsWith<ApiException> { register(sourceService = "file-service", entries = arrayOf(entry())) }
 
         assertEquals(TranslationError.KEY_OWNED_BY_ANOTHER_SERVICE, error.error)
         assertEquals(PROJECT_SERVICE, keys.findByKey(PROJECT_NOT_FOUND_KEY)!!.sourceService)

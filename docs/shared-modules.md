@@ -117,7 +117,7 @@ Answer three questions. `template-service` is the worked example — it takes al
    `kafka_outbox` and excludes the outbox beans from its component scan.
 3. **Does it own a step some other service's failure must undo?** Take `shared-saga-engine` (which pulls
    `shared-saga-api` for you) and add the saga tables — the engine tracks this service's own steps, and nobody's
-   else. Producing or consuming events is not owning a step: `file-service` and `task-service` publish,
+   else. Producing or consuming events is not owning a step: `file-service` publishes,
    `notification-service` consumes and relays, and `iam-service` does both — none of them takes the engine. A
    consumer has nothing to compensate, because re-reading the event is the recovery.
 

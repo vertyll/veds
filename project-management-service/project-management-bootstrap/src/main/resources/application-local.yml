@@ -1,0 +1,38 @@
+spring:
+
+  datasource:
+    url: jdbc:postgresql://localhost:5435/project_management_service
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+    url: /api-docs
+    config-url: /api-docs/swagger-config
+
+application:
+  authz:
+    client:
+      base-url: http://localhost:8082
+  translation:
+    client:
+      base-url: http://localhost:8087
+
+logging:
+  level:
+    ROOT: INFO
+    com.vertyll.veds: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE

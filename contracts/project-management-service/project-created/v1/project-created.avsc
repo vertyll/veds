@@ -1,0 +1,38 @@
+{
+  "type": "record",
+  "name": "ProjectCreatedEvent",
+  "namespace": "com.vertyll.veds.project",
+  "doc": "Published when a new project is created.",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string"
+    },
+    {
+      "name": "timestamp",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    },
+    {
+      "name": "projectId",
+      "type": "string"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "ownerId",
+      "type": "string",
+      "doc": "Keycloak subject of the project owner."
+    },
+    {
+      "name": "hiddenWorkLogEnabled",
+      "type": "boolean",
+      "default": false,
+      "doc": "Whether the project keeps a hidden work log alongside the normal one."
+    }
+  ]
+}

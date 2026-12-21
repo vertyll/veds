@@ -49,7 +49,7 @@ language that is, so the client can mark it.
 Each service declares its keys with the DSL in `shared-translation`:
 
 ```kotlin
-val catalogue = translations("project-service") {
+val catalogue = translations("project-management-service") {
     key("project.member_count") {
         pl("{count, plural, one{# członek} few{# członkowie} many{# członków} other{# członka}}")
         en("{count, plural, one{# member} other{# members}}")

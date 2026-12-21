@@ -16,7 +16,7 @@ class TranslationKeyTest {
 
     @Test
     fun `another service may not claim it`() {
-        assertFailsWith<IllegalStateException> { key().redeclaredBy("task-service", null) }
+        assertFailsWith<IllegalStateException> { key().redeclaredBy("file-service", null) }
     }
 
     @Test
@@ -35,4 +35,4 @@ class TranslationKeyTest {
     }
 }
 
-private const val PROJECT_SERVICE = "project-service"
+private const val PROJECT_SERVICE = "project-management-service"
