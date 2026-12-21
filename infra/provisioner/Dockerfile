@@ -1,5 +1,5 @@
-ARG OPENTOFU_IMAGE=ghcr.io/opentofu/opentofu:1.13.11-minimal
-ARG ALPINE_IMAGE=docker.io/library/alpine:3.25.0
+ARG OPENTOFU_IMAGE=ghcr.io/opentofu/opentofu:1.13.12-minimal
+ARG ALPINE_IMAGE=docker.io/library/alpine:3.25.1
 
 FROM ${OPENTOFU_IMAGE} AS tofu
 

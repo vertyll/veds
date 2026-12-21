@@ -10,7 +10,7 @@ detekt-plugin = "2.0.0-alpha.8"
 kotlin = "2.4.21"
 
 springdoc = "3.3.0"
-springframework-cloud = "2026.0.0"
+springframework-cloud = "2026.0.1"
 
 [libraries]
 netty-resolver-dns-native-macos = { module = "io.netty:netty-resolver-dns-native-macos" }
