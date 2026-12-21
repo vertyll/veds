@@ -3,7 +3,7 @@ set -euo pipefail
 
 : "${KAFKA_BOOTSTRAP_SERVERS:?KAFKA_BOOTSTRAP_SERVERS is required}"
 : "${SCHEMA_REGISTRY_URL:?SCHEMA_REGISTRY_URL is required}"
-SCHEMA_COMPATIBILITY="${SCHEMA_COMPATIBILITY:-BACKWARD}"
+: "${SCHEMA_COMPATIBILITY:?SCHEMA_COMPATIBILITY is required}"
 
 echo "=========================================="
 echo "VEDS provisioner"

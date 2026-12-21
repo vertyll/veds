@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Register Avro schemas to Schema Registry and enforce compatibility mode.
 
-By default sets per-subject compatibility to BACKWARD (consumers can read old data
-written with the previous schema version). Use --compatibility to override
+By default sets per-subject compatibility to BACKWARD_TRANSITIVE (a consumer on the
+new schema can read data written with every earlier version). Use --compatibility to override
 (NONE / BACKWARD / BACKWARD_TRANSITIVE / FORWARD / FORWARD_TRANSITIVE / FULL / FULL_TRANSITIVE).
 """
 import argparse
@@ -76,7 +76,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--compatibility",
-        default="BACKWARD",
+        default="BACKWARD_TRANSITIVE",
         choices=[
             "NONE",
             "BACKWARD",

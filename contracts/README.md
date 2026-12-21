@@ -48,9 +48,9 @@ Dedicated services generates Java `SpecificRecord` classes from `.avsc` files.
 
 ## Compatibility mode
 
-The registration script (`scripts/schema_registry/register_schemas.py`) sets per-subject compatibility to **BACKWARD**
-by default, before pushing the schema. This guarantees a new schema version can be read by consumers still using the
-previous version.
+The registration script (`scripts/schema_registry/register_schemas.py`) sets per-subject compatibility to
+**BACKWARD_TRANSITIVE** by default, before pushing the schema. A consumer on the new version can then read every event
+still on the topic, whichever earlier version wrote it, so consumers are upgraded before producers.
 
 Override via:
 

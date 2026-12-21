@@ -332,7 +332,7 @@ services:
       - --registry-url
       - http://schema-registry:8081
       - --compatibility
-      - BACKWARD
+      - BACKWARD_TRANSITIVE
     volumes:
       - ./scripts:/work/scripts:ro
       - ./contracts:/work/contracts:ro
