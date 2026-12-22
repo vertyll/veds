@@ -9,7 +9,5 @@ import java.util.UUID
 internal interface TaskCommentJpaRepository : JpaRepository<TaskCommentJpaEntity, UUID> {
     fun findAllByAttachmentIdsContaining(attachmentId: UUID): List<TaskCommentJpaEntity>
 
-    fun findAllByTaskIdOrderByCreatedAtAsc(taskId: UUID): List<TaskCommentJpaEntity>
-
     fun deleteAllByTaskId(taskId: UUID)
 }

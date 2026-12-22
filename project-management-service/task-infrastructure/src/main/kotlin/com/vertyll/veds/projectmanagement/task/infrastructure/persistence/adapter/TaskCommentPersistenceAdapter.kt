@@ -23,9 +23,6 @@ internal class TaskCommentPersistenceAdapter(
     override fun findAllByAttachmentId(attachmentId: UUID): List<TaskComment> =
         repository.findAllByAttachmentIdsContaining(attachmentId).map { it.toDomain() }
 
-    override fun findAllByTaskId(taskId: UUID): List<TaskComment> =
-        repository.findAllByTaskIdOrderByCreatedAtAsc(taskId).map { it.toDomain() }
-
     override fun delete(id: UUID) = repository.deleteById(id)
 
     @Transactional

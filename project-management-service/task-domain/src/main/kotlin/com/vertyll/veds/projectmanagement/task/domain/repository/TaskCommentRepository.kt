@@ -10,8 +10,6 @@ interface TaskCommentRepository {
 
     fun findById(id: UUID): TaskComment?
 
-    fun findAllByTaskId(taskId: UUID): List<TaskComment>
-
     fun findAllByAttachmentId(attachmentId: UUID): List<TaskComment>
 
     fun delete(id: UUID)

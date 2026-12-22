@@ -8,8 +8,6 @@ interface WorkLogEntryRepository {
 
     fun findById(id: UUID): WorkLogEntry?
 
-    fun findAllByTaskId(taskId: UUID): List<WorkLogEntry>
-
     fun deleteById(id: UUID)
 
     fun sumMinutesByTaskId(taskId: UUID): Int

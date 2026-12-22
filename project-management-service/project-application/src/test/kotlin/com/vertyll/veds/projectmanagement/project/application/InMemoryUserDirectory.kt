@@ -14,6 +14,4 @@ internal class InMemoryUserDirectory : UserDirectoryRepository {
     override fun findById(userId: UUID) = stored[userId]
 
     override fun findAllByIds(userIds: Collection<UUID>) = userIds.mapNotNull { stored[it] }
-
-    override fun findByEmail(email: String) = stored.values.firstOrNull { it.email == email }
 }

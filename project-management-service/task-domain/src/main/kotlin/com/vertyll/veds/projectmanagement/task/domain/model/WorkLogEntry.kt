@@ -44,11 +44,6 @@ data class WorkLogEntry(
         )
     }
 
-    fun isVisibleTo(
-        userId: UUID,
-        role: RolePermissionsRef?,
-    ): Boolean = !hidden || isAuthoredBy(userId) || role?.grants(TaskPermission.VIEW_HIDDEN_WORK_LOG) == true
-
     fun isAuthoredBy(userId: UUID): Boolean = authorId == userId
 
     companion object {

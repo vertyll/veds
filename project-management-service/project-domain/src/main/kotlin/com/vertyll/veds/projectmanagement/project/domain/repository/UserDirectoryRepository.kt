@@ -9,6 +9,4 @@ interface UserDirectoryRepository {
     fun findById(userId: UUID): UserRef?
 
     fun findAllByIds(userIds: Collection<UUID>): List<UserRef>
-
-    fun findByEmail(email: String): UserRef?
 }

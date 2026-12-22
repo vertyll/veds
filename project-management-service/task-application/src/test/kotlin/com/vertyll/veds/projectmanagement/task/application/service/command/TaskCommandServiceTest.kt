@@ -250,7 +250,7 @@ internal class TaskCommandServiceTest {
         service.archiveTask(existing.id, actor, 0L)
 
         assertTrue(!tasks.findById(existing.id)!!.isActive)
-        assertTrue(comments.findAllByTaskId(existing.id).isEmpty())
+        assertTrue(comments.stored.values.none { it.taskId == existing.id })
         assertEquals(listOf("TaskArchived(${existing.id})"), events.published)
     }
 

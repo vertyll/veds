@@ -11,8 +11,6 @@ internal class InMemoryWorkLogRepository : WorkLogEntryRepository {
 
     override fun findById(id: UUID) = stored[id]
 
-    override fun findAllByTaskId(taskId: UUID) = stored.values.filter { it.taskId == taskId }
-
     override fun deleteById(id: UUID) {
         stored.remove(id)
     }

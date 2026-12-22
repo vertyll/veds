@@ -18,8 +18,6 @@ internal class UserDirectoryPersistenceAdapter(
 
     override fun findAllByIds(userIds: Collection<UUID>): List<UserRef> =
         if (userIds.isEmpty()) emptyList() else repository.findAllById(userIds).map { it.toDomain() }
-
-    override fun findByEmail(email: String): UserRef? = repository.findByEmailIgnoreCase(email).orElse(null)?.toDomain()
 }
 
 private fun UserRef.toJpaEntity() =

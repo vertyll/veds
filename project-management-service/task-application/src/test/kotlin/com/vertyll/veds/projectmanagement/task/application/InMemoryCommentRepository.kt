@@ -15,8 +15,6 @@ internal class InMemoryCommentRepository : TaskCommentRepository {
 
     override fun findById(id: UUID) = stored[id]
 
-    override fun findAllByTaskId(taskId: UUID) = stored.values.filter { it.taskId == taskId }
-
     override fun findAllByAttachmentId(attachmentId: UUID) = stored.values.filter { attachmentId in it.attachmentIds }
 
     override fun delete(id: UUID) {

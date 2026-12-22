@@ -17,10 +17,6 @@ internal class WorkLogEntryPersistenceAdapter(
 
     override fun findById(id: UUID): WorkLogEntry? = repository.findByIdOrNull(id)?.toDomain()
 
-    @Transactional(readOnly = true)
-    override fun findAllByTaskId(taskId: UUID): List<WorkLogEntry> =
-        repository.findAllByTaskIdOrderByWorkedOnDescCreatedAtDesc(taskId).map { it.toDomain() }
-
     override fun deleteById(id: UUID) = repository.deleteById(id)
 
     @Transactional(readOnly = true)
