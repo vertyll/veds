@@ -9,6 +9,7 @@ import com.vertyll.veds.projectmanagement.project.application.InMemoryRoleReposi
 import com.vertyll.veds.projectmanagement.project.application.InMemoryStatusRepository
 import com.vertyll.veds.projectmanagement.project.application.POLISH
 import com.vertyll.veds.projectmanagement.project.application.RecordingEventPublisher
+import com.vertyll.veds.projectmanagement.project.application.RecordingModuleEvents
 import com.vertyll.veds.projectmanagement.project.application.command.CreateStatusCommand
 import com.vertyll.veds.projectmanagement.project.application.command.UpdateStatusCommand
 import com.vertyll.veds.projectmanagement.project.application.project
@@ -17,6 +18,7 @@ import com.vertyll.veds.projectmanagement.project.application.service.ProjectAut
 import com.vertyll.veds.projectmanagement.project.application.service.TranslationCompletenessValidator
 import com.vertyll.veds.projectmanagement.project.application.translation
 import com.vertyll.veds.projectmanagement.project.domain.error.ProjectError
+import com.vertyll.veds.projectmanagement.project.domain.event.ProjectModuleEvent
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectMember
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectPermission
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectRoleCode
@@ -39,12 +41,14 @@ internal class ProjectStatusCommandServiceTest {
     private val members = InMemoryMemberRepository()
     private val roles = InMemoryRoleRepository()
     private val events = RecordingEventPublisher()
+    private val moduleEvents = RecordingModuleEvents()
 
     private val service =
         ProjectStatusCommandService(
             statusRepository = statuses,
             authorization = ProjectAuthorizationService(projects, members, roles),
             eventPublisher = events,
+            moduleEvents = moduleEvents,
             translationCompleteness = TranslationCompletenessValidator { setOf(ENGLISH, POLISH) },
         )
 
@@ -186,13 +190,14 @@ internal class ProjectStatusCommandServiceTest {
     }
 
     @Test
-    fun `deleting removes the status and tells other services it is gone`() {
+    fun `deleting removes the status and tells the task module and other services it is gone`() {
         val status = givenStatus()
 
         service.deleteStatus(existing.id, status.id, owner)
 
         assertNull(statuses.findById(status.id))
         assertEquals(listOf("StatusChanged(${existing.id},${status.id},removed=true)"), events.published)
+        assertEquals(listOf<ProjectModuleEvent>(ProjectModuleEvent.StatusRemoved(status.id)), moduleEvents.published)
     }
 
     @Test

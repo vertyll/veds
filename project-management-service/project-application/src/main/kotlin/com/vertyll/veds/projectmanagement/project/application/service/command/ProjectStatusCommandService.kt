@@ -5,9 +5,11 @@ import com.vertyll.veds.projectmanagement.project.application.command.UpdateStat
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectStatusCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectEventPublisherPort
+import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectModuleEventPort
 import com.vertyll.veds.projectmanagement.project.application.service.ProjectAuthorizationService
 import com.vertyll.veds.projectmanagement.project.application.service.TranslationCompletenessValidator
 import com.vertyll.veds.projectmanagement.project.domain.error.ProjectError
+import com.vertyll.veds.projectmanagement.project.domain.event.ProjectModuleEvent
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectPermission
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectStatus
@@ -20,6 +22,7 @@ class ProjectStatusCommandService(
     private val statusRepository: ProjectStatusRepository,
     private val authorization: ProjectAuthorizationService,
     private val eventPublisher: ProjectEventPublisherPort,
+    private val moduleEvents: ProjectModuleEventPort,
     private val translationCompleteness: TranslationCompletenessValidator,
 ) : ProjectStatusCommandUseCase {
     override fun createStatus(
@@ -96,6 +99,7 @@ class ProjectStatusCommandService(
 
         val status = loadOwnedStatus(projectId, statusId)
         statusRepository.delete(status.id)
+        moduleEvents.publish(ProjectModuleEvent.StatusRemoved(status.id))
 
         eventPublisher.publishStatusChanged(
             projectId = projectId,

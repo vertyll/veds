@@ -78,6 +78,11 @@ internal class TaskPersistenceAdapter(
     override fun findAllByAttachmentId(attachmentId: UUID): List<Task> =
         repository.findAllByAttachmentIdsContaining(attachmentId).map { it.toDomain() }
 
+    override fun findAllByStatusId(statusId: UUID): List<Task> = repository.findAllByStatusId(statusId).map { it.toDomain() }
+
+    override fun findAllByCategoryId(categoryId: UUID): List<Task> =
+        repository.findAllByCategoryIdsContaining(categoryId).map { it.toDomain() }
+
     override fun highestNumberIn(projectId: UUID): Int = repository.highestNumberIn(projectId)
 
     override fun delete(id: UUID) = repository.deleteById(id)

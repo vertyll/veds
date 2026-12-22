@@ -1,6 +1,7 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.config
 
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.FileProjectionUseCase
+import com.vertyll.veds.projectmanagement.task.application.port.inbound.ProjectLabelRemovalUseCase
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.command.TaskCommandUseCase
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.command.TaskCommentCommandUseCase
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.command.WorkLogCommandUseCase
@@ -10,6 +11,7 @@ import com.vertyll.veds.projectmanagement.task.application.port.inbound.query.Wo
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.TaskEventPublisherPort
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.TaskQueryPort
 import com.vertyll.veds.projectmanagement.task.application.service.FileProjectionService
+import com.vertyll.veds.projectmanagement.task.application.service.ProjectLabelRemovalService
 import com.vertyll.veds.projectmanagement.task.application.service.TaskAuthorizationService
 import com.vertyll.veds.projectmanagement.task.application.service.TaskReferenceValidator
 import com.vertyll.veds.projectmanagement.task.application.service.command.TaskCommandService
@@ -44,6 +46,17 @@ internal class TaskApplicationBeansConfig {
                 commentRepository,
                 Slf4jUseCaseLogger(FileProjectionService::class.java),
             ),
+            NO_METHODS,
+        )
+
+    @Bean
+    fun projectLabelRemovalUseCase(
+        transactions: TransactionalUseCaseFactory,
+        taskRepository: TaskRepository,
+    ): ProjectLabelRemovalUseCase =
+        transactions.wrap(
+            ProjectLabelRemovalUseCase::class.java,
+            ProjectLabelRemovalService(taskRepository),
             NO_METHODS,
         )
 

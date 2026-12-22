@@ -15,6 +15,7 @@ import com.vertyll.veds.projectmanagement.project.application.port.inbound.query
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectStatusQueryUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectTypeQueryUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectEventPublisherPort
+import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectModuleEventPort
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectQueryPort
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.SupportedLanguagesPort
 import com.vertyll.veds.projectmanagement.project.application.service.MailFeedbackService
@@ -88,6 +89,7 @@ internal class ApplicationBeansConfig {
         categoryRepository: ProjectCategoryRepository,
         authorization: ProjectAuthorizationService,
         eventPublisher: ProjectEventPublisherPort,
+        moduleEvents: ProjectModuleEventPort,
         translationCompleteness: TranslationCompletenessValidator,
     ): ProjectCategoryCommandUseCase =
         transactions.wrap(
@@ -96,6 +98,7 @@ internal class ApplicationBeansConfig {
                 categoryRepository,
                 authorization,
                 eventPublisher,
+                moduleEvents,
                 translationCompleteness,
             ),
             NO_METHODS,
@@ -181,6 +184,7 @@ internal class ApplicationBeansConfig {
         statusRepository: ProjectStatusRepository,
         authorization: ProjectAuthorizationService,
         eventPublisher: ProjectEventPublisherPort,
+        moduleEvents: ProjectModuleEventPort,
         translationCompleteness: TranslationCompletenessValidator,
     ): ProjectStatusCommandUseCase =
         transactions.wrap(
@@ -189,6 +193,7 @@ internal class ApplicationBeansConfig {
                 statusRepository,
                 authorization,
                 eventPublisher,
+                moduleEvents,
                 translationCompleteness,
             ),
             NO_METHODS,

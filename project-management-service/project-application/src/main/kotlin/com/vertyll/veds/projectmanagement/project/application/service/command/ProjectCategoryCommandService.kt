@@ -5,9 +5,11 @@ import com.vertyll.veds.projectmanagement.project.application.command.UpdateCate
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectCategoryResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectCategoryCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectEventPublisherPort
+import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectModuleEventPort
 import com.vertyll.veds.projectmanagement.project.application.service.ProjectAuthorizationService
 import com.vertyll.veds.projectmanagement.project.application.service.TranslationCompletenessValidator
 import com.vertyll.veds.projectmanagement.project.domain.error.ProjectError
+import com.vertyll.veds.projectmanagement.project.domain.event.ProjectModuleEvent
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectCategory
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectPermission
@@ -20,6 +22,7 @@ class ProjectCategoryCommandService(
     private val categoryRepository: ProjectCategoryRepository,
     private val authorization: ProjectAuthorizationService,
     private val eventPublisher: ProjectEventPublisherPort,
+    private val moduleEvents: ProjectModuleEventPort,
     private val translationCompleteness: TranslationCompletenessValidator,
 ) : ProjectCategoryCommandUseCase {
     override fun createCategory(
@@ -96,6 +99,7 @@ class ProjectCategoryCommandService(
 
         val category = loadOwnedCategory(projectId, categoryId)
         categoryRepository.delete(category.id)
+        moduleEvents.publish(ProjectModuleEvent.CategoryRemoved(category.id))
 
         eventPublisher.publishCategoryChanged(
             projectId = projectId,

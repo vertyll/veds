@@ -84,10 +84,6 @@ internal class ProjectSeed(
         color: String = "#ff0000",
     ): UUID = categories.save(ProjectCategory.create(projectId = projectId, color = color, translations = names(name))).id
 
-    fun removeStatus(statusId: UUID) = statuses.delete(statusId)
-
-    fun removeCategory(categoryId: UUID) = categories.delete(categoryId)
-
     fun user(
         userId: UUID,
         email: String,

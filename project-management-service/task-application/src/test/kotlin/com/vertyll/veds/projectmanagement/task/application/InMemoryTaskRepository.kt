@@ -31,6 +31,10 @@ internal class InMemoryTaskRepository : TaskRepository {
 
     override fun findAllByAttachmentId(attachmentId: UUID) = stored.values.filter { attachmentId in it.attachmentIds }
 
+    override fun findAllByStatusId(statusId: UUID) = stored.values.filter { it.statusId == statusId }
+
+    override fun findAllByCategoryId(categoryId: UUID) = stored.values.filter { categoryId in it.categoryIds }
+
     override fun delete(id: UUID) {
         stored.remove(id)
     }

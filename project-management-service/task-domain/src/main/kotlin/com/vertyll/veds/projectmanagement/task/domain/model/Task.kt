@@ -50,6 +50,13 @@ data class Task(
 
     fun categoriseAs(newCategoryIds: Set<UUID>): Task = copy(categoryIds = newCategoryIds, updatedAt = Instant.now())
 
+    fun withoutCategory(categoryId: UUID): Task =
+        if (categoryId in categoryIds) {
+            copy(categoryIds = categoryIds - categoryId, updatedAt = Instant.now())
+        } else {
+            this
+        }
+
     fun assignTo(newAssigneeIds: Set<UUID>): Task = copy(assigneeIds = newAssigneeIds, updatedAt = Instant.now())
 
     fun restrictTo(roleId: UUID?): Task = copy(accessRoleId = roleId, updatedAt = Instant.now())

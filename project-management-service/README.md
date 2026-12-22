@@ -36,10 +36,22 @@ Through ports of its own, `ProjectDirectoryRepository`, `RolePermissionsReposito
 which adapters in `task-infrastructure` answer from the project module's repositories, in the same transaction. A
 member removed from a project is refused at once; there is no copy to lag behind.
 
-Both modules share one database. The task tables reference the project's tables by foreign key, so a removed status is
-cleared on its tasks and a removed category dropped from them by the database, in the same transaction, and the board
-query joins the category and status names it shows. These are the seams to cut if the task module ever becomes a
-service: the foreign keys, the board's join, and the adapters behind the task module's ports.
+### What each module owns
+
+Both modules share one database, and each owns its tables: no foreign key, join or query of one module names a table
+of the other. The task tables hold the ids of a project, a status, a category and a role, and nothing more.
+
+When a status or a category is removed, the project module publishes a `ProjectModuleEvent` through
+`ProjectModuleEventPort`, an in-process event the task module's `ProjectModuleEventListener` handles in the same
+transaction: the status is cleared on its tasks and the category dropped from them, or nothing is removed at all.
+Projects are archived, not deleted, and roles are kept, so neither needs an event. Deactivating a status or a category
+removes nothing, and its tasks keep it.
+
+The database no longer refuses a task that names a missing status: `TaskReferenceValidator` checks it when the task is
+written. An id left by a write that raced with the removal shows as no status.
+
+If the task module ever becomes a service, what changes is the adapters behind its ports and the way the event
+travels, from in-process to Kafka.
 
 ## Reads bypass the domain model
 

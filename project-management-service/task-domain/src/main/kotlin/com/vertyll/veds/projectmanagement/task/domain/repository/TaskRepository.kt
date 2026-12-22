@@ -24,6 +24,10 @@ interface TaskRepository {
 
     fun findAllByAttachmentId(attachmentId: UUID): List<Task>
 
+    fun findAllByStatusId(statusId: UUID): List<Task>
+
+    fun findAllByCategoryId(categoryId: UUID): List<Task>
+
     fun highestNumberIn(projectId: UUID): Int
 
     fun delete(id: UUID)

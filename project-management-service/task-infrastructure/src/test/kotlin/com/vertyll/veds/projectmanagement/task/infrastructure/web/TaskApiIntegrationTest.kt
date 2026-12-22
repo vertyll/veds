@@ -138,8 +138,12 @@ internal class TaskApiIntegrationTest(
     fun `a status or category the project removes is gone from its tasks`() {
         val taskId = createTask().id()
 
-        seed.removeStatus(statusId)
-        seed.removeCategory(categoryId)
+        mockMvc
+            .perform(delete("/projects/{projectId}/statuses/{statusId}", projectId, statusId).with(owner()))
+            .andExpect(status().is2xxSuccessful)
+        mockMvc
+            .perform(delete("/projects/{projectId}/categories/{categoryId}", projectId, categoryId).with(owner()))
+            .andExpect(status().is2xxSuccessful)
 
         mockMvc
             .perform(get("/tasks/{id}", taskId).with(owner()).header(LANGUAGE_HEADER, "en"))

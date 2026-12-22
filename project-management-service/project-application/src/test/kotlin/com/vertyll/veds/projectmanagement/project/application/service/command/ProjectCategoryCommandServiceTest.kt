@@ -9,6 +9,7 @@ import com.vertyll.veds.projectmanagement.project.application.InMemoryProjectRep
 import com.vertyll.veds.projectmanagement.project.application.InMemoryRoleRepository
 import com.vertyll.veds.projectmanagement.project.application.POLISH
 import com.vertyll.veds.projectmanagement.project.application.RecordingEventPublisher
+import com.vertyll.veds.projectmanagement.project.application.RecordingModuleEvents
 import com.vertyll.veds.projectmanagement.project.application.command.CreateCategoryCommand
 import com.vertyll.veds.projectmanagement.project.application.command.UpdateCategoryCommand
 import com.vertyll.veds.projectmanagement.project.application.project
@@ -17,6 +18,7 @@ import com.vertyll.veds.projectmanagement.project.application.service.ProjectAut
 import com.vertyll.veds.projectmanagement.project.application.service.TranslationCompletenessValidator
 import com.vertyll.veds.projectmanagement.project.application.translation
 import com.vertyll.veds.projectmanagement.project.domain.error.ProjectError
+import com.vertyll.veds.projectmanagement.project.domain.event.ProjectModuleEvent
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectCategory
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectMember
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectPermission
@@ -39,12 +41,14 @@ internal class ProjectCategoryCommandServiceTest {
     private val members = InMemoryMemberRepository()
     private val roles = InMemoryRoleRepository()
     private val events = RecordingEventPublisher()
+    private val moduleEvents = RecordingModuleEvents()
 
     private val service =
         ProjectCategoryCommandService(
             categoryRepository = categories,
             authorization = ProjectAuthorizationService(projects, members, roles),
             eventPublisher = events,
+            moduleEvents = moduleEvents,
             translationCompleteness = TranslationCompletenessValidator { setOf(ENGLISH, POLISH) },
         )
 
@@ -181,13 +185,14 @@ internal class ProjectCategoryCommandServiceTest {
     }
 
     @Test
-    fun `deleting removes the category and tells other services it is gone`() {
+    fun `deleting removes the category and tells the task module and other services it is gone`() {
         val category = givenCategory()
 
         service.deleteCategory(existing.id, category.id, owner)
 
         assertNull(categories.findById(category.id))
         assertEquals(listOf("CategoryChanged(${existing.id},${category.id},removed=true)"), events.published)
+        assertEquals(listOf<ProjectModuleEvent>(ProjectModuleEvent.CategoryRemoved(category.id)), moduleEvents.published)
     }
 
     @Test
