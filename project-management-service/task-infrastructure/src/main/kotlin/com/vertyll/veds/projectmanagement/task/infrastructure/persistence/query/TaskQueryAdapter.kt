@@ -14,6 +14,8 @@ import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskSearchCriteria
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskSortField
 import com.vertyll.veds.projectmanagement.task.domain.model.WorkLogVisibility
+import com.vertyll.veds.projectmanagement.task.domain.repository.ProjectDirectoryRepository
+import com.vertyll.veds.projectmanagement.task.domain.repository.UserDirectoryRepository
 import jakarta.persistence.EntityManager
 import jakarta.persistence.PersistenceContext
 import jakarta.persistence.TypedQuery
@@ -25,8 +27,15 @@ import java.util.UUID
 private const val TASK_ID_PARAM = "taskId"
 private const val READER_ID_PARAM = "readerId"
 
+/**
+ * Reads the task module's own tables only. The names of statuses, categories and people belong to
+ * the project module, so they are asked for through the task module's ports, once per page.
+ */
 @Component
-internal class TaskQueryAdapter : TaskQueryPort {
+internal class TaskQueryAdapter(
+    private val projectDirectory: ProjectDirectoryRepository,
+    private val userDirectory: UserDirectoryRepository,
+) : TaskQueryPort {
     @PersistenceContext
     private lateinit var entityManager: EntityManager
 
@@ -85,7 +94,7 @@ internal class TaskQueryAdapter : TaskQueryPort {
         val taskIds = rows.map { it[0] as UUID }
         val categoriesByTask = categoriesFor(taskIds, criteria.projectId, language)
         val assigneesByTask = assigneesFor(taskIds)
-        val statuses = statusesFor(criteria.projectId, language)
+        val statuses = projectDirectory.findStatuses(criteria.projectId).associateBy { it.statusId }
 
         return PageResult(
             content =
@@ -100,7 +109,7 @@ internal class TaskQueryAdapter : TaskQueryPort {
                         name = r[3] as String,
                         priority = r[4] as TaskPriority,
                         statusId = statusId,
-                        statusName = status?.name,
+                        statusName = status?.resolve(language)?.name,
                         statusColor = status?.color,
                         categories = categoriesByTask[id].orEmpty(),
                         assignees = assigneesByTask[id].orEmpty(),
@@ -122,10 +131,8 @@ internal class TaskQueryAdapter : TaskQueryPort {
             entityManager
                 .createQuery(
                     """
-                    SELECT c.id, c.taskId, c.authorId, c.content, c.createdAt, c.updatedAt, c.version,
-                           u.email, u.firstName, u.lastName, u.avatarFileId
+                    SELECT c.id, c.taskId, c.authorId, c.content, c.createdAt, c.updatedAt, c.version
                     FROM TaskCommentJpaEntity c
-                    LEFT JOIN UserRefJpaEntity u ON u.userId = c.authorId
                     WHERE c.taskId = :taskId
                     ORDER BY c.createdAt
                     """.trimIndent(),
@@ -133,23 +140,15 @@ internal class TaskQueryAdapter : TaskQueryPort {
                 ).setParameter(TASK_ID_PARAM, taskId)
                 .resultList
 
-        val attachments = attachmentsFor(rows.map { it[0] as UUID })
+        val attachments = attachmentsFor(rows.map { it[COMMENT_ID] as UUID })
+        val authors = peopleOf(rows.map { it[COMMENT_AUTHOR_ID] as UUID })
 
         return rows.map { r ->
             val id = r[COMMENT_ID] as UUID
-            val email = r[COMMENT_AUTHOR_EMAIL] as String?
             TaskCommentResponse(
                 id = id,
                 taskId = r[COMMENT_TASK_ID] as UUID,
-                author =
-                    TaskUserView(
-                        id = r[COMMENT_AUTHOR_ID] as UUID,
-                        displayName =
-                            listOfNotNull(r[COMMENT_AUTHOR_FIRST_NAME] as String?, r[COMMENT_AUTHOR_LAST_NAME] as String?)
-                                .joinToString(" ")
-                                .ifBlank { email ?: (r[COMMENT_AUTHOR_ID] as UUID).toString() },
-                        avatarFileId = r[COMMENT_AUTHOR_AVATAR] as UUID?,
-                    ),
+                author = authors.getValue(r[COMMENT_AUTHOR_ID] as UUID),
                 content = r[COMMENT_CONTENT] as String,
                 attachmentIds = attachments[id].orEmpty(),
                 createdAt = r[COMMENT_CREATED_AT] as Instant,
@@ -205,10 +204,8 @@ internal class TaskQueryAdapter : TaskQueryPort {
                 .createQuery(
                     """
                     SELECT e.id, e.taskId, e.authorId, e.minutes, e.workedOn, e.description,
-                           e.createdAt, e.updatedAt, e.version,
-                           u.email, u.firstName, u.lastName, u.avatarFileId, e.hidden
+                           e.createdAt, e.updatedAt, e.version, e.hidden
                     FROM WorkLogEntryJpaEntity e
-                    LEFT JOIN UserRefJpaEntity u ON u.userId = e.authorId
                     WHERE e.taskId = :taskId $readableByCaller $chosen
                     ORDER BY e.workedOn DESC, e.createdAt DESC
                     """.trimIndent(),
@@ -219,21 +216,13 @@ internal class TaskQueryAdapter : TaskQueryPort {
                 .setMaxResults(pageRequest.size)
                 .resultList
 
+        val authors = peopleOf(rows.map { it[WORK_LOG_AUTHOR_ID] as UUID })
         val content =
             rows.map { r ->
-                val email = r[WORK_LOG_AUTHOR_EMAIL] as String?
                 WorkLogEntryResponse(
                     id = r[WORK_LOG_ID] as UUID,
                     taskId = r[WORK_LOG_TASK_ID] as UUID,
-                    author =
-                        TaskUserView(
-                            id = r[WORK_LOG_AUTHOR_ID] as UUID,
-                            displayName =
-                                listOfNotNull(r[WORK_LOG_AUTHOR_FIRST_NAME] as String?, r[WORK_LOG_AUTHOR_LAST_NAME] as String?)
-                                    .joinToString(" ")
-                                    .ifBlank { email ?: (r[WORK_LOG_AUTHOR_ID] as UUID).toString() },
-                            avatarFileId = r[WORK_LOG_AUTHOR_AVATAR] as UUID?,
-                        ),
+                    author = authors.getValue(r[WORK_LOG_AUTHOR_ID] as UUID),
                     minutes = r[WORK_LOG_MINUTES] as Int,
                     workedOn = r[WORK_LOG_WORKED_ON] as LocalDate,
                     description = r[WORK_LOG_DESCRIPTION] as String?,
@@ -267,19 +256,20 @@ internal class TaskQueryAdapter : TaskQueryPort {
                 .resultList
                 .map { it as Array<*> }
 
-        val labels = categoryLabels(projectId, language)
+        val categories = projectDirectory.findCategories(projectId).associateBy { it.categoryId }
 
         return links
             .groupBy { it[0] as UUID }
             .mapValues { (_, rows) ->
                 rows.mapNotNull { row ->
                     val categoryId = row[1] as UUID
-                    labels[categoryId]?.let { label ->
+                    categories[categoryId]?.let { category ->
+                        val label = category.resolve(language)
                         TaskCategoryView(
                             id = categoryId,
                             name = label.name,
                             nameLanguage = label.language,
-                            color = label.color,
+                            color = category.color,
                         )
                     }
                 }
@@ -289,35 +279,33 @@ internal class TaskQueryAdapter : TaskQueryPort {
     private fun assigneesFor(taskIds: List<UUID>): Map<UUID, List<TaskUserView>> {
         if (taskIds.isEmpty()) return emptyMap()
 
-        val rows =
+        val links =
             entityManager
-                .createNativeQuery(
-                    """
-                    SELECT a.task_id, a.user_id, u.email, u.first_name, u.last_name, u.avatar_file_id
-                    FROM task_assignee a
-                    LEFT JOIN user_ref u ON u.user_id = a.user_id
-                    WHERE a.task_id IN (:ids)
-                    """.trimIndent(),
-                ).setParameter("ids", taskIds)
+                .createNativeQuery("SELECT task_id, user_id FROM task_assignee WHERE task_id IN (:ids)")
+                .setParameter("ids", taskIds)
                 .resultList
                 .map { it as Array<*> }
 
-        return rows
-            .groupBy { it[ASSIGNEE_TASK_ID] as UUID }
-            .mapValues { (_, group) ->
-                group.map { r ->
-                    val userId = r[ASSIGNEE_USER_ID] as UUID
-                    val email = r[ASSIGNEE_EMAIL] as String?
-                    TaskUserView(
-                        id = userId,
-                        displayName =
-                            listOfNotNull(r[ASSIGNEE_FIRST_NAME] as String?, r[ASSIGNEE_LAST_NAME] as String?)
-                                .joinToString(" ")
-                                .ifBlank { email ?: userId.toString() },
-                        avatarFileId = r[ASSIGNEE_AVATAR] as UUID?,
-                    )
-                }
-            }
+        val people = peopleOf(links.map { it[1] as UUID })
+
+        return links
+            .groupBy { it[0] as UUID }
+            .mapValues { (_, rows) -> rows.map { people.getValue(it[1] as UUID) } }
+    }
+
+    private fun peopleOf(userIds: Collection<UUID>): Map<UUID, TaskUserView> {
+        val distinctIds = userIds.toSet()
+        if (distinctIds.isEmpty()) return emptyMap()
+
+        val known = userDirectory.findAllByIds(distinctIds).associateBy { it.userId }
+        // Someone the directory does not know yet is shown by id: their account's event may still be on its way.
+        return distinctIds.associateWith { userId ->
+            TaskUserView(
+                id = userId,
+                displayName = known[userId]?.displayName ?: userId.toString(),
+                avatarFileId = known[userId]?.avatarFileId,
+            )
+        }
     }
 
     private fun attachmentsFor(commentIds: List<UUID>): Map<UUID, Set<UUID>> {
@@ -332,74 +320,6 @@ internal class TaskQueryAdapter : TaskQueryPort {
                 .map { it as Array<*> }
 
         return rows.groupBy { it[0] as UUID }.mapValues { (_, g) -> g.map { it[1] as UUID }.toSet() }
-    }
-
-    private fun categoryLabels(
-        projectId: UUID,
-        language: LanguageTag,
-    ): Map<UUID, ResolvedLabelRow> =
-        labelsOf(
-            table = "project_category",
-            translations = "project_category_translation",
-            ownerColumn = "project_category_id",
-            projectId = projectId,
-            language = language,
-        )
-
-    private fun statusesFor(
-        projectId: UUID,
-        language: LanguageTag,
-    ): Map<UUID, ResolvedLabelRow> =
-        labelsOf(
-            table = "project_status",
-            translations = "project_status_translation",
-            ownerColumn = "project_status_id",
-            projectId = projectId,
-            language = language,
-        )
-
-    private fun labelsOf(
-        table: String,
-        translations: String,
-        ownerColumn: String,
-        projectId: UUID,
-        language: LanguageTag,
-    ): Map<UUID, ResolvedLabelRow> {
-        val rows =
-            entityManager
-                .createNativeQuery(
-                    """
-                    -- LEFT JOIN with a fallback row: a project-owned label may
-                    -- not exist in the requested language, and a board that drops
-                    -- the chip entirely would look like the category was removed.
-                    SELECT r.id,
-                           COALESCE(requested.name, any_name.name),
-                           COALESCE(requested.language, any_name.language),
-                           r.color
-                    FROM $table r
-                    LEFT JOIN $translations requested
-                        ON requested.$ownerColumn = r.id AND requested.language = :language
-                    LEFT JOIN LATERAL (
-                        SELECT n.name, n.language FROM $translations n
-                        WHERE n.$ownerColumn = r.id
-                        ORDER BY n.language
-                        LIMIT 1
-                    ) any_name ON TRUE
-                    WHERE r.project_id = :projectId
-                    """.trimIndent(),
-                ).setParameter("projectId", projectId)
-                .setParameter("language", language.value)
-                .resultList
-                .map { it as Array<*> }
-
-        return rows.associate { row ->
-            row[0] as UUID to
-                ResolvedLabelRow(
-                    name = row[1] as String,
-                    language = row[2] as String,
-                    color = row[3] as String,
-                )
-        }
     }
 
     private fun <T> TypedQuery<T>.applyCriteria(criteria: TaskSearchCriteria) =
@@ -419,10 +339,6 @@ internal class TaskQueryAdapter : TaskQueryPort {
         private const val COMMENT_CREATED_AT = 4
         private const val COMMENT_UPDATED_AT = 5
         private const val COMMENT_VERSION = 6
-        private const val COMMENT_AUTHOR_EMAIL = 7
-        private const val COMMENT_AUTHOR_FIRST_NAME = 8
-        private const val COMMENT_AUTHOR_LAST_NAME = 9
-        private const val COMMENT_AUTHOR_AVATAR = 10
 
         private const val WORK_LOG_ID = 0
         private const val WORK_LOG_TASK_ID = 1
@@ -433,17 +349,6 @@ internal class TaskQueryAdapter : TaskQueryPort {
         private const val WORK_LOG_CREATED_AT = 6
         private const val WORK_LOG_UPDATED_AT = 7
         private const val WORK_LOG_VERSION = 8
-        private const val WORK_LOG_AUTHOR_EMAIL = 9
-        private const val WORK_LOG_AUTHOR_FIRST_NAME = 10
-        private const val WORK_LOG_AUTHOR_LAST_NAME = 11
-        private const val WORK_LOG_AUTHOR_AVATAR = 12
-        private const val WORK_LOG_HIDDEN = 13
-
-        private const val ASSIGNEE_TASK_ID = 0
-        private const val ASSIGNEE_USER_ID = 1
-        private const val ASSIGNEE_EMAIL = 2
-        private const val ASSIGNEE_FIRST_NAME = 3
-        private const val ASSIGNEE_LAST_NAME = 4
-        private const val ASSIGNEE_AVATAR = 5
+        private const val WORK_LOG_HIDDEN = 9
     }
 }

@@ -2,6 +2,7 @@
 
 package com.vertyll.veds.projectmanagement.task.infrastructure.persistence.query
 
+import com.vertyll.veds.projectmanagement.task.application.dto.TaskCategoryView
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.TaskQueryPort
 import com.vertyll.veds.projectmanagement.task.domain.model.LanguageTag
 import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
@@ -68,6 +69,64 @@ internal class TaskQueryAdapterIntegrationTest(
                 .assignees
                 .map { it.displayName },
         )
+    }
+
+    @Test
+    fun `a board card names its status and categories, in the language written when the one asked for is missing`() {
+        val statusId = seed.status(projectId, "Doing", color = "#0000ff")
+        val categoryId = seed.category(projectId, "Bug", color = "#ff0000")
+        tasks.save(
+            TaskJpaEntity(
+                id = Uuid.generateV7().toJavaUuid(),
+                projectId = projectId,
+                number = 1,
+                name = "labeled task",
+                createdBy = assigneeId,
+                statusId = statusId,
+                categoryIds = mutableSetOf(categoryId),
+            ),
+        )
+
+        val card =
+            taskQueries
+                .searchTasks(
+                    TaskSearchCriteria(projectId = projectId),
+                    PageRequest(page = 0, size = 25),
+                    LanguageTag("pl"),
+                ).content
+                .single()
+
+        assertEquals("Doing", card.statusName)
+        assertEquals("#0000ff", card.statusColor)
+        assertEquals(
+            listOf(TaskCategoryView(id = categoryId, name = "Bug", nameLanguage = "en", color = "#ff0000")),
+            card.categories,
+        )
+    }
+
+    @Test
+    fun `an author the directory does not know yet is shown by id`() {
+        val author = Uuid.generateV7().toJavaUuid()
+        val taskId = savedTask()
+        comments.save(
+            TaskCommentJpaEntity(id = Uuid.generateV7().toJavaUuid(), taskId = taskId, authorId = author, content = "First!"),
+        )
+        logged(taskId, author, minutes = 30)
+
+        val comment = taskQueries.findComments(taskId).single()
+        val entry =
+            taskQueries
+                .findWorkLog(
+                    taskId,
+                    author,
+                    readsHidden = false,
+                    visibility = WorkLogVisibility.ALL,
+                    pageRequest = PageRequest(page = 0, size = 25),
+                ).content
+                .single()
+
+        assertEquals(author.toString(), comment.author.displayName)
+        assertEquals(author.toString(), entry.author.displayName)
     }
 
     private fun savedTask(): UUID {
