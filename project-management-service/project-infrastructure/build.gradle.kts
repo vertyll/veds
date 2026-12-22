@@ -20,9 +20,7 @@ dependencies {
     implementation(project(":project-domain"))
     implementation("com.vertyll.veds:shared-web")
     implementation("com.vertyll.veds:shared-authz")
-    implementation("com.vertyll.veds:shared-authz-client")
     implementation("com.vertyll.veds:shared-translation")
-    implementation("com.vertyll.veds:shared-translation-client")
     implementation("com.vertyll.veds:shared-saga-engine")
     implementation("com.vertyll.veds:shared-messaging-kafka")
     implementation("com.vertyll.veds:iam-contracts")
@@ -43,6 +41,8 @@ dependencies {
     testImplementation(libs.flyway.database.postgresql)
     testImplementation(libs.bundles.test.common)
 
+    testRuntimeOnly("com.vertyll.veds:shared-authz-client")
+    testRuntimeOnly("com.vertyll.veds:shared-translation-client")
     testRuntimeOnly(project(":task-infrastructure"))
     testRuntimeOnly(libs.postgresql)
     testRuntimeOnly(libs.junit.platform.launcher)
