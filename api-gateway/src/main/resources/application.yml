@@ -46,7 +46,7 @@ spring:
             - id: project-management-service
               uri: ${application.gateway.services.project-management}
               predicates:
-                - Path=/projects/**, /project-types/**, /project-roles/**, /project-user-roles/**, /tasks/**
+                - Path=/projects/**, /project-types/**, /project-roles/**, /tasks/**
               filters:
                 - TokenRelay=veds-project-management-service
             - id: translation-service

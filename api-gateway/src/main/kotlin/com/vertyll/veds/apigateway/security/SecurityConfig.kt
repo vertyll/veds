@@ -150,7 +150,6 @@ internal class SecurityConfig(
                 "/projects/**",
                 "/project-types/**",
                 "/project-roles/**",
-                "/project-user-roles/**",
                 "/tasks/**",
             )
 
