@@ -24,8 +24,4 @@ internal class InMemoryProjectRepository : ProjectRepository {
     ) = PageResult(content = stored.values.toList(), page = 0, size = stored.size, totalElements = stored.size.toLong())
 
     override fun existsById(id: UUID) = stored.containsKey(id)
-
-    override fun delete(id: UUID) {
-        stored.remove(id)
-    }
 }

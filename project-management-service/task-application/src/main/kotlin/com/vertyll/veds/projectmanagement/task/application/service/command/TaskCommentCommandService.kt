@@ -9,6 +9,7 @@ import com.vertyll.veds.projectmanagement.task.application.port.inbound.command.
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.TaskEventPublisherPort
 import com.vertyll.veds.projectmanagement.task.application.service.TaskAuthorizationService
 import com.vertyll.veds.projectmanagement.task.domain.error.TaskError
+import com.vertyll.veds.projectmanagement.task.domain.model.CommentVisibility
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskComment
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPermission
 import com.vertyll.veds.projectmanagement.task.domain.model.VersionGuard
@@ -31,6 +32,7 @@ class TaskCommentCommandService(
         actor: Actor,
     ): TaskCommentResponse {
         val task = authorization.requireTaskPermission(taskId, actor.id, TaskPermission.COMMENT)
+        requireWritableVisibility(taskId = taskId, actorId = actor.id, visibility = command.visibility)
 
         userDirectory.save(actor.toUserRef())
 
@@ -40,6 +42,7 @@ class TaskCommentCommandService(
                     taskId = taskId,
                     authorId = actor.id,
                     content = command.content,
+                    visibility = command.visibility,
                     attachmentIds = command.attachmentIds,
                 ),
             )
@@ -49,7 +52,7 @@ class TaskCommentCommandService(
             projectId = task.projectId,
             commentId = comment.id,
             authorId = actor.id,
-            excerpt = comment.content.take(EXCERPT_LENGTH),
+            excerpt = comment.excerptForEveryone(),
         )
 
         return comment.toResponse(actor)
@@ -65,7 +68,8 @@ class TaskCommentCommandService(
             commentRepository.findById(commentId)
                 ?: throw ApiException(TaskError.COMMENT_NOT_FOUND, mapOf(COMMENT_ID_PARAM to commentId.toString()))
 
-        authorization.requireTaskPermission(taskId = comment.taskId, actorId = actor.id, permission = TaskPermission.COMMENT)
+        val task = authorization.requireTaskPermission(taskId = comment.taskId, actorId = actor.id, permission = TaskPermission.COMMENT)
+        requireReadable(comment = comment, projectId = task.projectId, actorId = actor.id)
 
         if (!comment.isAuthoredBy(actor.id)) {
             throw ApiException(TaskError.COMMENT_NOT_AUTHORED_BY_CALLER, mapOf(COMMENT_ID_PARAM to commentId.toString()))
@@ -73,7 +77,12 @@ class TaskCommentCommandService(
 
         VersionGuard.requireMatch(currentVersion = comment.version, expectedVersion = version) { ApiException(TaskError.VERSION_MISMATCH) }
 
-        val edited = commentRepository.save(comment.editedBy(actor.id, command.content))
+        val visibility = command.visibility ?: comment.visibility
+        if (visibility != comment.visibility) {
+            requireWritableVisibility(taskId = comment.taskId, actorId = actor.id, visibility = visibility)
+        }
+
+        val edited = commentRepository.save(comment.editedBy(actor.id, command.content, command.attachmentIds, visibility))
         return edited.toResponse(actor)
     }
 
@@ -86,6 +95,7 @@ class TaskCommentCommandService(
                 ?: throw ApiException(TaskError.COMMENT_NOT_FOUND, mapOf(COMMENT_ID_PARAM to commentId.toString()))
 
         val task = authorization.requireTaskPermission(taskId = comment.taskId, actorId = actor.id, permission = TaskPermission.COMMENT)
+        requireReadable(comment = comment, projectId = task.projectId, actorId = actor.id)
         val moderator =
             authorization
                 .effectivePermissions(projectId = task.projectId, actorId = actor.id)
@@ -97,6 +107,28 @@ class TaskCommentCommandService(
 
         commentRepository.delete(commentId)
     }
+
+    private fun requireReadable(
+        comment: TaskComment,
+        projectId: UUID,
+        actorId: UUID,
+    ) {
+        if (!comment.isReadableBy(actorId, authorization.readerOf(projectId, actorId).seesTeamComments)) {
+            throw ApiException(TaskError.COMMENT_NOT_FOUND, mapOf(COMMENT_ID_PARAM to comment.id.toString()))
+        }
+    }
+
+    private fun requireWritableVisibility(
+        taskId: UUID,
+        actorId: UUID,
+        visibility: CommentVisibility,
+    ) {
+        if (visibility == CommentVisibility.TEAM) {
+            authorization.requireTaskPermission(taskId, actorId, TaskPermission.VIEW_TEAM_COMMENTS)
+        }
+    }
+
+    private fun TaskComment.excerptForEveryone(): String = if (visibility == CommentVisibility.TEAM) "" else content.take(EXCERPT_LENGTH)
 
     private fun TaskComment.toResponse(actor: Actor) =
         TaskCommentResponse(
@@ -110,6 +142,7 @@ class TaskCommentCommandService(
                 ),
             content = content,
             attachmentIds = attachmentIds,
+            visibility = visibility,
             createdAt = createdAt,
             updatedAt = updatedAt,
             version = version,

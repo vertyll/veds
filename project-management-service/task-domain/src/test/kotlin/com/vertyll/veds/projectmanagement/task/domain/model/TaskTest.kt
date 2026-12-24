@@ -7,7 +7,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertSame
-import kotlin.test.assertTrue
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlin.uuid.toJavaUuid
@@ -44,8 +43,7 @@ class TaskTest {
     }
 
     @Test
-    fun `rejects negative money and time`() {
-        assertFailsWith<IllegalArgumentException> { task().estimateAt(-1) }
+    fun `rejects negative time`() {
         assertFailsWith<IllegalArgumentException> { task().withWorkedMinutes(-1) }
     }
 
@@ -57,13 +55,12 @@ class TaskTest {
     }
 
     @Test
-    fun `archiving keeps the record and can be undone`() {
+    fun `archiving keeps the record`() {
         val original = task()
         val archived = original.archive()
 
         assertFalse(archived.isActive)
-        assertTrue(archived.restore().isActive)
-        assertEquals(original.id, archived.restore().id)
+        assertEquals(original.id, archived.id)
     }
 
     @Test

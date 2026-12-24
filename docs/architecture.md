@@ -268,7 +268,7 @@ They are different mechanisms and must not be mixed.
 | Platform | may this person administer the application? | `GLOBAL` permissions, checked by `@authz.has('…')`          |
 | Project  | may this person edit *this* project?        | `PROJECT` permissions, checked by the access policy objects |
 
-The project level is attribute-based: `ProjectAccessPolicy` reads attributes of the resource (`isPublic`, `isActive`),
+The project level is attribute-based: `ProjectAccessPolicy` reads attributes of the resource (`isActive`, `ownerId`),
 not only the subject's role, which is why "nobody may edit an archived project, not even its owner" is expressible
 there.
 

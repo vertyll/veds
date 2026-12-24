@@ -14,10 +14,12 @@ data class Task(
     val number: Int,
     val name: String,
     val description: String? = null,
-    val priceEstimation: Int = 0,
     val workedMinutes: Int = 0,
     val priority: TaskPriority = TaskPriority.MEDIUM,
+    val plan: TaskPlan = TaskPlan(),
+    val rank: Long = 0,
     val statusId: UUID? = null,
+    val completedAt: Instant? = null,
     val categoryIds: Set<UUID> = emptySet(),
     val assigneeIds: Set<UUID> = emptySet(),
     val accessRoleId: UUID? = null,
@@ -28,9 +30,11 @@ data class Task(
     val updatedAt: Instant = Instant.now(),
     val version: Long? = null,
 ) {
+    val isCompleted: Boolean
+        get() = completedAt != null
+
     init {
         require(name.isNotBlank()) { "task name must not be blank" }
-        require(priceEstimation >= 0) { "price estimation must not be negative" }
         require(workedMinutes >= 0) { "worked time must not be negative" }
     }
 
@@ -46,7 +50,23 @@ data class Task(
 
     fun reprioritise(newPriority: TaskPriority): Task = copy(priority = newPriority, updatedAt = Instant.now())
 
-    fun moveTo(newStatusId: UUID?): Task = if (statusId == newStatusId) this else copy(statusId = newStatusId, updatedAt = Instant.now())
+    /** [completed] says whether the new status stands for finished work. */
+    fun moveTo(
+        newStatusId: UUID?,
+        completed: Boolean = false,
+    ): Task = if (statusId == newStatusId) this else copy(statusId = newStatusId, updatedAt = Instant.now()).markCompleted(completed)
+
+    fun markCompleted(completed: Boolean): Task =
+        when {
+            completed == isCompleted -> this
+            completed -> copy(completedAt = Instant.now())
+            else -> copy(completedAt = null)
+        }
+
+    fun planAs(newPlan: TaskPlan): Task = if (plan == newPlan) this else copy(plan = newPlan, updatedAt = Instant.now())
+
+    /** The order of a project's tasks is not an edit of the task, so its time of change stays. */
+    fun rankAt(newRank: Long): Task = copy(rank = newRank)
 
     fun categoriseAs(newCategoryIds: Set<UUID>): Task = copy(categoryIds = newCategoryIds, updatedAt = Instant.now())
 
@@ -75,14 +95,7 @@ data class Task(
         return copy(workedMinutes = totalMinutes, updatedAt = Instant.now())
     }
 
-    fun estimateAt(hundredths: Int): Task {
-        require(hundredths >= 0) { "price estimation must not be negative" }
-        return copy(priceEstimation = hundredths, updatedAt = Instant.now())
-    }
-
     fun archive(): Task = copy(isActive = false, updatedAt = Instant.now())
-
-    fun restore(): Task = copy(isActive = true, updatedAt = Instant.now())
 
     fun isAssignedTo(userId: UUID): Boolean = userId in assigneeIds
 
@@ -101,9 +114,11 @@ data class Task(
             categoryIds: Set<UUID>,
             assigneeIds: Set<UUID>,
             createdBy: UUID,
-            priceEstimation: Int = 0,
             accessRoleId: UUID? = null,
             attachmentIds: Set<UUID> = emptySet(),
+            plan: TaskPlan = TaskPlan(),
+            rank: Long = 0,
+            completed: Boolean = false,
         ): Task =
             Task(
                 projectId = projectId,
@@ -115,9 +130,10 @@ data class Task(
                 categoryIds = categoryIds,
                 assigneeIds = assigneeIds,
                 createdBy = createdBy,
-                priceEstimation = priceEstimation,
                 accessRoleId = accessRoleId,
                 attachmentIds = attachmentIds,
-            )
+                plan = plan,
+                rank = rank,
+            ).markCompleted(completed)
     }
 }

@@ -268,14 +268,13 @@ internal class ProjectInvitationCommandServiceTest {
     }
 
     @Test
-    fun `an expired invitation is refused and recorded as expired`() {
+    fun `an expired invitation is refused`() {
         val invitation = givenPendingInvitation(expiresAt = Instant.now().minus(1, ChronoUnit.DAYS))
 
         val error =
             assertFailsWith<ApiException> { service.acceptInvitation(invitation.id, actor(email = invitation.inviteeEmail)) }
 
         assertEquals(ProjectError.INVITATION_EXPIRED, error.error)
-        assertEquals(InvitationStatus.EXPIRED, invitations.findById(invitation.id)!!.status)
     }
 
     @Test

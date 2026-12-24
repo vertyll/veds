@@ -7,6 +7,7 @@ import com.vertyll.veds.projectmanagement.project.domain.model.ProjectMember
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectRole
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectRoleCode
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectStatus
+import com.vertyll.veds.projectmanagement.project.domain.model.StatusStage
 import com.vertyll.veds.projectmanagement.project.domain.model.Translation
 import com.vertyll.veds.projectmanagement.project.domain.model.UserRef
 import com.vertyll.veds.projectmanagement.project.domain.repository.ProjectCategoryRepository
@@ -35,16 +36,17 @@ internal class ProjectSeed(
         ownerId: UUID,
         name: String = "Apollo",
         hiddenWorkLogEnabled: Boolean = false,
+        workLogDescriptionRequired: Boolean = false,
     ): UUID =
         projects
             .save(
                 Project.create(
                     name = name,
                     description = null,
-                    isPublic = false,
                     typeId = null,
                     ownerId = ownerId,
                     hiddenWorkLogEnabled = hiddenWorkLogEnabled,
+                    workLogDescriptionRequired = workLogDescriptionRequired,
                 ),
             ).id
 
@@ -76,7 +78,19 @@ internal class ProjectSeed(
         projectId: UUID,
         name: String,
         color: String = "#00ff00",
-    ): UUID = statuses.save(ProjectStatus.create(projectId = projectId, color = color, translations = names(name))).id
+        stage: StatusStage = StatusStage.IN_PROGRESS,
+        position: Int = 0,
+    ): UUID =
+        statuses
+            .save(
+                ProjectStatus.create(
+                    projectId = projectId,
+                    color = color,
+                    stage = stage,
+                    position = position,
+                    translations = names(name),
+                ),
+            ).id
 
     fun category(
         projectId: UUID,

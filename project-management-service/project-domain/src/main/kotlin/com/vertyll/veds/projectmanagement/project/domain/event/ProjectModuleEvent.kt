@@ -11,6 +11,12 @@ sealed interface ProjectModuleEvent {
         val statusId: UUID,
     ) : ProjectModuleEvent
 
+    /** The status now stands for finished work, or no longer does. */
+    data class StatusCompletionChanged(
+        val statusId: UUID,
+        val completed: Boolean,
+    ) : ProjectModuleEvent
+
     data class CategoryRemoved(
         val categoryId: UUID,
     ) : ProjectModuleEvent

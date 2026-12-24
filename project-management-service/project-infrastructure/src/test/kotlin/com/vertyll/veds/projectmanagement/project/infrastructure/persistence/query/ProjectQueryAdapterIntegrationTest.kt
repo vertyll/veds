@@ -11,6 +11,9 @@ import com.vertyll.veds.projectmanagement.project.application.port.inbound.comma
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectStatusCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectQueryPort
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
+import com.vertyll.veds.projectmanagement.project.domain.model.PageRequest
+import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSearchCriteria
+import com.vertyll.veds.projectmanagement.project.domain.model.StatusStage
 import com.vertyll.veds.projectmanagement.project.domain.model.Translation
 import com.vertyll.veds.projectmanagement.project.infrastructure.IntegrationTestBase
 import org.junit.jupiter.api.Test
@@ -41,7 +44,6 @@ internal class ProjectQueryAdapterIntegrationTest(
             CreateProjectCommand(
                 name = "Apollo",
                 description = "To the moon",
-                isPublic = false,
                 typeId = null,
                 iconFileId = null,
             ),
@@ -63,6 +65,21 @@ internal class ProjectQueryAdapterIntegrationTest(
     @Test
     fun `a project that does not exist is not found`() {
         assertNull(projectQueries.findProject(UUID.randomUUID()))
+    }
+
+    @Test
+    fun `projects are listed for their members, and only their own when asked`() {
+        val created = project()
+        val search = { requesterId: UUID, ownedOnly: Boolean ->
+            projectQueries
+                .searchProjects(ProjectSearchCriteria(requesterId = requesterId, ownedOnly = ownedOnly), PageRequest(page = 0, size = 10))
+                .content
+                .map { it.id }
+        }
+
+        assertEquals(listOf(created.id), search(owner.id, false))
+        assertEquals(listOf(created.id), search(owner.id, true))
+        assertEquals(emptyList(), search(UUID.randomUUID(), false))
     }
 
     @Test
@@ -91,7 +108,13 @@ internal class ProjectQueryAdapterIntegrationTest(
     @Test
     fun `a project's statuses are named in the language asked for`() {
         val created = project()
-        statusCommands.createStatus(created.id, CreateStatusCommand("#00FF00", names("W toku", "In progress")), owner.id, POLISH)
+        statusCommands
+            .createStatus(
+                created.id,
+                CreateStatusCommand("#00FF00", StatusStage.IN_PROGRESS, names("W toku", "In progress")),
+                owner.id,
+                POLISH,
+            )
 
         val status = projectQueries.findStatuses(created.id, LanguageTag("en")).single()
 

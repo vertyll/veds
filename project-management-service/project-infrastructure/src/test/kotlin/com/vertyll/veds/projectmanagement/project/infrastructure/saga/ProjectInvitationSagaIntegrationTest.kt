@@ -50,7 +50,6 @@ internal class ProjectInvitationSagaIntegrationTest(
             CreateProjectCommand(
                 name = "Apollo",
                 description = null,
-                isPublic = false,
                 typeId = null,
                 iconFileId = null,
             ),

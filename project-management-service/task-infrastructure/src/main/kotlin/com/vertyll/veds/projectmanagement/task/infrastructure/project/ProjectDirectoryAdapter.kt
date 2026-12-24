@@ -2,7 +2,8 @@ package com.vertyll.veds.projectmanagement.task.infrastructure.project
 
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectCategory
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectStatus
-import com.vertyll.veds.projectmanagement.project.domain.model.Translation
+import com.vertyll.veds.projectmanagement.project.domain.model.StatusStage
+import com.vertyll.veds.projectmanagement.project.domain.model.names
 import com.vertyll.veds.projectmanagement.project.domain.repository.ProjectCategoryRepository
 import com.vertyll.veds.projectmanagement.project.domain.repository.ProjectMemberRepository
 import com.vertyll.veds.projectmanagement.project.domain.repository.ProjectRepository
@@ -36,6 +37,7 @@ internal class ProjectDirectoryAdapter(
                 name = project.name,
                 isActive = project.isActive,
                 hiddenWorkLogEnabled = project.hiddenWorkLogEnabled,
+                workLogDescriptionRequired = project.workLogDescriptionRequired,
             )
         }
 
@@ -73,7 +75,12 @@ internal class ProjectDirectoryAdapter(
     private fun ProjectCategory.toRef() =
         ProjectCategoryRef(categoryId = id, projectId = projectId, names = translations.names(), color = color)
 
-    private fun ProjectStatus.toRef() = ProjectStatusRef(statusId = id, projectId = projectId, names = translations.names(), color = color)
-
-    private fun Set<Translation>.names(): Map<String, String> = associate { it.language.value to it.name }
+    private fun ProjectStatus.toRef() =
+        ProjectStatusRef(
+            statusId = id,
+            projectId = projectId,
+            names = translations.names(),
+            color = color,
+            completed = stage == StatusStage.DONE,
+        )
 }

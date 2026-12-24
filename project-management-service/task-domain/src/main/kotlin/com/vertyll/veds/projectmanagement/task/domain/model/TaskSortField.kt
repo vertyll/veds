@@ -5,4 +5,6 @@ enum class TaskSortField {
     UPDATED_AT,
     PRIORITY,
     NAME,
+    RANK,
+    DUE_DATE,
 }

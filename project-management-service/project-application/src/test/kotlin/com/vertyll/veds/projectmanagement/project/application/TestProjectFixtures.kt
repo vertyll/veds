@@ -33,14 +33,12 @@ internal fun actor(
 internal fun project(
     name: String = "Apollo",
     ownerId: UUID = Uuid.generateV7().toJavaUuid(),
-    isPublic: Boolean = false,
     typeId: UUID? = null,
     version: Long? = 0L,
     isActive: Boolean = true,
 ) = Project(
     name = name,
     ownerId = ownerId,
-    isPublic = isPublic,
     typeId = typeId,
     version = version,
     isActive = isActive,

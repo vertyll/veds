@@ -1,9 +1,12 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.persistence.entity
 
+import com.vertyll.veds.projectmanagement.task.domain.model.CommentVisibility
 import jakarta.persistence.CollectionTable
 import jakarta.persistence.Column
 import jakarta.persistence.ElementCollection
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.FetchType
 import jakarta.persistence.Id
 import jakarta.persistence.Index
@@ -35,6 +38,9 @@ internal class TaskCommentJpaEntity(
     @CollectionTable(name = "task_comment_attachment", joinColumns = [JoinColumn(name = "comment_id")])
     @Column(name = "attachment_id", nullable = false)
     var attachmentIds: MutableSet<UUID> = mutableSetOf(),
+    @Enumerated(EnumType.STRING)
+    @Column(name = "visibility", nullable = false, length = 16)
+    var visibility: CommentVisibility,
     @Column(name = "created_at", nullable = false, updatable = false)
     var createdAt: Instant = Instant.now(),
     @Column(name = "updated_at", nullable = false)

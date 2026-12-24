@@ -38,6 +38,18 @@ internal class TranslationCatalogueConfig {
                 pl("Nie znaleziono kategorii.")
                 en("Category not found.")
             }
+            key("project.status.order_incomplete") {
+                pl("Kolejność musi wymieniać każdy status projektu dokładnie raz.")
+                en("The order must name each status of the project exactly once.")
+            }
+            key("validation.project.status_stage_required") {
+                pl("Etap statusu jest wymagany.")
+                en("The stage of the status is required.")
+            }
+            key("validation.project.status_order_required") {
+                pl("Kolejność statusów jest wymagana.")
+                en("The order of the statuses is required.")
+            }
             key("project.status.not_found") {
                 pl("Nie znaleziono statusu.")
                 en("Status not found.")

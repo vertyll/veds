@@ -44,14 +44,14 @@ internal class ProjectController(
 ) {
     // Each request parameter is bound and documented on its own, as the endpoint's contract.
     @GetMapping
-    @Operation(summary = "List projects visible to the current user")
+    @Operation(summary = "List the projects the current user owns or is a member of")
     @Suppress("LongParameterList")
     fun getProjects(
         @AuthenticationPrincipal jwt: Jwt,
         @RequestParam(required = false) searchTerm: String?,
         @RequestParam(required = false) typeId: UUID?,
         @RequestParam(defaultValue = "true") onlyActive: Boolean,
-        @RequestParam(defaultValue = "true") includePublic: Boolean,
+        @RequestParam(defaultValue = "false") ownedOnly: Boolean,
         @RequestParam(defaultValue = "CREATED_AT") sortBy: ProjectSortField,
         @RequestParam(defaultValue = "true") sortDescending: Boolean,
         @RequestParam(defaultValue = "0") page: Int,
@@ -63,7 +63,7 @@ internal class ProjectController(
                 searchTerm = searchTerm,
                 typeId = typeId,
                 onlyActive = onlyActive,
-                includePublic = includePublic,
+                ownedOnly = ownedOnly,
                 sortBy = sortBy,
                 sortDescending = sortDescending,
                 page = page,

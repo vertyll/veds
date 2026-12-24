@@ -1,6 +1,7 @@
 # project-management-service
 
-Projects and their tasks: membership, per-project authorization, comments, the work log and the board.
+Projects and their tasks: membership, per-project authorization, comments, the work log, the board, the backlog, sprints
+and reports.
 
 | Property  | Value                                                                                                                                                                                       |
 |-----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -21,7 +22,7 @@ own reasons and the task module could leave as a service of its own by replacing
 | `project-domain`               | `com.vertyll.veds.projectmanagement.project` | Projects, project types, categories, statuses, roles and memberships |
 | `project-application`          | `com.vertyll.veds.projectmanagement.project` | Their use cases and ports                                            |
 | `project-infrastructure`       | `com.vertyll.veds.projectmanagement.project` | Their web, persistence, messaging and saga adapters                  |
-| `task-domain`                  | `com.vertyll.veds.projectmanagement.task`    | Tasks, comments and the work log                                     |
+| `task-domain`                  | `com.vertyll.veds.projectmanagement.task`    | Tasks, their links, sprints, comments and the work log               |
 | `task-application`             | `com.vertyll.veds.projectmanagement.task`    | Their use cases and ports                                            |
 | `task-infrastructure`          | `com.vertyll.veds.projectmanagement.task`    | Their web, persistence and messaging adapters                        |
 | `project-management-bootstrap` | `com.vertyll.veds.projectmanagement`         | The application class, security, configuration and the Flyway schema |
@@ -43,7 +44,8 @@ of the other. The task tables hold the ids of a project, a status, a category an
 
 When a status or a category is removed, the project module publishes a `ProjectModuleEvent` through
 `ProjectModuleEventPort`, an in-process event the task module's `ProjectModuleEventListener` handles in the same
-transaction: the status is cleared on its tasks and the category dropped from them, or nothing is removed at all.
+transaction: the status is cleared on its tasks and the category dropped from them, or nothing is removed at all. A
+status that starts or stops standing for finished work is told the same way.
 Projects are archived, not deleted, and roles are kept, so neither needs an event. Deactivating a status or a category
 removes nothing, and its tasks keep it.
 
@@ -79,3 +81,5 @@ per-database sequence would collide.
 - [Localized labels](docs/mechanisms/localized-labels.md) – How category and status names written by users are stored
   and served in several languages.
 - [Board query](docs/mechanisms/board-query.md) – How one board page is read in a fixed number of statements.
+- [Project planning](docs/mechanisms/project-planning.md) – How a project's tasks are ordered, grouped, planned into
+  sprints and reported on.

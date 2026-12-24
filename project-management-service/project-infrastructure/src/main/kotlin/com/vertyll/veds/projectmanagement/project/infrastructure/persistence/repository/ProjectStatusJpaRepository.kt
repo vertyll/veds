@@ -7,5 +7,5 @@ import java.util.UUID
 
 @Repository
 internal interface ProjectStatusJpaRepository : JpaRepository<ProjectStatusJpaEntity, UUID> {
-    fun findAllByProjectId(projectId: UUID): List<ProjectStatusJpaEntity>
+    fun findAllByProjectIdOrderByPosition(projectId: UUID): List<ProjectStatusJpaEntity>
 }

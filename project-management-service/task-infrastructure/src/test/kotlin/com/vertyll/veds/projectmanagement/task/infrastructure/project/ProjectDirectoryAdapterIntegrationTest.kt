@@ -57,7 +57,7 @@ internal class ProjectDirectoryAdapterIntegrationTest(
 
         assertNull(directory.findProject(unknown))
         assertNull(directory.findMembership(unknown, unknown))
-        assertNull(users.findById(unknown))
+        assertEquals(emptyList(), users.findAllByIds(listOf(unknown)))
     }
 
     private companion object {

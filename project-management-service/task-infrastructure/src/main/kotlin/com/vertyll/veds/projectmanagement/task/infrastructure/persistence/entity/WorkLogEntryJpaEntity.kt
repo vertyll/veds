@@ -16,6 +16,7 @@ import java.util.UUID
     indexes = [
         Index(name = "idx_task_work_log_task_id_worked_on", columnList = "task_id, worked_on"),
         Index(name = "idx_task_work_log_author_id", columnList = "author_id"),
+        Index(name = "idx_task_work_log_worked_on", columnList = "worked_on"),
     ],
 )
 internal class WorkLogEntryJpaEntity(

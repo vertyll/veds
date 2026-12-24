@@ -7,6 +7,7 @@ data class ProjectStatusRef(
     val projectId: UUID,
     val names: Map<String, String>,
     val color: String,
+    val completed: Boolean,
 ) {
     init {
         require(names.isNotEmpty()) { "a label projection must carry at least one name" }

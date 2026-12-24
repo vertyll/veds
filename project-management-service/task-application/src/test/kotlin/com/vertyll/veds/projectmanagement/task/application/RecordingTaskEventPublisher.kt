@@ -5,6 +5,7 @@ import java.util.UUID
 
 internal class RecordingTaskEventPublisher : TaskEventPublisherPort {
     val published = mutableListOf<String>()
+    val excerpts = mutableListOf<String>()
 
     override fun publishTaskCreated(
         taskId: UUID,
@@ -49,5 +50,6 @@ internal class RecordingTaskEventPublisher : TaskEventPublisherPort {
         excerpt: String,
     ) {
         published += "CommentAdded($taskId,$commentId)"
+        excerpts += excerpt
     }
 }

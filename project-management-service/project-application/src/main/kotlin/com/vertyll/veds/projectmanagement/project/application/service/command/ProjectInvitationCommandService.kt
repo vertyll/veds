@@ -180,8 +180,8 @@ class ProjectInvitationCommandService(
         if (!invitation.isPending) {
             throw ApiException(ProjectError.INVITATION_NOT_PENDING)
         }
+        // The refusal rolls back, so the scheduled job is what records the invitation as expired.
         if (invitation.hasExpiredAt(Instant.now())) {
-            invitationRepository.save(invitation.expire())
             throw ApiException(ProjectError.INVITATION_EXPIRED)
         }
         return invitation

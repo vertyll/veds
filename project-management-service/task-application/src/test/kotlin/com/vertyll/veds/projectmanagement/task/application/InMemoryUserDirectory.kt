@@ -9,7 +9,7 @@ internal class InMemoryUserDirectory : UserDirectoryRepository {
 
     override fun save(user: UserRef) = user.also { stored[it.userId] = it }
 
-    override fun findById(userId: UUID) = stored[userId]
+    fun findById(userId: UUID) = stored[userId]
 
     override fun findAllByIds(userIds: Collection<UUID>) = userIds.mapNotNull { stored[it] }
 }

@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.task.application.port.inbound.query
 
+import com.vertyll.veds.projectmanagement.task.application.dto.AssignedTaskResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.PagedResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskDetailsResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskListItemResponse
@@ -21,6 +22,13 @@ interface TaskQueryUseCase {
         actorId: UUID,
         language: LanguageTag,
     ): TaskDetailsResponse
+
+    fun getAssignedTasks(
+        actorId: UUID,
+        page: Int,
+        size: Int,
+        language: LanguageTag,
+    ): PagedResponse<AssignedTaskResponse>
 
     fun getEffectivePermissions(
         projectId: UUID,

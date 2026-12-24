@@ -7,6 +7,8 @@ import com.vertyll.veds.projectmanagement.task.domain.model.ProjectMembershipRef
 import com.vertyll.veds.projectmanagement.task.domain.model.ProjectRef
 import com.vertyll.veds.projectmanagement.task.domain.model.ProjectStatusRef
 import com.vertyll.veds.projectmanagement.task.domain.model.Task
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskPlan
+import java.time.Instant
 import java.util.UUID
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -17,11 +19,13 @@ internal fun projectRef(
     name: String = "Apollo",
     isActive: Boolean = true,
     hiddenWorkLogEnabled: Boolean = false,
+    workLogDescriptionRequired: Boolean = false,
 ) = ProjectRef(
     projectId = projectId,
     name = name,
     isActive = isActive,
     hiddenWorkLogEnabled = hiddenWorkLogEnabled,
+    workLogDescriptionRequired = workLogDescriptionRequired,
 )
 
 internal fun membership(
@@ -40,7 +44,8 @@ internal fun statusRef(
     projectId: UUID,
     statusId: UUID = Uuid.generateV7().toJavaUuid(),
     name: String = "In progress",
-) = ProjectStatusRef(statusId = statusId, projectId = projectId, names = mapOf("en" to name), color = "#00ff00")
+    completed: Boolean = false,
+) = ProjectStatusRef(statusId = statusId, projectId = projectId, names = mapOf("en" to name), color = "#00ff00", completed = completed)
 
 internal fun task(
     projectId: UUID,
@@ -52,6 +57,9 @@ internal fun task(
     assigneeIds: Set<UUID> = emptySet(),
     attachmentIds: Set<UUID> = emptySet(),
     accessRoleId: UUID? = null,
+    plan: TaskPlan = TaskPlan(),
+    rank: Long = 0,
+    completedAt: Instant? = null,
     version: Long? = 0L,
 ) = Task(
     projectId = projectId,
@@ -62,6 +70,9 @@ internal fun task(
     assigneeIds = assigneeIds,
     attachmentIds = attachmentIds,
     accessRoleId = accessRoleId,
+    plan = plan,
+    rank = rank,
+    completedAt = completedAt,
     createdBy = createdBy,
     version = version,
 )

@@ -15,7 +15,7 @@ class TaskCommentQueryService(
         taskId: UUID,
         actorId: UUID,
     ): List<TaskCommentResponse> {
-        authorization.requireTaskPermission(taskId, actorId, TaskPermission.VIEW_TASKS)
-        return queryPort.findComments(taskId)
+        val task = authorization.requireTaskPermission(taskId, actorId, TaskPermission.VIEW_TASKS)
+        return queryPort.findComments(taskId, authorization.readerOf(task.projectId, actorId))
     }
 }

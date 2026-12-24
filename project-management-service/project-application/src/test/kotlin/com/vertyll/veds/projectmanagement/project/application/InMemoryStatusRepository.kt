@@ -11,9 +11,11 @@ internal class InMemoryStatusRepository : ProjectStatusRepository {
 
     override fun save(status: ProjectStatus) = status.also { stored[it.id] = it }
 
+    override fun saveAll(statuses: Collection<ProjectStatus>) = statuses.map { save(it) }
+
     override fun findById(id: UUID) = stored[id]
 
-    override fun findAllByProjectId(projectId: UUID) = stored.values.filter { it.projectId == projectId }
+    override fun findAllByProjectId(projectId: UUID) = stored.values.filter { it.projectId == projectId }.sortedBy { it.position }
 
     override fun delete(id: UUID) {
         stored.remove(id)

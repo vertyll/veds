@@ -6,6 +6,7 @@ import com.vertyll.veds.projectmanagement.task.application.InMemoryCommentReposi
 import com.vertyll.veds.projectmanagement.task.application.InMemoryTaskRepository
 import com.vertyll.veds.projectmanagement.task.application.SilentLogger
 import com.vertyll.veds.projectmanagement.task.application.task
+import com.vertyll.veds.projectmanagement.task.domain.model.CommentVisibility
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskComment
 import org.junit.jupiter.api.Test
 import java.util.UUID
@@ -29,6 +30,7 @@ internal class FileProjectionServiceTest {
             taskId = Uuid.generateV7().toJavaUuid(),
             authorId = Uuid.generateV7().toJavaUuid(),
             content = "See the attachment",
+            visibility = CommentVisibility.PROJECT,
             attachmentIds = attachmentIds.toSet(),
         ).also { comments.given(it) }
 

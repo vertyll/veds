@@ -31,6 +31,8 @@ class TranslationTest {
             ProjectStatus.create(
                 projectId = Uuid.generateV7().toJavaUuid(),
                 color = "#fff",
+                stage = StatusStage.TODO,
+                position = 0,
                 translations = emptySet(),
             )
         }

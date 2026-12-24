@@ -6,14 +6,15 @@ import com.vertyll.veds.projectmanagement.task.application.InMemoryTaskRepositor
 import com.vertyll.veds.projectmanagement.task.application.task
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlin.uuid.toJavaUuid
 
-internal class ProjectLabelRemovalServiceTest {
+internal class ProjectLabelChangeServiceTest {
     private val tasks = InMemoryTaskRepository()
-    private val service = ProjectLabelRemovalService(tasks)
+    private val service = ProjectLabelChangeService(tasks)
 
     private val projectId = Uuid.generateV7().toJavaUuid()
     private val removed = Uuid.generateV7().toJavaUuid()
@@ -28,6 +29,17 @@ internal class ProjectLabelRemovalServiceTest {
 
         assertNull(tasks.findById(inRemoved.id)!!.statusId)
         assertEquals(inKept, tasks.findById(inKept.id))
+    }
+
+    @Test
+    fun `the tasks in a status that comes to stand for finished work are completed, and opened again after`() {
+        val inStatus = task(projectId).moveTo(kept).also { tasks.given(it) }
+
+        service.statusCompletionChanged(kept, completed = true)
+        assertNotNull(tasks.findById(inStatus.id)!!.completedAt)
+
+        service.statusCompletionChanged(kept, completed = false)
+        assertNull(tasks.findById(inStatus.id)!!.completedAt)
     }
 
     @Test

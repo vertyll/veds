@@ -7,11 +7,13 @@ import com.vertyll.veds.projectmanagement.project.application.dto.ProjectRespons
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.TranslationResponse
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectQueryPort
+import com.vertyll.veds.projectmanagement.project.domain.model.EstimationUnit
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
 import com.vertyll.veds.projectmanagement.project.domain.model.PageRequest
 import com.vertyll.veds.projectmanagement.project.domain.model.PageResult
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSearchCriteria
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSortField
+import com.vertyll.veds.projectmanagement.project.domain.model.StatusStage
 import com.vertyll.veds.projectmanagement.project.domain.model.Translation
 import com.vertyll.veds.projectmanagement.project.domain.model.resolveFor
 import jakarta.persistence.EntityManager
@@ -33,9 +35,9 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
             entityManager
                 .createQuery(
                     """
-                    SELECT p.id, p.name, p.description, p.isPublic, p.isActive,
+                    SELECT p.id, p.name, p.description, p.isActive,
                            p.typeId, p.iconFileId, p.ownerId, p.createdAt, p.updatedAt, p.version,
-                           p.hiddenWorkLogEnabled
+                           p.hiddenWorkLogEnabled, p.estimationUnit, p.workLogDescriptionRequired
                     FROM ProjectJpaEntity p
                     WHERE p.id = :projectId
                     """.trimIndent(),
@@ -48,15 +50,16 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
                 id = r[0] as UUID,
                 name = r[1] as String,
                 description = r[2] as String?,
-                isPublic = r[3] as Boolean,
-                isActive = r[4] as Boolean,
-                typeId = r[5] as UUID?,
-                iconFileId = r[6] as UUID?,
-                ownerId = r[7] as UUID,
-                createdAt = r[8] as Instant,
-                updatedAt = r[9] as Instant,
-                version = r[10] as Long?,
-                hiddenWorkLogEnabled = r[11] as Boolean,
+                isActive = r[3] as Boolean,
+                typeId = r[4] as UUID?,
+                iconFileId = r[5] as UUID?,
+                ownerId = r[6] as UUID,
+                createdAt = r[7] as Instant,
+                updatedAt = r[8] as Instant,
+                version = r[9] as Long?,
+                hiddenWorkLogEnabled = r[10] as Boolean,
+                estimationUnit = r[11] as EstimationUnit,
+                workLogDescriptionRequired = r[12] as Boolean,
             )
         }
     }
@@ -69,11 +72,10 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
             """
             WHERE (
                 p.ownerId = :requesterId
-                OR EXISTS (
+                OR (:ownedOnly = FALSE AND EXISTS (
                     SELECT 1 FROM ProjectMemberJpaEntity m
                     WHERE m.projectId = p.id AND m.userId = :requesterId
-                )
-                OR (:includePublic = TRUE AND p.isPublic = TRUE)
+                ))
             )
             AND (:onlyActive = FALSE OR p.isActive = TRUE)
             AND (:typeId IS NULL OR p.typeId = :typeId)
@@ -95,7 +97,7 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
             entityManager
                 .createQuery(
                     """
-                    SELECT p.id, p.name, p.description, p.isPublic, p.isActive,
+                    SELECT p.id, p.name, p.description, p.isActive,
                            p.iconFileId, p.typeId, p.createdAt, p.version,
                            (SELECT COUNT(m) FROM ProjectMemberJpaEntity m WHERE m.projectId = p.id)
                     FROM ProjectJpaEntity p
@@ -121,13 +123,12 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
                         id = r[0] as UUID,
                         name = r[1] as String,
                         description = r[2] as String?,
-                        isPublic = r[3] as Boolean,
-                        isActive = r[4] as Boolean,
-                        iconFileId = r[5] as UUID?,
-                        typeId = r[6] as UUID?,
-                        memberCount = (r[9] as Long).toInt(),
-                        createdAt = r[7] as Instant,
-                        version = r[8] as Long?,
+                        isActive = r[3] as Boolean,
+                        iconFileId = r[4] as UUID?,
+                        typeId = r[5] as UUID?,
+                        memberCount = (r[8] as Long).toInt(),
+                        createdAt = r[6] as Instant,
+                        version = r[7] as Long?,
                     )
                 },
             page = pageRequest.page,
@@ -237,9 +238,10 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
             entityManager
                 .createQuery(
                     """
-                    SELECT s.id, s.projectId, s.color, s.isActive, s.version
+                    SELECT s.id, s.projectId, s.color, s.isActive, s.version, s.stage, s.position
                     FROM ProjectStatusJpaEntity s
                     WHERE s.projectId = :projectId
+                    ORDER BY s.position
                     """.trimIndent(),
                     Array<Any>::class.java,
                 ).setParameter(PROJECT_ID_PARAM, projectId)
@@ -257,6 +259,8 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
                 name = resolved.name,
                 nameLanguage = resolved.language.value,
                 color = r[2] as String,
+                stage = r[5] as StatusStage,
+                position = r[6] as Int,
                 isActive = r[3] as Boolean,
                 translations = translations.map(TranslationResponse::from).toSet(),
                 version = r[4] as Long?,
@@ -299,7 +303,7 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
 
     private fun <T> TypedQuery<T>.applyCriteria(criteria: ProjectSearchCriteria) =
         setParameter("requesterId", criteria.requesterId)
-            .setParameter("includePublic", criteria.includePublic)
+            .setParameter("ownedOnly", criteria.ownedOnly)
             .setParameter("onlyActive", criteria.onlyActive)
             .setParameter("typeId", criteria.typeId)
             .setParameter("searchTerm", criteria.searchTerm)

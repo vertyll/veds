@@ -85,6 +85,22 @@ internal class WorkLogCommandServiceTest {
     }
 
     @Test
+    fun `a project that wants descriptions takes no entry without one, new or edited`() {
+        val entry = service.logWork(existingTask.id, LogWorkCommand(30, day), author)
+        directory.saveProject(projectRef(projectId = projectId, workLogDescriptionRequired = true))
+
+        val logged = assertFailsWith<ApiException> { service.logWork(existingTask.id, LogWorkCommand(30, day, " "), author) }
+        val edited =
+            assertFailsWith<ApiException> {
+                service.editEntry(entry.id, UpdateWorkLogCommand(45, day, null), author, version = null)
+            }
+
+        assertEquals(TaskError.WORK_LOG_DESCRIPTION_REQUIRED, logged.error)
+        assertEquals(TaskError.WORK_LOG_DESCRIPTION_REQUIRED, edited.error)
+        assertEquals(30, entries.findById(entry.id)!!.minutes)
+    }
+
+    @Test
     fun `zero minutes is rejected`() {
         assertFailsWith<IllegalArgumentException> {
             service.logWork(existingTask.id, LogWorkCommand(0, day), author)

@@ -7,4 +7,5 @@ enum class TaskPermission {
     LOG_WORK,
     VIEW_RESTRICTED_TASKS,
     VIEW_HIDDEN_WORK_LOG,
+    VIEW_TEAM_COMMENTS,
 }

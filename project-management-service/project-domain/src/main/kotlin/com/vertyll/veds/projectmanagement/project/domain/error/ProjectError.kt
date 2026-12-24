@@ -18,6 +18,7 @@ enum class ProjectError(
 
     CATEGORY_NOT_FOUND("project.category.not_found", ErrorKind.NOT_FOUND),
     STATUS_NOT_FOUND("project.status.not_found", ErrorKind.NOT_FOUND),
+    STATUS_ORDER_INCOMPLETE("project.status.order_incomplete", ErrorKind.INVALID),
 
     MEMBER_NOT_FOUND("project.member.not_found", ErrorKind.NOT_FOUND),
     MEMBER_ALREADY_JOINED("project.member.already_joined", ErrorKind.CONFLICT),

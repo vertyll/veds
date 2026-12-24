@@ -8,6 +8,8 @@ import com.vertyll.veds.projectmanagement.task.application.dto.WorkLogEntryRespo
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.command.WorkLogCommandUseCase
 import com.vertyll.veds.projectmanagement.task.application.service.TaskAuthorizationService
 import com.vertyll.veds.projectmanagement.task.domain.error.TaskError
+import com.vertyll.veds.projectmanagement.task.domain.model.ProjectRef
+import com.vertyll.veds.projectmanagement.task.domain.model.Task
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPermission
 import com.vertyll.veds.projectmanagement.task.domain.model.VersionGuard
 import com.vertyll.veds.projectmanagement.task.domain.model.WorkLogEntry
@@ -31,9 +33,8 @@ class WorkLogCommandService(
         actor: Actor,
     ): WorkLogEntryResponse {
         val task = authorization.requireTaskPermission(taskId, actor.id, TaskPermission.LOG_WORK)
-        val project =
-            projectDirectory.findProject(task.projectId)
-                ?: throw ApiException(TaskError.PROJECT_NOT_KNOWN, mapOf("projectId" to task.projectId.toString()))
+        val project = projectOf(task)
+        requireDescription(project, command.description)
 
         userDirectory.save(actor.toUserRef())
 
@@ -61,6 +62,8 @@ class WorkLogCommandService(
     ): WorkLogEntryResponse {
         val entry = ownedBy(actor, entryId)
         VersionGuard.requireMatch(currentVersion = entry.version, expectedVersion = version) { ApiException(TaskError.VERSION_MISMATCH) }
+        val project = projectOf(taskOf(entry.taskId))
+        requireDescription(project, command.description)
 
         val edited =
             entryRepository.save(
@@ -69,7 +72,7 @@ class WorkLogCommandService(
                     newMinutes = command.minutes,
                     newWorkedOn = command.workedOn,
                     newDescription = command.description,
-                    newHidden = command.hidden && hiddenWorkLogAllowedFor(entry.taskId),
+                    newHidden = command.hidden && project.hiddenWorkLogEnabled,
                 ),
             )
 
@@ -86,14 +89,21 @@ class WorkLogCommandService(
         refreshTaskTotal(entry.taskId)
     }
 
-    private fun hiddenWorkLogAllowedFor(taskId: UUID): Boolean {
-        val task =
-            taskRepository.findById(taskId)
-                ?: throw ApiException(TaskError.TASK_NOT_FOUND, mapOf("taskId" to taskId.toString()))
-        val project =
-            projectDirectory.findProject(task.projectId)
-                ?: throw ApiException(TaskError.PROJECT_NOT_KNOWN, mapOf("projectId" to task.projectId.toString()))
-        return project.hiddenWorkLogEnabled
+    private fun taskOf(taskId: UUID): Task =
+        taskRepository.findById(taskId)
+            ?: throw ApiException(TaskError.TASK_NOT_FOUND, mapOf("taskId" to taskId.toString()))
+
+    private fun projectOf(task: Task): ProjectRef =
+        projectDirectory.findProject(task.projectId)
+            ?: throw ApiException(TaskError.PROJECT_NOT_KNOWN, mapOf("projectId" to task.projectId.toString()))
+
+    private fun requireDescription(
+        project: ProjectRef,
+        description: String?,
+    ) {
+        if (project.workLogDescriptionRequired && description.isNullOrBlank()) {
+            throw ApiException(TaskError.WORK_LOG_DESCRIPTION_REQUIRED, mapOf("projectId" to project.projectId.toString()))
+        }
     }
 
     private fun ownedBy(
@@ -116,11 +126,7 @@ class WorkLogCommandService(
     }
 
     private fun refreshTaskTotal(taskId: UUID) {
-        val task =
-            taskRepository.findById(taskId)
-                ?: throw ApiException(TaskError.TASK_NOT_FOUND, mapOf("taskId" to taskId.toString()))
-
-        taskRepository.save(task.withWorkedMinutes(entryRepository.sumMinutesByTaskId(taskId)))
+        taskRepository.save(taskOf(taskId).withWorkedMinutes(entryRepository.sumMinutesByTaskId(taskId)))
     }
 
     private fun WorkLogEntry.toResponse(actor: Actor) =

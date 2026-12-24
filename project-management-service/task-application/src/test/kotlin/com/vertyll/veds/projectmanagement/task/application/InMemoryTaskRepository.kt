@@ -1,9 +1,7 @@
 package com.vertyll.veds.projectmanagement.task.application
 
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
-import com.vertyll.veds.projectmanagement.task.domain.model.PageResult
 import com.vertyll.veds.projectmanagement.task.domain.model.Task
-import com.vertyll.veds.projectmanagement.task.domain.model.TaskSearchCriteria
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskRank
 import com.vertyll.veds.projectmanagement.task.domain.repository.TaskRepository
 import java.util.UUID
 
@@ -20,22 +18,26 @@ internal class InMemoryTaskRepository : TaskRepository {
 
     override fun findById(id: UUID) = stored[id]
 
-    override fun findAllByIds(ids: Collection<UUID>) = ids.mapNotNull { stored[it] }
+    override fun findAllByEpicId(epicId: UUID) = stored.values.filter { it.plan.epicId == epicId }
 
-    override fun search(
-        criteria: TaskSearchCriteria,
-        pageRequest: PageRequest,
-    ) = PageResult(content = stored.values.toList(), page = 0, size = stored.size, totalElements = stored.size.toLong())
+    override fun findAllBySprintId(sprintId: UUID) = stored.values.filter { it.plan.sprintId == sprintId }
 
-    override fun findAllByProjectId(projectId: UUID) = stored.values.filter { it.projectId == projectId }
+    override fun highestRankIn(projectId: UUID) = stored.values.filter { it.projectId == projectId }.maxOfOrNull { it.rank }
+
+    override fun highestRankBelow(
+        projectId: UUID,
+        rank: Long,
+    ) = stored.values.filter { it.projectId == projectId && it.rank < rank }.maxOfOrNull { it.rank }
+
+    override fun respaceRanks(projectId: UUID) =
+        stored.values
+            .filter { it.projectId == projectId }
+            .sortedBy { it.rank }
+            .forEachIndexed { place, task -> save(task.rankAt((place + 1) * TaskRank.STEP)) }
 
     override fun findAllByAttachmentId(attachmentId: UUID) = stored.values.filter { attachmentId in it.attachmentIds }
 
     override fun findAllByStatusId(statusId: UUID) = stored.values.filter { it.statusId == statusId }
 
     override fun findAllByCategoryId(categoryId: UUID) = stored.values.filter { categoryId in it.categoryIds }
-
-    override fun delete(id: UUID) {
-        stored.remove(id)
-    }
 }

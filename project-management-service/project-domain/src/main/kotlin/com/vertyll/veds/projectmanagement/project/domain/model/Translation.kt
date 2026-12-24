@@ -19,3 +19,6 @@ internal fun requireAtLeastOneTranslation(translations: Set<Translation>) {
 fun Set<Translation>.resolveFor(language: LanguageTag): Translation =
     firstOrNull { it.language == language }
         ?: first()
+
+/** The names by the tag of their language. */
+fun Set<Translation>.names(): Map<String, String> = associate { it.language.value to it.name }

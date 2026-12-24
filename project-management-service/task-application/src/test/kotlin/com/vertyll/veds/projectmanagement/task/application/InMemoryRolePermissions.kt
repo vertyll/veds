@@ -16,6 +16,7 @@ internal class InMemoryRolePermissions : RolePermissionsRepository {
                 TaskPermission.MANAGE_TASKS,
                 TaskPermission.COMMENT,
                 TaskPermission.LOG_WORK,
+                TaskPermission.VIEW_TEAM_COMMENTS,
             ),
         )
         stockRole("CLIENT", setOf(TaskPermission.VIEW_TASKS, TaskPermission.COMMENT))

@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.web.controller
 
+import com.vertyll.veds.projectmanagement.task.application.dto.AssignedTaskResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.PagedResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskDetailsResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskListItemResponse
@@ -10,10 +11,13 @@ import com.vertyll.veds.projectmanagement.task.application.port.inbound.query.Ta
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPermission
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskSortField
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.LanguageHeader
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.BatchDeleteTasksRequest
+import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.ChangeTaskAssigneesRequest
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.ChangeTaskStatusRequest
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.CreateTaskRequest
+import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.PlaceTaskRequest
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.UpdateTaskRequest
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
@@ -37,6 +41,7 @@ import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.time.Instant
 import java.util.UUID
 
 @RestController
@@ -59,6 +64,11 @@ internal class TaskController(
         @RequestParam(required = false) categoryId: UUID?,
         @RequestParam(required = false) assigneeId: UUID?,
         @RequestParam(required = false) priority: TaskPriority?,
+        @RequestParam(required = false) type: TaskType?,
+        @RequestParam(required = false) epicId: UUID?,
+        @RequestParam(required = false) sprintId: UUID?,
+        @RequestParam(defaultValue = "false") unplanned: Boolean,
+        @RequestParam(required = false) completedSince: Instant?,
         @RequestParam(defaultValue = "true") onlyActive: Boolean,
         @RequestParam(defaultValue = "CREATED_AT") sortBy: TaskSortField,
         @RequestParam(defaultValue = "true") sortDescending: Boolean,
@@ -73,6 +83,11 @@ internal class TaskController(
                 categoryId = categoryId,
                 assigneeId = assigneeId,
                 priority = priority,
+                type = type,
+                epicId = epicId,
+                sprintId = sprintId,
+                unplanned = unplanned,
+                completedSince = completedSince,
                 onlyActive = onlyActive,
                 sortBy = sortBy,
                 sortDescending = sortDescending,
@@ -100,6 +115,18 @@ internal class TaskController(
         val task = taskCommands.createTask(request.toCommand(projectId), CurrentUser.actorOf(jwt))
         return ResponseEntity.status(HttpStatus.CREATED).body(task)
     }
+
+    @GetMapping("/assigned-to-me")
+    @Operation(summary = "List the caller's unfinished tasks in every project")
+    fun getAssignedTasks(
+        @AuthenticationPrincipal jwt: Jwt,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) size: Int,
+        @RequestHeader(LanguageHeader.NAME, required = false) acceptLanguage: String?,
+    ): ResponseEntity<PagedResponse<AssignedTaskResponse>> =
+        ResponseEntity.ok(
+            taskQueries.getAssignedTasks(CurrentUser.idOf(jwt), page, size, CurrentUser.languageOf(acceptLanguage)),
+        )
 
     @GetMapping("/{taskId}")
     @Operation(summary = "Get a task with comments, labels and the caller's permissions")
@@ -147,6 +174,44 @@ internal class TaskController(
     ): ResponseEntity<TaskResponse> {
         val task =
             taskCommands.changeStatus(
+                taskId = taskId,
+                command = request.toCommand(),
+                actor = CurrentUser.actorOf(jwt),
+                version = ETagUtils.parseIfMatchToVersion(ifMatch),
+            )
+        return withETag(task, task.version)
+    }
+
+    @PutMapping("/{taskId}/assignees")
+    @Operation(summary = "Replace the people a task is assigned to")
+    fun changeAssignees(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable taskId: UUID,
+        @Valid @RequestBody
+        request: ChangeTaskAssigneesRequest,
+        @RequestHeader(HttpHeaders.IF_MATCH, required = false) ifMatch: String?,
+    ): ResponseEntity<TaskResponse> {
+        val task =
+            taskCommands.changeAssignees(
+                taskId = taskId,
+                command = request.toCommand(),
+                actor = CurrentUser.actorOf(jwt),
+                version = ETagUtils.parseIfMatchToVersion(ifMatch),
+            )
+        return withETag(task, task.version)
+    }
+
+    @PutMapping("/{taskId}/placement")
+    @Operation(summary = "Put a task in a status and a sprint, before another task or last")
+    fun placeTask(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable taskId: UUID,
+        @Valid @RequestBody
+        request: PlaceTaskRequest,
+        @RequestHeader(HttpHeaders.IF_MATCH, required = false) ifMatch: String?,
+    ): ResponseEntity<TaskResponse> {
+        val task =
+            taskCommands.placeTask(
                 taskId = taskId,
                 command = request.toCommand(),
                 actor = CurrentUser.actorOf(jwt),

@@ -1,6 +1,7 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.persistence.entity
 
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
 import jakarta.persistence.CollectionTable
 import jakarta.persistence.Column
 import jakarta.persistence.ElementCollection
@@ -14,6 +15,7 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.Table
 import jakarta.persistence.Version
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 
 @Entity
@@ -25,6 +27,9 @@ import java.util.UUID
         Index(name = "idx_task_access_role_id", columnList = "access_role_id"),
         Index(name = "idx_task_created_by", columnList = "created_by"),
         Index(name = "idx_task_is_active", columnList = "is_active"),
+        Index(name = "idx_task_project_id_rank", columnList = "project_id, rank"),
+        Index(name = "idx_task_epic_id", columnList = "epic_id"),
+        Index(name = "idx_task_sprint_id", columnList = "sprint_id"),
     ],
 )
 internal class TaskJpaEntity(
@@ -39,13 +44,28 @@ internal class TaskJpaEntity(
     var name: String,
     @Column(name = "description", columnDefinition = "TEXT")
     var description: String? = null,
-    @Column(name = "price_estimation", nullable = false)
-    var priceEstimation: Int = 0,
     @Column(name = "worked_minutes", nullable = false)
     var workedMinutes: Int = 0,
     @Enumerated(EnumType.STRING)
     @Column(name = "priority", nullable = false, length = 16)
     var priority: TaskPriority = TaskPriority.MEDIUM,
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", nullable = false, length = 16)
+    var type: TaskType = TaskType.TASK,
+    @Column(name = "epic_id")
+    var epicId: UUID? = null,
+    @Column(name = "sprint_id")
+    var sprintId: UUID? = null,
+    @Column(name = "story_points")
+    var storyPoints: Int? = null,
+    @Column(name = "estimate_minutes")
+    var estimateMinutes: Int? = null,
+    @Column(name = "due_date")
+    var dueDate: LocalDate? = null,
+    @Column(name = "rank", nullable = false)
+    var rank: Long = 0,
+    @Column(name = "completed_at")
+    var completedAt: Instant? = null,
     @Column(name = "status_id")
     var statusId: UUID? = null,
     @ElementCollection(fetch = FetchType.EAGER)

@@ -6,6 +6,7 @@ import com.vertyll.veds.projectmanagement.project.application.ENGLISH
 import com.vertyll.veds.projectmanagement.project.application.POLISH
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectCategory
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectStatus
+import com.vertyll.veds.projectmanagement.project.domain.model.StatusStage
 import com.vertyll.veds.projectmanagement.project.domain.model.Translation
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -44,7 +45,14 @@ internal class TranslationResponseTest {
 
     @Test
     fun `a status response carries every translation`() {
-        val status = ProjectStatus(projectId = projectId, color = "#ff0000", translations = translations)
+        val status =
+            ProjectStatus(
+                projectId = projectId,
+                color = "#ff0000",
+                stage = StatusStage.TODO,
+                position = 0,
+                translations = translations,
+            )
 
         assertEquals(expected, ProjectStatusResponse.from(status, POLISH).translations)
     }

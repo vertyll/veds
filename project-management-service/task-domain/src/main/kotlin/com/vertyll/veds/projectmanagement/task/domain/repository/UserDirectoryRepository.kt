@@ -11,7 +11,5 @@ import java.util.UUID
 interface UserDirectoryRepository {
     fun save(user: UserRef): UserRef
 
-    fun findById(userId: UUID): UserRef?
-
     fun findAllByIds(userIds: Collection<UUID>): List<UserRef>
 }

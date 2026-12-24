@@ -12,11 +12,12 @@ data class Project(
     val id: UUID = Uuid.generateV7().toJavaUuid(),
     val name: String,
     val description: String? = null,
-    val isPublic: Boolean = false,
     val iconFileId: UUID? = null,
     val typeId: UUID? = null,
     val ownerId: UUID,
     val hiddenWorkLogEnabled: Boolean = false,
+    val workLogDescriptionRequired: Boolean = false,
+    val estimationUnit: EstimationUnit = EstimationUnit.STORY_POINTS,
     val isActive: Boolean = true,
     val createdAt: Instant = Instant.now(),
     val updatedAt: Instant = Instant.now(),
@@ -33,11 +34,13 @@ data class Project(
 
     fun configureHiddenWorkLog(enabled: Boolean): Project = copy(hiddenWorkLogEnabled = enabled, updatedAt = Instant.now())
 
+    fun requireWorkLogDescription(required: Boolean): Project = copy(workLogDescriptionRequired = required, updatedAt = Instant.now())
+
     fun changeType(newTypeId: UUID?): Project = copy(typeId = newTypeId, updatedAt = Instant.now())
 
     fun changeIcon(newIconFileId: UUID?): Project = copy(iconFileId = newIconFileId, updatedAt = Instant.now())
 
-    fun changeVisibility(makePublic: Boolean): Project = copy(isPublic = makePublic, updatedAt = Instant.now())
+    fun estimateIn(unit: EstimationUnit): Project = copy(estimationUnit = unit, updatedAt = Instant.now())
 
     fun archive(): Project = copy(isActive = false, updatedAt = Instant.now())
 
@@ -53,20 +56,22 @@ data class Project(
         fun create(
             name: String,
             description: String?,
-            isPublic: Boolean,
             typeId: UUID?,
             ownerId: UUID,
             iconFileId: UUID? = null,
             hiddenWorkLogEnabled: Boolean = false,
+            workLogDescriptionRequired: Boolean = false,
+            estimationUnit: EstimationUnit = EstimationUnit.STORY_POINTS,
         ): Project =
             Project(
                 name = name,
                 description = description,
-                isPublic = isPublic,
                 typeId = typeId,
                 ownerId = ownerId,
                 iconFileId = iconFileId,
                 hiddenWorkLogEnabled = hiddenWorkLogEnabled,
+                workLogDescriptionRequired = workLogDescriptionRequired,
+                estimationUnit = estimationUnit,
             )
     }
 }

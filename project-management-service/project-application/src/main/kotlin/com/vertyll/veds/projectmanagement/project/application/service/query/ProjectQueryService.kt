@@ -61,7 +61,7 @@ class ProjectQueryService(
                 searchTerm = params.searchTerm?.takeIf { it.isNotBlank() },
                 typeId = params.typeId,
                 onlyActive = params.onlyActive,
-                includePublic = params.includePublic,
+                ownedOnly = params.ownedOnly,
                 sortBy = params.sortBy,
                 sortDescending = params.sortDescending,
             )
@@ -69,14 +69,7 @@ class ProjectQueryService(
         val page = queryPort.searchProjects(criteria, PageRequest(page = params.page, size = params.size))
         return PagedResponse(
             items = page.content.map { it.copy(permissions = authorization.effectivePermissions(it.id, actorId)) },
-            pagination =
-                PaginationMeta(
-                    total = page.totalElements,
-                    page = page.page,
-                    pageSize = page.size,
-                    totalPages = page.totalPages,
-                    hasMore = page.page + 1 < page.totalPages,
-                ),
+            pagination = PaginationMeta.of(page),
         )
     }
 }

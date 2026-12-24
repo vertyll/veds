@@ -67,6 +67,8 @@ internal class ProjectApiIntegrationTest(
     private fun aProject(name: String = "Apollo"): String =
         createdId(post("/projects").asOwner().json("""{"name":"$name","description":"To the moon"}"""))
 
+    private fun inProgress(color: String) = labelled(color).replaceFirst("{", """{"stage":"IN_PROGRESS",""")
+
     private fun labelled(color: String) =
         """{"color":"$color","translations":[{"language":"en","name":"Label"},{"language":"pl","name":"Etykieta"}]}"""
 
@@ -150,12 +152,12 @@ internal class ProjectApiIntegrationTest(
     fun `a status is added, changed, listed and removed`() {
         val projectId = aProject()
 
-        val statusId = createdId(post("/projects/{id}/statuses", projectId).asOwner().json(labelled("#111111")))
+        val statusId = createdId(post("/projects/{id}/statuses", projectId).asOwner().json(inProgress("#111111")))
         mockMvc
             .perform(
                 put("/projects/{id}/statuses/{statusId}", projectId, statusId)
                     .asOwner()
-                    .json(labelled("#222222")),
+                    .json(inProgress("#222222")),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.color").value("#222222"))
         mockMvc
@@ -172,10 +174,26 @@ internal class ProjectApiIntegrationTest(
     }
 
     @Test
+    fun `the statuses are listed in the order the project puts them in`() {
+        val projectId = aProject()
+        val first = createdId(post("/projects/{id}/statuses", projectId).asOwner().json(inProgress("#111111")))
+        val second = createdId(post("/projects/{id}/statuses", projectId).asOwner().json(inProgress("#222222")))
+
+        mockMvc
+            .perform(put("/projects/{id}/statuses/order", projectId).asOwner().json("""{"statusIds":["$second","$first"]}"""))
+            .andExpect(status().isNoContent)
+
+        mockMvc
+            .perform(get("/projects/{id}/statuses", projectId).asOwner())
+            .andExpect(jsonPath("$[0].color").value("#222222"))
+            .andExpect(jsonPath("$[1].color").value("#111111"))
+    }
+
+    @Test
     fun `categories and statuses return their translations as language, name and description`() {
         val projectId = aProject()
         val described =
-            """{"color":"#333333","translations":[""" +
+            """{"color":"#333333","stage":"TODO","translations":[""" +
                 """{"language":"en","name":"Label","description":"Described"},{"language":"pl","name":"Etykieta"}]}"""
         val expected =
             setOf(

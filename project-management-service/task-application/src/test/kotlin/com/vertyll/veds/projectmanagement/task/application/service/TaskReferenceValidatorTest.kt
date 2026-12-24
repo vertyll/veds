@@ -3,6 +3,8 @@
 package com.vertyll.veds.projectmanagement.task.application.service
 
 import com.vertyll.veds.projectmanagement.task.application.InMemoryProjectDirectory
+import com.vertyll.veds.projectmanagement.task.application.InMemorySprintRepository
+import com.vertyll.veds.projectmanagement.task.application.InMemoryTaskRepository
 import com.vertyll.veds.projectmanagement.task.application.categoryRef
 import com.vertyll.veds.projectmanagement.task.application.membership
 import com.vertyll.veds.projectmanagement.task.application.statusRef
@@ -18,7 +20,7 @@ import kotlin.uuid.toJavaUuid
 
 internal class TaskReferenceValidatorTest {
     private val directory = InMemoryProjectDirectory()
-    private val validator = TaskReferenceValidator(directory)
+    private val validator = TaskReferenceValidator(directory, InMemoryTaskRepository(), InMemorySprintRepository())
 
     private val projectId = Uuid.generateV7().toJavaUuid()
     private val otherProjectId = Uuid.generateV7().toJavaUuid()

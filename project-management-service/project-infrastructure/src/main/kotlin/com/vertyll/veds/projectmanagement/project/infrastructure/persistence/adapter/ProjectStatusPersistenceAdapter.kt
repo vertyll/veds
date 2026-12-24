@@ -15,9 +15,13 @@ internal class ProjectStatusPersistenceAdapter(
 ) : ProjectStatusRepository {
     override fun save(status: ProjectStatus): ProjectStatus = repository.save(status.toJpaEntity()).toDomain()
 
+    override fun saveAll(statuses: Collection<ProjectStatus>): List<ProjectStatus> =
+        repository.saveAll(statuses.map { it.toJpaEntity() }).map { it.toDomain() }
+
     override fun findById(id: UUID): ProjectStatus? = repository.findByIdOrNull(id)?.toDomain()
 
-    override fun findAllByProjectId(projectId: UUID): List<ProjectStatus> = repository.findAllByProjectId(projectId).map { it.toDomain() }
+    override fun findAllByProjectId(projectId: UUID): List<ProjectStatus> =
+        repository.findAllByProjectIdOrderByPosition(projectId).map { it.toDomain() }
 
     override fun delete(id: UUID) = repository.deleteById(id)
 }
@@ -27,6 +31,8 @@ private fun ProjectStatus.toJpaEntity() =
         id = this.id,
         projectId = this.projectId,
         color = this.color,
+        stage = this.stage,
+        position = this.position,
         isActive = this.isActive,
         translations = this.translations.map { TranslationEmbeddable.from(it) }.toMutableSet(),
         createdAt = this.createdAt,
@@ -39,6 +45,8 @@ internal fun ProjectStatusJpaEntity.toDomain() =
         id = this.id,
         projectId = this.projectId,
         color = this.color,
+        stage = this.stage,
+        position = this.position,
         isActive = this.isActive,
         translations = this.translations.map { it.toDomain() }.toSet(),
         createdAt = this.createdAt,

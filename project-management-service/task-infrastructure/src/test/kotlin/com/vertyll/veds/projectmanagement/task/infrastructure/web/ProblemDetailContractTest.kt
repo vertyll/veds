@@ -43,12 +43,24 @@ internal class ProblemDetailContractTest(
                 post("/tasks/project/{projectId}", UUID.randomUUID())
                     .with(caller())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"name":"","priceEstimation":-1}"""),
+                    .content("""{"name":"","storyPoints":-1}"""),
             ).andExpect(status().isBadRequest)
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
             .andExpect(jsonPath("$.code").value("common.validation_failed"))
-            .andExpect(jsonPath("$.fields.name").value("validation.task.description_required"))
-            .andExpect(jsonPath("$.fields.priceEstimation").value("validation.task.estimation_negative"))
+            .andExpect(jsonPath("$.fields.name").value("validation.task.name_required"))
+            .andExpect(jsonPath("$.fields.storyPoints").value("validation.task.points_negative"))
+    }
+
+    @Test
+    fun `a task name longer than its limit is refused by its own message`() {
+        mockMvc
+            .perform(
+                post("/tasks/project/{projectId}", UUID.randomUUID())
+                    .with(caller())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"${"a".repeat(256)}"}"""),
+            ).andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.fields.name").value("validation.task.name_too_long"))
     }
 
     @Test

@@ -9,6 +9,8 @@ import com.vertyll.veds.projectmanagement.task.infrastructure.kafka.TaskKafkaTop
 import com.vertyll.veds.shared.messaging.kafka.persistence.outbox.OutboxRepository
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
@@ -57,7 +59,7 @@ internal class TaskApiIntegrationTest(
                     .json(
                         """
                         {"name":"$name","description":"With care","priority":"HIGH","statusId":"$statusId",
-                         "categoryIds":["$categoryId"],"assigneeIds":["$ownerId"],"priceEstimation":3}
+                         "categoryIds":["$categoryId"],"assigneeIds":["$ownerId"]}
                         """.trimIndent(),
                     ),
             ).andExpect(status().isCreated)
@@ -104,6 +106,18 @@ internal class TaskApiIntegrationTest(
                 ).with(owner()).header(LANGUAGE_HEADER, "en").param("searchTerm", "Nothing like it"),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.items").isEmpty)
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["#1", "1"])
+    fun `a task is found by its number`(searchTerm: String) {
+        createTask("Numbered")
+
+        mockMvc
+            .perform(
+                get("/tasks/project/{projectId}", projectId).with(owner()).header(LANGUAGE_HEADER, "en").param("searchTerm", searchTerm),
+            ).andExpect(status().isOk)
+            .andExpect(jsonPath("$.items[0].name").value("Numbered"))
     }
 
     @Test
@@ -194,7 +208,7 @@ internal class TaskApiIntegrationTest(
 
         val comment =
             mockMvc
-                .perform(post("/tasks/{id}/comments", taskId).with(owner()).json("""{"content":"Looks good"}"""))
+                .perform(post("/tasks/{id}/comments", taskId).with(owner()).json("""{"content":"Looks good","visibility":"TEAM"}"""))
                 .andExpect(status().is2xxSuccessful)
                 .andReturn()
                 .id()
@@ -205,6 +219,7 @@ internal class TaskApiIntegrationTest(
             .perform(get("/tasks/{id}/comments", taskId).with(owner()))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$[0].content").value("Looks great"))
+            .andExpect(jsonPath("$[0].visibility").value("TEAM"))
         mockMvc.perform(delete("/tasks/comments/{id}", comment).with(owner())).andExpect(status().is2xxSuccessful)
 
         mockMvc.perform(get("/tasks/{id}/comments", taskId).with(owner())).andExpect(jsonPath("$").isEmpty)
@@ -234,6 +249,23 @@ internal class TaskApiIntegrationTest(
             .perform(get("/tasks/{id}/worklog", taskId).with(owner()))
             .andExpect(status().isOk)
         mockMvc.perform(delete("/tasks/worklog/{id}", entry).with(owner())).andExpect(status().is2xxSuccessful)
+    }
+
+    @Test
+    fun `a project that wants descriptions takes no work without one`() {
+        val strict = seed.project(ownerId = ownerId, workLogDescriptionRequired = true)
+        seed.member(strict, ownerId, seed.role(ROLE, unrestricted = true))
+        val taskId =
+            mockMvc
+                .perform(post("/tasks/project/{projectId}", strict).with(owner()).json("""{"name":"Ship it","priority":"HIGH"}"""))
+                .andExpect(status().isCreated)
+                .andReturn()
+                .id()
+
+        fun log(body: String) = mockMvc.perform(post("/tasks/{id}/worklog", taskId).with(owner()).json(body))
+
+        log("""{"minutes":30,"workedOn":"2026-01-01","description":" "}""").andExpect(status().isBadRequest)
+        log("""{"minutes":30,"workedOn":"2026-01-01","description":"Morning"}""").andExpect(status().is2xxSuccessful)
     }
 
     @Test

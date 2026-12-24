@@ -51,8 +51,8 @@ internal class ProjectAuthorizationServiceTest {
     }
 
     @Test
-    fun `a private project is indistinguishable from a missing one`() {
-        val existing = project(ownerId = owner, isPublic = false).also { projects.given(it) }
+    fun `a project of others is indistinguishable from a missing one`() {
+        val existing = project(ownerId = owner).also { projects.given(it) }
 
         val onExisting =
             assertFailsWith<ApiException> { service.requirePermission(existing.id, outsider, ProjectPermission.VIEW_PROJECT) }
@@ -70,15 +70,9 @@ internal class ProjectAuthorizationServiceTest {
     }
 
     @Test
-    fun `anyone may view a public project`() {
-        val existing = project(ownerId = owner, isPublic = true).also { projects.given(it) }
-
-        assertEquals(existing.id, service.requirePermission(existing.id, outsider, ProjectPermission.VIEW_PROJECT).id)
-    }
-
-    @Test
     fun `a viewer denied a stronger permission is told access was denied`() {
-        val existing = project(ownerId = owner, isPublic = true).also { projects.given(it) }
+        val existing = project(ownerId = owner).also { projects.given(it) }
+        givenMember(existing.id, outsider, setOf(ProjectPermission.VIEW_PROJECT))
 
         val error = assertFailsWith<ApiException> { service.requirePermission(existing.id, outsider, ProjectPermission.EDIT_PROJECT) }
 
@@ -131,10 +125,10 @@ internal class ProjectAuthorizationServiceTest {
     }
 
     @Test
-    fun `an outsider on a public project may only view it`() {
-        val existing = project(ownerId = owner, isPublic = true).also { projects.given(it) }
+    fun `an outsider may do nothing`() {
+        val existing = project(ownerId = owner).also { projects.given(it) }
 
-        assertEquals(setOf(ProjectPermission.VIEW_PROJECT.name), service.effectivePermissions(existing.id, outsider))
+        assertEquals(emptySet(), service.effectivePermissions(existing.id, outsider))
     }
 
     @Test

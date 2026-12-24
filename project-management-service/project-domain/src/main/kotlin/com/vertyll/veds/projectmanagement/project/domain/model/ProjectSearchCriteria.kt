@@ -7,7 +7,7 @@ data class ProjectSearchCriteria(
     val searchTerm: String? = null,
     val typeId: UUID? = null,
     val onlyActive: Boolean = true,
-    val includePublic: Boolean = true,
+    val ownedOnly: Boolean = false,
     val sortBy: ProjectSortField = ProjectSortField.CREATED_AT,
     val sortDescending: Boolean = true,
 )

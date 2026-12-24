@@ -24,8 +24,6 @@ internal class UserDirectoryAdapter(
                 ),
             ).toTaskRef()
 
-    override fun findById(userId: UUID): UserRef? = users.findById(userId)?.toTaskRef()
-
     override fun findAllByIds(userIds: Collection<UUID>): List<UserRef> = users.findAllByIds(userIds).map { it.toTaskRef() }
 
     private fun ProjectUserRef.toTaskRef() =

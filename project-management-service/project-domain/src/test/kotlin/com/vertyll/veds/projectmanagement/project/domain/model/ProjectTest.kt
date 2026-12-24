@@ -15,7 +15,7 @@ import kotlin.uuid.toJavaUuid
 class ProjectTest {
     private val ownerId = Uuid.generateV7().toJavaUuid()
 
-    private fun project() = Project.create("Apollo", null, false, null, ownerId)
+    private fun project() = Project.create("Apollo", null, null, ownerId)
 
     @Test
     fun `assigns its own identity so events can reference it before commit`() {
@@ -27,13 +27,13 @@ class ProjectTest {
 
     @Test
     fun `rejects a blank name`() {
-        assertFailsWith<IllegalArgumentException> { Project.create("  ", null, false, null, ownerId) }
+        assertFailsWith<IllegalArgumentException> { Project.create("  ", null, null, ownerId) }
     }
 
     @Test
     fun `rejects a name over the column length`() {
         assertFailsWith<IllegalArgumentException> {
-            Project.create("x".repeat(256), null, false, null, ownerId)
+            Project.create("x".repeat(256), null, null, ownerId)
         }
     }
 

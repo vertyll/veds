@@ -1,9 +1,12 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.persistence.entity
 
+import com.vertyll.veds.projectmanagement.project.domain.model.StatusStage
 import jakarta.persistence.CollectionTable
 import jakarta.persistence.Column
 import jakarta.persistence.ElementCollection
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.FetchType
 import jakarta.persistence.Id
 import jakarta.persistence.Index
@@ -26,6 +29,11 @@ internal class ProjectStatusJpaEntity(
     var projectId: UUID,
     @Column(name = "color", nullable = false, length = 32)
     var color: String,
+    @Enumerated(EnumType.STRING)
+    @Column(name = "stage", nullable = false, length = 16)
+    var stage: StatusStage,
+    @Column(name = "position", nullable = false)
+    var position: Int,
     @Column(name = "is_active", nullable = false)
     var isActive: Boolean = true,
     @ElementCollection(fetch = FetchType.EAGER)

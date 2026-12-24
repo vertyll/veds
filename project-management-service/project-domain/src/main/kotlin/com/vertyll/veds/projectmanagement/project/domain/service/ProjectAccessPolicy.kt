@@ -12,7 +12,6 @@ object ProjectAccessPolicy {
         listOf(
             RESOURCE_STATE,
             OWNER_GRANT,
-            PUBLIC_VISIBILITY,
             ROLE_GRANT,
         )
 
@@ -75,15 +74,6 @@ private val RESOURCE_STATE =
 
 private val OWNER_GRANT =
     AccessRule { request -> if (request.isOwner) AccessDecision.Permit else null }
-
-private val PUBLIC_VISIBILITY =
-    AccessRule { request ->
-        if (request.project.isPublic && request.action == ProjectPermission.VIEW_PROJECT) {
-            AccessDecision.Permit
-        } else {
-            null
-        }
-    }
 
 private val ROLE_GRANT =
     AccessRule { request ->

@@ -14,6 +14,7 @@ import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectCategory
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectPermission
 import com.vertyll.veds.projectmanagement.project.domain.model.VersionGuard
+import com.vertyll.veds.projectmanagement.project.domain.model.names
 import com.vertyll.veds.projectmanagement.project.domain.repository.ProjectCategoryRepository
 import com.vertyll.veds.sharederror.ApiException
 import java.util.UUID
@@ -46,7 +47,7 @@ class ProjectCategoryCommandService(
         eventPublisher.publishCategoryChanged(
             projectId = projectId,
             categoryId = category.id,
-            names = category.translations.associate { it.language.value to it.name },
+            names = category.translations.names(),
             color = category.color,
             removed = false,
         )
@@ -82,7 +83,7 @@ class ProjectCategoryCommandService(
         eventPublisher.publishCategoryChanged(
             projectId = projectId,
             categoryId = updated.id,
-            names = updated.translations.associate { it.language.value to it.name },
+            names = updated.translations.names(),
             color = updated.color,
             removed = !updated.isActive,
         )
@@ -104,7 +105,7 @@ class ProjectCategoryCommandService(
         eventPublisher.publishCategoryChanged(
             projectId = projectId,
             categoryId = category.id,
-            names = category.translations.associate { it.language.value to it.name },
+            names = category.translations.names(),
             color = category.color,
             removed = true,
         )

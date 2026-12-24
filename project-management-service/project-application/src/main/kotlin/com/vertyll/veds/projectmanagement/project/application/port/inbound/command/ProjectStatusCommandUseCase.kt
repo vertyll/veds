@@ -1,6 +1,7 @@
 package com.vertyll.veds.projectmanagement.project.application.port.inbound.command
 
 import com.vertyll.veds.projectmanagement.project.application.command.CreateStatusCommand
+import com.vertyll.veds.projectmanagement.project.application.command.ReorderStatusesCommand
 import com.vertyll.veds.projectmanagement.project.application.command.UpdateStatusCommand
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusResponse
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
@@ -22,6 +23,13 @@ interface ProjectStatusCommandUseCase {
         language: LanguageTag,
         version: Long? = null,
     ): ProjectStatusResponse
+
+    /** Puts the project's statuses in the order given, which names each of them once. */
+    fun reorderStatuses(
+        projectId: UUID,
+        command: ReorderStatusesCommand,
+        actorId: UUID,
+    )
 
     fun deleteStatus(
         projectId: UUID,

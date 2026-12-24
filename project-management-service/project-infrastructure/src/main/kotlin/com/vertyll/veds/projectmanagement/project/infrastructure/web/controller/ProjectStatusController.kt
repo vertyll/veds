@@ -5,6 +5,7 @@ import com.vertyll.veds.projectmanagement.project.application.port.inbound.comma
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectStatusQueryUseCase
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.LanguageHeader
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.CreateProjectStatusRequest
+import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.ReorderStatusesRequest
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.UpdateProjectStatusRequest
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
@@ -94,6 +95,18 @@ internal class ProjectStatusController(
                 version = ETagUtils.parseIfMatchToVersion(ifMatch),
             )
         return ResponseEntity.ok(status)
+    }
+
+    @PutMapping("/order")
+    @Operation(summary = "Put the statuses of a project in order")
+    fun reorderStatuses(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable projectId: UUID,
+        @Valid @RequestBody
+        request: ReorderStatusesRequest,
+    ): ResponseEntity<Any> {
+        statusServiceCommands.reorderStatuses(projectId, request.toCommand(), CurrentUser.idOf(jwt))
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build()
     }
 
     @DeleteMapping("/{statusId}")

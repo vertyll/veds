@@ -45,11 +45,12 @@ class ProjectCommandService(
                 Project.create(
                     name = command.name,
                     description = command.description,
-                    isPublic = command.isPublic,
                     typeId = command.typeId,
                     ownerId = actor.id,
                     iconFileId = command.iconFileId,
                     hiddenWorkLogEnabled = command.hiddenWorkLogEnabled,
+                    workLogDescriptionRequired = command.workLogDescriptionRequired,
+                    estimationUnit = command.estimationUnit,
                 ),
             )
 
@@ -105,10 +106,11 @@ class ProjectCommandService(
                 project
                     .rename(command.name)
                     .describe(command.description)
-                    .changeVisibility(command.isPublic)
                     .changeType(command.typeId)
                     .changeIcon(command.iconFileId)
-                    .configureHiddenWorkLog(command.hiddenWorkLogEnabled),
+                    .configureHiddenWorkLog(command.hiddenWorkLogEnabled)
+                    .requireWorkLogDescription(command.workLogDescriptionRequired)
+                    .estimateIn(command.estimationUnit),
             )
 
         eventPublisher.publishProjectUpdated(

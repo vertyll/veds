@@ -16,6 +16,7 @@ import com.vertyll.veds.projectmanagement.project.application.projectType
 import com.vertyll.veds.projectmanagement.project.application.role
 import com.vertyll.veds.projectmanagement.project.application.service.ProjectAuthorizationService
 import com.vertyll.veds.projectmanagement.project.domain.error.ProjectError
+import com.vertyll.veds.projectmanagement.project.domain.model.EstimationUnit
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectMember
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectPermission
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectRoleCode
@@ -61,7 +62,6 @@ internal class ProjectCommandServiceTest {
         CreateProjectCommand(
             name = "Apollo",
             description = "Moon landing",
-            isPublic = false,
             typeId = typeId,
             iconFileId = null,
         )
@@ -159,7 +159,14 @@ internal class ProjectCommandServiceTest {
         val updated =
             service.updateProject(
                 projectId = existing.id,
-                command = UpdateProjectCommand(name = "Artemis", description = "Return", isPublic = true, typeId = null, iconFileId = null),
+                command =
+                    UpdateProjectCommand(
+                        name = "Artemis",
+                        description = "Return",
+                        estimationUnit = EstimationUnit.TIME,
+                        typeId = null,
+                        iconFileId = null,
+                    ),
                 actorId = creator.id,
                 version = 0L,
             )
@@ -167,7 +174,7 @@ internal class ProjectCommandServiceTest {
         val saved = projects.findById(existing.id)!!
         assertEquals("Artemis", saved.name)
         assertEquals("Return", saved.description)
-        assertTrue(saved.isPublic)
+        assertEquals(EstimationUnit.TIME, saved.estimationUnit)
         assertEquals("Artemis", updated.name)
     }
 
@@ -179,7 +186,7 @@ internal class ProjectCommandServiceTest {
             assertFailsWith<ApiException> {
                 service.updateProject(
                     projectId = existing.id,
-                    command = UpdateProjectCommand("Artemis", null, false, null, null),
+                    command = UpdateProjectCommand("Artemis", null, null, null),
                     actorId = creator.id,
                     version = 1L,
                 )
@@ -196,7 +203,7 @@ internal class ProjectCommandServiceTest {
 
         val error =
             assertFailsWith<ApiException> {
-                service.updateProject(existing.id, UpdateProjectCommand("Artemis", null, false, null, null), outsider, 0L)
+                service.updateProject(existing.id, UpdateProjectCommand("Artemis", null, null, null), outsider, 0L)
             }
 
         assertEquals(ProjectError.PROJECT_NOT_FOUND, error.error, "a private project must not reveal that it exists")

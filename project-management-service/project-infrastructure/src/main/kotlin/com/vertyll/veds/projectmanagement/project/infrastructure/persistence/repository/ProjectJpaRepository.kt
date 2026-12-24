@@ -16,11 +16,10 @@ internal interface ProjectJpaRepository : JpaRepository<ProjectJpaEntity, UUID> 
         SELECT p FROM ProjectJpaEntity p
         WHERE (
             p.ownerId = :requesterId
-            OR EXISTS (
+            OR (:ownedOnly = FALSE AND EXISTS (
                 SELECT 1 FROM ProjectMemberJpaEntity m
                 WHERE m.projectId = p.id AND m.userId = :requesterId
-            )
-            OR (:includePublic = TRUE AND p.isPublic = TRUE)
+            ))
         )
         AND (:onlyActive = FALSE OR p.isActive = TRUE)
         AND (:typeId IS NULL OR p.typeId = :typeId)
@@ -36,7 +35,7 @@ internal interface ProjectJpaRepository : JpaRepository<ProjectJpaEntity, UUID> 
         @Param("searchTerm") searchTerm: String?,
         @Param("typeId") typeId: UUID?,
         @Param("onlyActive") onlyActive: Boolean,
-        @Param("includePublic") includePublic: Boolean,
+        @Param("ownedOnly") ownedOnly: Boolean,
         pageable: Pageable,
     ): Page<ProjectJpaEntity>
 }

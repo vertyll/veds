@@ -35,7 +35,7 @@ internal class ProjectPersistenceAdapter(
                 searchTerm = criteria.searchTerm,
                 typeId = criteria.typeId,
                 onlyActive = criteria.onlyActive,
-                includePublic = criteria.includePublic,
+                ownedOnly = criteria.ownedOnly,
                 pageable =
                     SpringPageRequest.of(
                         pageRequest.page,
@@ -53,8 +53,6 @@ internal class ProjectPersistenceAdapter(
     }
 
     override fun existsById(id: UUID): Boolean = repository.existsById(id)
-
-    override fun delete(id: UUID) = repository.deleteById(id)
 }
 
 private fun ProjectSearchCriteria.toSort(): Sort {
@@ -72,11 +70,12 @@ private fun Project.toJpaEntity() =
         id = this.id,
         name = this.name,
         description = this.description,
-        isPublic = this.isPublic,
         iconFileId = this.iconFileId,
         typeId = this.typeId,
         ownerId = this.ownerId,
         hiddenWorkLogEnabled = this.hiddenWorkLogEnabled,
+        workLogDescriptionRequired = this.workLogDescriptionRequired,
+        estimationUnit = this.estimationUnit,
         isActive = this.isActive,
         createdAt = this.createdAt,
         updatedAt = this.updatedAt,
@@ -88,11 +87,12 @@ internal fun ProjectJpaEntity.toDomain() =
         id = this.id,
         name = this.name,
         description = this.description,
-        isPublic = this.isPublic,
         iconFileId = this.iconFileId,
         typeId = this.typeId,
         ownerId = this.ownerId,
         hiddenWorkLogEnabled = this.hiddenWorkLogEnabled,
+        workLogDescriptionRequired = this.workLogDescriptionRequired,
+        estimationUnit = this.estimationUnit,
         isActive = this.isActive,
         createdAt = this.createdAt,
         updatedAt = this.updatedAt,

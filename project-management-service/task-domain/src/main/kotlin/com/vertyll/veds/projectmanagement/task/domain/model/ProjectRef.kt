@@ -7,4 +7,5 @@ data class ProjectRef(
     val name: String,
     val isActive: Boolean = true,
     val hiddenWorkLogEnabled: Boolean = false,
+    val workLogDescriptionRequired: Boolean = false,
 )

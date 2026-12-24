@@ -42,15 +42,12 @@ class ProjectAccessPolicyTest {
     private fun allLanguages(name: String): Set<Translation> =
         setOf(Translation(LanguageTag.of("pl"), name), Translation(LanguageTag.of("en"), name))
 
-    private fun project(
-        isPublic: Boolean = false,
-        isActive: Boolean = true,
-    ) = Project(
-        name = "Apollo",
-        ownerId = ownerId,
-        isPublic = isPublic,
-        isActive = isActive,
-    )
+    private fun project(isActive: Boolean = true) =
+        Project(
+            name = "Apollo",
+            ownerId = ownerId,
+            isActive = isActive,
+        )
 
     private fun membership(
         project: Project,
@@ -149,27 +146,11 @@ class ProjectAccessPolicyTest {
     @Nested
     inner class Stranger {
         @Test
-        fun `may view a public project but change nothing`() {
-            val open = project(isPublic = true)
-
-            assertTrue(
-                ProjectAccessPolicy
-                    .permits(open, strangerId, null, null, ProjectPermission.VIEW_PROJECT)
-                    .isPermitted,
-            )
-            assertFalse(
-                ProjectAccessPolicy
-                    .permits(open, strangerId, null, null, ProjectPermission.EDIT_PROJECT)
-                    .isPermitted,
-            )
-        }
-
-        @Test
-        fun `is refused everything on a private project`() {
-            val private = project()
+        fun `is refused everything`() {
+            val project = project()
             ProjectPermission.entries.forEach { permission ->
                 assertFalse(
-                    ProjectAccessPolicy.permits(private, strangerId, null, null, permission).isPermitted,
+                    ProjectAccessPolicy.permits(project, strangerId, null, null, permission).isPermitted,
                     "stranger should not hold $permission",
                 )
             }
@@ -180,7 +161,7 @@ class ProjectAccessPolicyTest {
     inner class EffectivePermissions {
         @Test
         fun `match what permits reports, for every subject kind`() {
-            val project = project(isPublic = true)
+            val project = project()
             val member = membership(project, clientRole)
 
             val cases =

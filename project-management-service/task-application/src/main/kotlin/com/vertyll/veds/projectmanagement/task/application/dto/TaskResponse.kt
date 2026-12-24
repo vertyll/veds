@@ -2,7 +2,9 @@ package com.vertyll.veds.projectmanagement.task.application.dto
 
 import com.vertyll.veds.projectmanagement.task.domain.model.Task
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 
 data class TaskResponse(
@@ -12,9 +14,15 @@ data class TaskResponse(
     val name: String,
     val description: String?,
     val priority: TaskPriority,
-    val priceEstimation: Int,
+    val type: TaskType,
+    val epicId: UUID?,
+    val sprintId: UUID?,
+    val storyPoints: Int?,
+    val estimateMinutes: Int?,
+    val dueDate: LocalDate?,
     val workedMinutes: Int,
     val statusId: UUID?,
+    val completedAt: Instant?,
     val categoryIds: Set<UUID>,
     val assigneeIds: Set<UUID>,
     val accessRoleId: UUID?,
@@ -34,9 +42,15 @@ data class TaskResponse(
                 name = task.name,
                 description = task.description,
                 priority = task.priority,
-                priceEstimation = task.priceEstimation,
+                type = task.plan.type,
+                epicId = task.plan.epicId,
+                sprintId = task.plan.sprintId,
+                storyPoints = task.plan.storyPoints,
+                estimateMinutes = task.plan.estimateMinutes,
+                dueDate = task.plan.dueDate,
                 workedMinutes = task.workedMinutes,
                 statusId = task.statusId,
+                completedAt = task.completedAt,
                 categoryIds = task.categoryIds,
                 assigneeIds = task.assigneeIds,
                 accessRoleId = task.accessRoleId,

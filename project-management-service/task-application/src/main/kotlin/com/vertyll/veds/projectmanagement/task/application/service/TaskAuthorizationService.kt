@@ -6,6 +6,7 @@ import com.vertyll.veds.projectmanagement.task.domain.model.ProjectRef
 import com.vertyll.veds.projectmanagement.task.domain.model.RolePermissionsRef
 import com.vertyll.veds.projectmanagement.task.domain.model.Task
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPermission
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskReader
 import com.vertyll.veds.projectmanagement.task.domain.repository.ProjectDirectoryRepository
 import com.vertyll.veds.projectmanagement.task.domain.repository.RolePermissionsRepository
 import com.vertyll.veds.projectmanagement.task.domain.repository.TaskRepository
@@ -74,6 +75,18 @@ class TaskAuthorizationService(
     ): Set<TaskPermission> {
         val membership = projectDirectory.findMembership(projectId, actorId)
         return TaskAccessPolicy.permissionsOf(membership, grantsOf(membership))
+    }
+
+    fun readerOf(
+        projectId: UUID,
+        actorId: UUID,
+    ): TaskReader {
+        val permissions = effectivePermissions(projectId, actorId)
+        return TaskReader(
+            userId = actorId,
+            seesRestricted = TaskPermission.VIEW_RESTRICTED_TASKS in permissions,
+            seesTeamComments = TaskPermission.VIEW_TEAM_COMMENTS in permissions,
+        )
     }
 
     private fun grantsOf(membership: ProjectMembershipRef?): RolePermissionsRef? =

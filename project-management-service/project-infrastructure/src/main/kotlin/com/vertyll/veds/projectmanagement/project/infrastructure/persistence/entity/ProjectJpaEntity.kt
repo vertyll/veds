@@ -1,7 +1,10 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.persistence.entity
 
+import com.vertyll.veds.projectmanagement.project.domain.model.EstimationUnit
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.Id
 import jakarta.persistence.Index
 import jakarta.persistence.Table
@@ -26,8 +29,6 @@ internal class ProjectJpaEntity(
     var name: String,
     @Column(name = "description", columnDefinition = "TEXT")
     var description: String? = null,
-    @Column(name = "is_public", nullable = false)
-    var isPublic: Boolean = false,
     @Column(name = "icon_file_id")
     var iconFileId: UUID? = null,
     @Column(name = "type_id")
@@ -36,6 +37,11 @@ internal class ProjectJpaEntity(
     var ownerId: UUID,
     @Column(name = "hidden_work_log_enabled", nullable = false)
     var hiddenWorkLogEnabled: Boolean = false,
+    @Column(name = "work_log_description_required", nullable = false)
+    var workLogDescriptionRequired: Boolean = false,
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estimation_unit", nullable = false)
+    var estimationUnit: EstimationUnit = EstimationUnit.STORY_POINTS,
     @Column(name = "is_active", nullable = false)
     var isActive: Boolean = true,
     @Column(name = "created_at", nullable = false, updatable = false)

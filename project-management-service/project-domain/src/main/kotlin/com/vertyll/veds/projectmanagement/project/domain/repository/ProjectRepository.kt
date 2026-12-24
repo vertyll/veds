@@ -19,6 +19,4 @@ interface ProjectRepository {
     ): PageResult<Project>
 
     fun existsById(id: UUID): Boolean
-
-    fun delete(id: UUID)
 }

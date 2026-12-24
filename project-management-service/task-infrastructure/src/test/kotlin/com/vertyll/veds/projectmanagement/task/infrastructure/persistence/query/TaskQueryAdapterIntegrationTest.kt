@@ -4,10 +4,19 @@ package com.vertyll.veds.projectmanagement.task.infrastructure.persistence.query
 
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskCategoryView
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.TaskQueryPort
+import com.vertyll.veds.projectmanagement.task.domain.model.CommentVisibility
 import com.vertyll.veds.projectmanagement.task.domain.model.LanguageTag
 import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
+import com.vertyll.veds.projectmanagement.task.domain.model.Sprint
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskRank
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskReader
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskSearchCriteria
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskSortField
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
 import com.vertyll.veds.projectmanagement.task.domain.model.WorkLogVisibility
+import com.vertyll.veds.projectmanagement.task.domain.repository.SprintRepository
+import com.vertyll.veds.projectmanagement.task.domain.repository.TaskRepository
 import com.vertyll.veds.projectmanagement.task.infrastructure.IntegrationTestBase
 import com.vertyll.veds.projectmanagement.task.infrastructure.ProjectSeed
 import com.vertyll.veds.projectmanagement.task.infrastructure.persistence.entity.TaskCommentJpaEntity
@@ -18,6 +27,8 @@ import com.vertyll.veds.projectmanagement.task.infrastructure.persistence.reposi
 import com.vertyll.veds.projectmanagement.task.infrastructure.persistence.repository.WorkLogEntryJpaRepository
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -25,12 +36,15 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlin.uuid.toJavaUuid
 
+@Suppress("LongParameterList")
 internal class TaskQueryAdapterIntegrationTest(
     private val taskQueries: TaskQueryPort,
     private val tasks: TaskJpaRepository,
     private val seed: ProjectSeed,
     private val comments: TaskCommentJpaRepository,
     private val workLog: WorkLogEntryJpaRepository,
+    private val sprints: SprintRepository,
+    private val repository: TaskRepository,
 ) : IntegrationTestBase() {
     private lateinit var projectId: UUID
     private val assigneeId: UUID = Uuid.generateV7().toJavaUuid()
@@ -56,7 +70,10 @@ internal class TaskQueryAdapterIntegrationTest(
 
         val page =
             taskQueries.searchTasks(
-                TaskSearchCriteria(projectId = projectId),
+                TaskSearchCriteria(
+                    projectId = projectId,
+                    reader = TaskReader(assigneeId, seesRestricted = false, seesTeamComments = false),
+                ),
                 PageRequest(page = 0, size = 25),
                 LanguageTag("pl"),
             )
@@ -90,7 +107,10 @@ internal class TaskQueryAdapterIntegrationTest(
         val card =
             taskQueries
                 .searchTasks(
-                    TaskSearchCriteria(projectId = projectId),
+                    TaskSearchCriteria(
+                        projectId = projectId,
+                        reader = TaskReader(assigneeId, seesRestricted = false, seesTeamComments = false),
+                    ),
                     PageRequest(page = 0, size = 25),
                     LanguageTag("pl"),
                 ).content
@@ -109,11 +129,17 @@ internal class TaskQueryAdapterIntegrationTest(
         val author = Uuid.generateV7().toJavaUuid()
         val taskId = savedTask()
         comments.save(
-            TaskCommentJpaEntity(id = Uuid.generateV7().toJavaUuid(), taskId = taskId, authorId = author, content = "First!"),
+            TaskCommentJpaEntity(
+                id = Uuid.generateV7().toJavaUuid(),
+                taskId = taskId,
+                authorId = author,
+                content = "First!",
+                visibility = CommentVisibility.PROJECT,
+            ),
         )
         logged(taskId, author, minutes = 30)
 
-        val comment = taskQueries.findComments(taskId).single()
+        val comment = taskQueries.findComments(taskId, TaskReader(author, seesRestricted = false, seesTeamComments = false)).single()
         val entry =
             taskQueries
                 .findWorkLog(
@@ -165,13 +191,49 @@ internal class TaskQueryAdapterIntegrationTest(
         seed.user(author, "author@example.com", firstName = "Ada", lastName = "Lovelace")
         val taskId = savedTask()
         comments.save(
-            TaskCommentJpaEntity(id = Uuid.generateV7().toJavaUuid(), taskId = taskId, authorId = author, content = "Looks good"),
+            TaskCommentJpaEntity(
+                id = Uuid.generateV7().toJavaUuid(),
+                taskId = taskId,
+                authorId = author,
+                content = "Looks good",
+                visibility = CommentVisibility.PROJECT,
+            ),
         )
 
-        val found = taskQueries.findComments(taskId).single()
+        val found = taskQueries.findComments(taskId, TaskReader(author, seesRestricted = false, seesTeamComments = false)).single()
 
         assertEquals("Looks good", found.content)
         assertEquals("Ada Lovelace", found.author.displayName)
+    }
+
+    @Test
+    fun `a comment for the team is listed and counted only for its author and those who may read it`() {
+        val author = Uuid.generateV7().toJavaUuid()
+        val taskId = savedTask()
+        comments.save(
+            TaskCommentJpaEntity(
+                id = Uuid.generateV7().toJavaUuid(),
+                taskId = taskId,
+                authorId = author,
+                content = "For us only",
+                visibility = CommentVisibility.TEAM,
+            ),
+        )
+        val outsider = TaskReader(Uuid.generateV7().toJavaUuid(), seesRestricted = true, seesTeamComments = false)
+        val teammate = outsider.copy(seesTeamComments = true)
+
+        val seen =
+            listOf(outsider, teammate, outsider.copy(userId = author)).map { reader ->
+                val listed =
+                    taskQueries.searchTasks(
+                        TaskSearchCriteria(projectId = projectId, reader = reader),
+                        PageRequest(page = 0, size = 25),
+                        LanguageTag("en"),
+                    )
+                taskQueries.findComments(taskId, reader).size to listed.content.single { it.id == taskId }.commentCount
+            }
+
+        assertEquals(listOf(0 to 0, 1 to 1, 1 to 1), seen)
     }
 
     @Test
@@ -216,5 +278,107 @@ internal class TaskQueryAdapterIntegrationTest(
         assertEquals(1, page.totalElements)
         assertEquals(60, page.totalMinutes)
         assertEquals(true, page.content.single().hidden)
+    }
+
+    private fun planned(
+        number: Int,
+        name: String,
+        change: TaskJpaEntity.() -> Unit = {},
+    ): UUID =
+        tasks
+            .save(
+                TaskJpaEntity(
+                    id = Uuid.generateV7().toJavaUuid(),
+                    projectId = projectId,
+                    number = number,
+                    name = name,
+                    createdBy = assigneeId,
+                    rank = number.toLong(),
+                ).apply(change),
+            ).id
+
+    private fun namesFound(
+        reader: UUID = assigneeId,
+        sees: (TaskSearchCriteria) -> TaskSearchCriteria = { it },
+    ) = taskQueries
+        .searchTasks(
+            sees(
+                TaskSearchCriteria(
+                    projectId = projectId,
+                    reader = TaskReader(reader, seesRestricted = false, seesTeamComments = false),
+                    sortBy = TaskSortField.RANK,
+                    sortDescending = false,
+                ),
+            ),
+            PageRequest(page = 0, size = 25),
+            LanguageTag("en"),
+        ).content
+        .map { it.name }
+
+    @Test
+    fun `tasks are found by epic, type, sprint and completion, in their order`() {
+        val sprint = sprints.save(Sprint.create(projectId, "Sprint 1", goal = null, startsOn = null, endsOn = null)).id
+        val epic = planned(1, "Epic") { type = TaskType.EPIC }
+        planned(3, "Later") { epicId = epic }
+        planned(2, "Sooner") {
+            epicId = epic
+            sprintId = sprint
+        }
+        planned(4, "Long done") { completedAt = Instant.parse("2020-01-01T00:00:00Z") }
+
+        assertEquals(listOf("Epic", "Sooner", "Later", "Long done"), namesFound())
+        assertEquals(listOf("Sooner", "Later"), namesFound { it.copy(epicId = epic) })
+        assertEquals(listOf("Epic"), namesFound { it.copy(type = TaskType.EPIC) })
+        assertEquals(listOf("Sooner"), namesFound { it.copy(sprintId = sprint) })
+        assertEquals(
+            listOf("Epic", "Later"),
+            namesFound { it.copy(unplanned = true, completedSince = Instant.parse("2025-01-01T00:00:00Z")) },
+        )
+    }
+
+    @Test
+    fun `the highest priority comes first, not the last letter`() {
+        planned(1, "Medium") { priority = TaskPriority.MEDIUM }
+        planned(2, "High") { priority = TaskPriority.HIGH }
+        planned(3, "Low") { priority = TaskPriority.LOW }
+
+        assertEquals(
+            listOf("High", "Medium", "Low"),
+            namesFound { it.copy(sortBy = TaskSortField.PRIORITY, sortDescending = true) },
+        )
+    }
+
+    @Test
+    fun `a task restricted to a role is listed only for those who may see it`() {
+        planned(1, "Restricted") { accessRoleId = Uuid.generateV7().toJavaUuid() }
+
+        assertEquals(listOf("Restricted"), namesFound())
+        assertEquals(emptyList(), namesFound(reader = Uuid.generateV7().toJavaUuid()))
+    }
+
+    @Test
+    fun `an epic is named only to those who may see it`() {
+        val epic =
+            planned(1, "Restricted") {
+                type = TaskType.EPIC
+                accessRoleId = Uuid.generateV7().toJavaUuid()
+            }
+        val outsider = TaskReader(Uuid.generateV7().toJavaUuid(), seesRestricted = false, seesTeamComments = false)
+
+        assertEquals(emptyList(), taskQueries.findReferences(setOf(epic), outsider))
+        assertEquals(listOf(epic), taskQueries.findReferences(setOf(epic), outsider.copy(seesRestricted = true)).map { it.id })
+    }
+
+    @Test
+    @Transactional
+    fun `the ranks are spread again in the order they had`() {
+        val second = planned(2, "Second")
+        val first = planned(1, "First")
+
+        repository.respaceRanks(projectId)
+
+        assertEquals(TaskRank.STEP, repository.findById(first)?.rank)
+        assertEquals(2 * TaskRank.STEP, repository.findById(second)?.rank)
+        assertEquals(TaskRank.STEP, repository.highestRankBelow(projectId, 2 * TaskRank.STEP))
     }
 }
