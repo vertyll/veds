@@ -123,13 +123,13 @@ is painful. The Admin API stays, in the narrower role of provisioning users at r
 Keycloak draws the sign-in, sign-up, password reset and second-factor pages, and the mails it sends, with the theme in
 [`keycloak/themes/veds`](../keycloak/themes/veds), so they look like FastDo:
 
-| Part                      | Holds                                                                                                                             |
-|---------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| `login/theme.properties`  | extends `keycloak.v2`, whose templates draw every page, and names the legal pages                                                 |
-| `login/template.ftl`      | the page frame: a top bar with the name and the menus, a footer with the legal pages                                              |
-| `login/resources`         | `css/app.css`, the colors, type and card on PatternFly; `js/theme.js`, the theme menu; `js/language.js`, the language handed back |
-| `login/messages`          | the texts of the bar and the footer, in Polish and English                                                                        |
-| `email/html/template.ftl` | the frame of every mail; its texts stay Keycloak's own                                                                            |
+| Part                      | Holds                                                                                                                                                    |
+|---------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `login/theme.properties`  | extends `keycloak.v2`, whose templates draw every page, and names the legal pages                                                                        |
+| `login/template.ftl`      | the page frame: a top bar with the name and the menus, a footer with the legal pages                                                                     |
+| `login/resources`         | `css/app.css`, the colors, type and card on PatternFly; `js/theme.js`, the theme menu; `js/language.js`, the language handed back; `img`, the tab's icon |
+| `login/messages`          | the texts of the bar and the footer, in Polish and English                                                                                               |
+| `email/html/template.ftl` | the frame of every mail; its texts stay Keycloak's own                                                                                                   |
 
 The theme menu offers Light and Dark, as FastDo's switch does; without a choice the pages follow the reader's system.
 The theme the reader last chose, in FastDo or in that menu, is kept in the cookie `ui_theme_veds`, which both read and
@@ -151,9 +151,10 @@ menu.
 its pages from that template, so after an upgrade of Keycloak the copy is compared with the new release's and brought up
 to date. The Keycloak theme workflow does the comparison: `keycloak/check-template.sh` fails when the template in the
 Keycloak image of `docker-compose.local.yml` is not the one the copy was made from, recorded as `parentTemplateSha256`
-in `theme.properties`, which changes with the copy. The colors are those of FastDo's `style.css` and the primary color
-of its Material theme. A mail's colors are written as hex, since mail clients read neither `oklch()` nor `light-dark()`.
-The links of the bar and the footer lead to the client's base URL, `baseUrl` in the realm.
+in `theme.properties`, which changes with the copy. `app.css` writes out the colors, sizes and shapes of FastDo's
+component library under the library's own names, since Keycloak cannot load it. A mail's colors are written as hex,
+since mail clients read neither CSS variables nor `light-dark()`. The links of the bar and the footer lead to the
+client's base URL, `baseUrl` in the realm.
 
 The realm names the theme in `loginTheme` and `emailTheme`. Locally, compose mounts the folder into Keycloak. A Keycloak
 that serves several applications, each in its own realm, takes it as a JAR in `/opt/keycloak/providers`:
