@@ -54,57 +54,13 @@ internal class TranslationCatalogueConfig {
                 pl("Rola domyślna nie jest skonfigurowana.")
                 en("The default role is not configured.")
             }
-            key("validation.iam.emailRequired") {
-                pl("Adres e-mail jest wymagany.")
-                en("E-mail address is required.")
-            }
             key("validation.iam.emailInvalid") {
                 pl("Nieprawidłowy adres e-mail.")
                 en("Invalid e-mail address.")
             }
-            key("validation.iam.emailTooLong") {
-                pl("Adres e-mail jest za długi.")
-                en("The e-mail address is too long.")
-            }
-            key("validation.iam.newEmailRequired") {
-                pl("Nowy adres e-mail jest wymagany.")
-                en("The new e-mail address is required.")
-            }
-            key("validation.iam.newEmailInvalid") {
-                pl("Nowy adres e-mail jest nieprawidłowy.")
-                en("The new e-mail address is invalid.")
-            }
-            key("validation.iam.passwordRequired") {
-                pl("Hasło jest wymagane.")
-                en("Password is required.")
-            }
-            key("validation.iam.newPasswordRequired") {
-                pl("Nowe hasło jest wymagane.")
-                en("A new password is required.")
-            }
-            key("validation.iam.currentPasswordRequired") {
-                pl("Aktualne hasło jest wymagane.")
-                en("Your current password is required.")
-            }
-            key("validation.iam.passwordLength") {
-                pl("Hasło musi mieć od 8 do 128 znaków.")
-                en("The password must be 8 to 128 characters long.")
-            }
-            key("validation.iam.passwordComplexity") {
-                pl("Hasło musi zawierać wielką literę, małą literę, cyfrę i znak specjalny.")
-                en("The password must contain an upper-case letter, a lower-case letter, a digit and a special character.")
-            }
-            key("validation.iam.confirmationCodeRequired") {
-                pl("Kod potwierdzający jest wymagany.")
-                en("The confirmation code is required.")
-            }
             key("validation.iam.firstNameRequired") {
                 pl("Imię jest wymagane.")
                 en("First name is required.")
-            }
-            key("validation.iam.firstNameLength") {
-                pl("Imię musi mieć od 2 do 50 znaków.")
-                en("First name must be 2 to 50 characters long.")
             }
             key("validation.iam.languageInvalid") {
                 pl("Nieprawidłowy znacznik języka.")
@@ -113,10 +69,6 @@ internal class TranslationCatalogueConfig {
             key("validation.iam.lastNameRequired") {
                 pl("Nazwisko jest wymagane.")
                 en("Last name is required.")
-            }
-            key("validation.iam.lastNameLength") {
-                pl("Nazwisko musi mieć od 2 do 50 znaków.")
-                en("Last name must be 2 to 50 characters long.")
             }
             key("iam.user.alreadyExists") {
                 pl("Konto o tym adresie już istnieje.")
