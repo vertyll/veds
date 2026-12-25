@@ -70,7 +70,7 @@ internal class ProjectMembershipCommandServiceTest {
         val view = service.updateMemberRole(existing.id, member.id, UpdateMemberRoleCommand(managerRole.id), owner, ENGLISH, 0L)
 
         assertEquals(managerRole.id, members.findById(member.id)!!.roleId)
-        assertEquals(member.userId, view.userId)
+        assertEquals(member.userId, view.user.id)
     }
 
     @Test

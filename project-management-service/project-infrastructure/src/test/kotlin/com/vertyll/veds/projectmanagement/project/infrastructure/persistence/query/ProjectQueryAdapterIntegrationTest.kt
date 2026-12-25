@@ -59,7 +59,7 @@ internal class ProjectQueryAdapterIntegrationTest(
         assertNotNull(found)
         assertEquals("Apollo", found.name)
         assertEquals("To the moon", found.description)
-        assertEquals(owner.id, found.ownerId)
+        assertEquals(owner.id, found.owner.id)
     }
 
     @Test
@@ -88,10 +88,10 @@ internal class ProjectQueryAdapterIntegrationTest(
 
         val member = projectQueries.findMembers(created.id, POLISH).single()
 
-        assertEquals(owner.id, member.userId)
-        assertEquals(owner.email, member.email)
-        assertEquals("Ada Lovelace", member.displayName)
-        assertEquals(created.id, member.projectId)
+        assertEquals(owner.id, member.user.id)
+        assertEquals(owner.email, member.user.email)
+        assertEquals("Ada Lovelace", member.user.displayName)
+        assertEquals(created.id, member.project.id)
         assertEquals("pl", member.role.language)
     }
 

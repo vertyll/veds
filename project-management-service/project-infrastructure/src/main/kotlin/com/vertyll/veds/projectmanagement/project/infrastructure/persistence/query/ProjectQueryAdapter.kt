@@ -1,9 +1,11 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.persistence.query
 
+import com.vertyll.veds.projectmanagement.project.application.dto.ObjectReference
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectCategoryResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectListItemResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectMemberResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectMemberRoleResponse
+import com.vertyll.veds.projectmanagement.project.application.dto.ProjectMemberUserResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.TranslationResponse
@@ -52,9 +54,9 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
                 name = r[1] as String,
                 description = r[2] as String?,
                 isActive = r[3] as Boolean,
-                typeId = r[4] as UUID?,
-                iconFileId = r[5] as UUID?,
-                ownerId = r[6] as UUID,
+                type = ObjectReference.ofNullable(r[PROJECT_TYPE_ID] as UUID?),
+                icon = ObjectReference.ofNullable(r[PROJECT_ICON_FILE_ID] as UUID?),
+                owner = ObjectReference(r[PROJECT_OWNER_ID] as UUID),
                 createdAt = r[7] as Instant,
                 updatedAt = r[8] as Instant,
                 version = r[9] as Long?,
@@ -125,8 +127,8 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
                         name = r[1] as String,
                         description = r[2] as String?,
                         isActive = r[3] as Boolean,
-                        iconFileId = r[4] as UUID?,
-                        typeId = r[5] as UUID?,
+                        icon = ObjectReference.ofNullable(r[LISTED_ICON_FILE_ID] as UUID?),
+                        type = ObjectReference.ofNullable(r[LISTED_TYPE_ID] as UUID?),
                         memberCount = (r[8] as Long).toInt(),
                         createdAt = r[6] as Instant,
                         version = r[7] as Long?,
@@ -166,14 +168,17 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
             val roleName = roleTranslations.getValue(roleId).resolveFor(language)
             ProjectMemberResponse(
                 id = r[MEMBER_ID] as UUID,
-                projectId = r[MEMBER_PROJECT_ID] as UUID,
-                userId = r[MEMBER_USER_ID] as UUID,
-                email = r[MEMBER_EMAIL] as String,
-                displayName =
-                    listOfNotNull(r[MEMBER_FIRST_NAME] as String?, r[MEMBER_LAST_NAME] as String?)
-                        .joinToString(" ")
-                        .ifBlank { r[MEMBER_EMAIL] as String },
-                avatarFileId = r[MEMBER_AVATAR_FILE_ID] as UUID?,
+                project = ObjectReference(r[MEMBER_PROJECT_ID] as UUID),
+                user =
+                    ProjectMemberUserResponse(
+                        id = r[MEMBER_USER_ID] as UUID,
+                        email = r[MEMBER_EMAIL] as String,
+                        displayName =
+                            listOfNotNull(r[MEMBER_FIRST_NAME] as String?, r[MEMBER_LAST_NAME] as String?)
+                                .joinToString(" ")
+                                .ifBlank { r[MEMBER_EMAIL] as String },
+                        avatar = ObjectReference.ofNullable(r[MEMBER_AVATAR_FILE_ID] as UUID?),
+                    ),
                 role =
                     ProjectMemberRoleResponse(
                         id = roleId,
@@ -225,7 +230,7 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
             val resolved = translations.resolveFor(language)
             ProjectCategoryResponse(
                 id = id,
-                projectId = r[1] as UUID,
+                project = ObjectReference(r[1] as UUID),
                 name = resolved.name,
                 language = resolved.language.value,
                 color = r[2] as String,
@@ -261,7 +266,7 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
             val resolved = translations.resolveFor(language)
             ProjectStatusResponse(
                 id = id,
-                projectId = r[1] as UUID,
+                project = ObjectReference(r[1] as UUID),
                 name = resolved.name,
                 language = resolved.language.value,
                 color = r[2] as String,
@@ -306,6 +311,13 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
             .setParameter("searchTerm", criteria.searchTerm)
 
     private companion object {
+        private const val PROJECT_TYPE_ID = 4
+        private const val PROJECT_ICON_FILE_ID = 5
+        private const val PROJECT_OWNER_ID = 6
+
+        private const val LISTED_ICON_FILE_ID = 4
+        private const val LISTED_TYPE_ID = 5
+
         private const val MEMBER_ID = 0
         private const val MEMBER_PROJECT_ID = 1
         private const val MEMBER_USER_ID = 2

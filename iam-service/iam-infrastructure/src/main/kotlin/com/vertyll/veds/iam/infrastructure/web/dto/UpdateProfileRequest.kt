@@ -1,15 +1,15 @@
 package com.vertyll.veds.iam.infrastructure.web.dto
 
 import com.vertyll.veds.iam.application.command.UpdateProfileCommand
+import com.vertyll.veds.iam.application.dto.ObjectReference
 import jakarta.validation.constraints.NotBlank
-import java.util.UUID
 
 data class UpdateProfileRequest(
     @field:NotBlank(message = "validation.iam.firstNameRequired")
     val firstName: String,
     @field:NotBlank(message = "validation.iam.lastNameRequired")
     val lastName: String,
-    val avatarFileId: UUID? = null,
+    val avatar: ObjectReference? = null,
     val phoneNumber: String? = null,
     val address: String? = null,
 ) {
@@ -17,7 +17,7 @@ data class UpdateProfileRequest(
         UpdateProfileCommand(
             firstName = firstName,
             lastName = lastName,
-            avatarFileId = avatarFileId,
+            avatarFileId = avatar?.id,
             phoneNumber = phoneNumber,
             address = address,
         )

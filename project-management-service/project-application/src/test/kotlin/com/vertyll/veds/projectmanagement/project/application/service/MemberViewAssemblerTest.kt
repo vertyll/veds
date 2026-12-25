@@ -42,8 +42,8 @@ internal class MemberViewAssemblerTest {
 
         val view = assembler.assemble(listOf(member(user.userId)), ENGLISH).single()
 
-        assertEquals(user.userId, view.userId)
-        assertEquals("grace@example.com", view.email)
+        assertEquals(user.userId, view.user.id)
+        assertEquals("grace@example.com", view.user.email)
     }
 
     @Test
@@ -53,7 +53,7 @@ internal class MemberViewAssemblerTest {
 
         val view = assembler.assemble(listOf(member(second.userId), member(first.userId)), ENGLISH)
 
-        assertEquals(listOf(second.userId, first.userId), view.map { it.userId })
+        assertEquals(listOf(second.userId, first.userId), view.map { it.user.id })
     }
 
     @Test

@@ -1,10 +1,10 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.web.dto
 
 import com.vertyll.veds.projectmanagement.task.application.command.CompleteSprintCommand
-import java.util.UUID
+import com.vertyll.veds.projectmanagement.task.application.dto.ObjectReference
 
 data class CompleteSprintRequest(
-    val nextSprintId: UUID? = null,
+    val nextSprint: ObjectReference? = null,
 ) {
-    fun toCommand(): CompleteSprintCommand = CompleteSprintCommand(nextSprintId = nextSprintId)
+    fun toCommand(): CompleteSprintCommand = CompleteSprintCommand(nextSprintId = nextSprint?.id)
 }

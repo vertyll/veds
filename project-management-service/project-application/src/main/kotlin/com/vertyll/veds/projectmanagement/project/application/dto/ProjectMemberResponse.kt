@@ -7,11 +7,8 @@ import java.util.UUID
 
 data class ProjectMemberResponse(
     val id: UUID,
-    val projectId: UUID,
-    val userId: UUID,
-    val email: String,
-    val displayName: String,
-    val avatarFileId: UUID?,
+    val project: ObjectReference,
+    val user: ProjectMemberUserResponse,
     val role: ProjectMemberRoleResponse,
     val assignedAt: Instant,
     val version: Long?,
@@ -24,11 +21,14 @@ data class ProjectMemberResponse(
         ): ProjectMemberResponse =
             ProjectMemberResponse(
                 id = member.id,
-                projectId = member.projectId,
-                userId = member.userId,
-                email = user.email,
-                displayName = user.displayName,
-                avatarFileId = user.avatarFileId,
+                project = ObjectReference(member.projectId),
+                user =
+                    ProjectMemberUserResponse(
+                        id = member.userId,
+                        email = user.email,
+                        displayName = user.displayName,
+                        avatar = ObjectReference.ofNullable(user.avatarFileId),
+                    ),
                 role = role,
                 assignedAt = member.assignedAt,
                 version = member.version,

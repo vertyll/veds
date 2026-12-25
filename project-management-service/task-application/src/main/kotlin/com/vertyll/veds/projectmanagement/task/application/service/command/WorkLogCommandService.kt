@@ -136,7 +136,7 @@ class WorkLogCommandService(
                 TaskUserView(
                     id = actor.id,
                     displayName = actor.toUserRef().displayName,
-                    avatarFileId = null,
+                    avatar = null,
                 ),
         )
 }

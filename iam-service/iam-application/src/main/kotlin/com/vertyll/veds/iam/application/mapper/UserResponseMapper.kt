@@ -1,5 +1,6 @@
 package com.vertyll.veds.iam.application.mapper
 
+import com.vertyll.veds.iam.application.dto.ObjectReference
 import com.vertyll.veds.iam.application.dto.UserResponse
 import com.vertyll.veds.iam.domain.model.Role
 import com.vertyll.veds.iam.domain.model.User
@@ -17,7 +18,7 @@ internal object UserResponseMapper {
             email = user.email,
             roles = user.roles,
             permissions = user.permissionsFrom(heldRoles),
-            avatarFileId = user.avatarFileId,
+            avatar = ObjectReference.ofNullable(user.avatarFileId),
             phoneNumber = user.phoneNumber,
             address = user.address,
             createdAt = user.createdAt.toString(),

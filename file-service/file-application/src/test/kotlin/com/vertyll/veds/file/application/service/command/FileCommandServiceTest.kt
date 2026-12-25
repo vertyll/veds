@@ -148,7 +148,7 @@ class FileCommandServiceTest {
         val ticket = requestAvatar()
 
         assertTrue(ticket.uploadUrl.isNotBlank())
-        assertEquals(UploadStatus.PENDING, files.getValue(ticket.fileId).status)
+        assertEquals(UploadStatus.PENDING, files.getValue(ticket.file.id).status)
         assertTrue(confirmedEvents.isEmpty(), "nothing is announced before the bytes exist")
     }
 
@@ -157,9 +157,9 @@ class FileCommandServiceTest {
         val ticket = requestAvatar(declaredSize = 1_000)
         storedSize = 4_242
 
-        service.confirmUpload(ConfirmUploadCommand(ticket.fileId), actor)
+        service.confirmUpload(ConfirmUploadCommand(ticket.file.id), actor)
 
-        assertEquals(4_242, files.getValue(ticket.fileId).sizeBytes)
+        assertEquals(4_242, files.getValue(ticket.file.id).sizeBytes)
     }
 
     @Test
@@ -167,11 +167,11 @@ class FileCommandServiceTest {
         val ticket = requestAvatar(declaredSize = 1_000)
         storedSize = FileScope.USER_AVATAR.maxSizeBytes + 1
 
-        val failure = assertFailsWith<ApiException> { service.confirmUpload(ConfirmUploadCommand(ticket.fileId), actor) }
+        val failure = assertFailsWith<ApiException> { service.confirmUpload(ConfirmUploadCommand(ticket.file.id), actor) }
 
         assertEquals(FileError.FILE_TOO_LARGE, failure.error)
-        assertEquals(listOf(files.getValue(ticket.fileId).objectKey), deleted)
-        assertEquals(UploadStatus.PENDING, files.getValue(ticket.fileId).status, "the record is not confirmed")
+        assertEquals(listOf(files.getValue(ticket.file.id).objectKey), deleted)
+        assertEquals(UploadStatus.PENDING, files.getValue(ticket.file.id).status, "the record is not confirmed")
     }
 
     @Test
@@ -179,7 +179,7 @@ class FileCommandServiceTest {
         val ticket = requestAvatar()
         storedSize = null
 
-        val failure = assertFailsWith<ApiException> { service.confirmUpload(ConfirmUploadCommand(ticket.fileId), actor) }
+        val failure = assertFailsWith<ApiException> { service.confirmUpload(ConfirmUploadCommand(ticket.file.id), actor) }
 
         assertEquals(FileError.OBJECT_MISSING_IN_STORAGE, failure.error)
         assertTrue(confirmedEvents.isEmpty(), "a file that does not exist is never announced")
@@ -189,7 +189,7 @@ class FileCommandServiceTest {
     fun `an upload that was not confirmed cannot be attached`() {
         val ticket = requestAvatar()
 
-        val failure = assertFailsWith<ApiException> { service.attach(AttachFileCommand(ticket.fileId, UUID.randomUUID()), actor) }
+        val failure = assertFailsWith<ApiException> { service.attach(AttachFileCommand(ticket.file.id, UUID.randomUUID()), actor) }
 
         assertEquals(FileError.FILE_NOT_AVAILABLE, failure.error)
     }
@@ -206,7 +206,7 @@ class FileCommandServiceTest {
         val ticket = requestAvatar()
         val stranger = Actor(Uuid.generateV7().toJavaUuid(), "stranger@example.com")
 
-        val failure = assertFailsWith<ApiException> { service.attach(AttachFileCommand(ticket.fileId, UUID.randomUUID()), stranger) }
+        val failure = assertFailsWith<ApiException> { service.attach(AttachFileCommand(ticket.file.id, UUID.randomUUID()), stranger) }
 
         assertEquals(FileError.FILE_NOT_FOUND, failure.error)
     }
@@ -215,10 +215,10 @@ class FileCommandServiceTest {
     fun `announces a confirmed upload exactly once`() {
         val ticket = requestAvatar()
 
-        service.confirmUpload(ConfirmUploadCommand(ticket.fileId), actor)
-        val second = assertFailsWith<ApiException> { service.confirmUpload(ConfirmUploadCommand(ticket.fileId), actor) }
+        service.confirmUpload(ConfirmUploadCommand(ticket.file.id), actor)
+        val second = assertFailsWith<ApiException> { service.confirmUpload(ConfirmUploadCommand(ticket.file.id), actor) }
 
         assertEquals(FileError.UPLOAD_NOT_PENDING, second.error)
-        assertEquals(listOf(ticket.fileId), confirmedEvents)
+        assertEquals(listOf(ticket.file.id), confirmedEvents)
     }
 }

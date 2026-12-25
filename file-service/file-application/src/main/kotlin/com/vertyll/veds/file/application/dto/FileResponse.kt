@@ -1,6 +1,5 @@
 package com.vertyll.veds.file.application.dto
 
-import com.vertyll.veds.file.domain.model.FileScope
 import com.vertyll.veds.file.domain.model.StoredFile
 import com.vertyll.veds.file.domain.model.UploadStatus
 import java.time.Instant
@@ -12,8 +11,7 @@ data class FileResponse(
     val contentType: String,
     val sizeBytes: Long,
     val status: UploadStatus,
-    val scope: FileScope,
-    val scopeId: UUID?,
+    val scope: FileScopeResponse,
     val createdAt: Instant,
 ) {
     companion object {
@@ -24,8 +22,7 @@ data class FileResponse(
                 contentType = file.contentType,
                 sizeBytes = file.sizeBytes,
                 status = file.status,
-                scope = file.scope,
-                scopeId = file.scopeId,
+                scope = FileScopeResponse(type = file.scope, id = file.scopeId),
                 createdAt = file.createdAt,
             )
     }

@@ -8,7 +8,7 @@ import java.util.UUID
 
 data class ProjectStatusResponse(
     val id: UUID,
-    val projectId: UUID,
+    val project: ObjectReference,
     val name: String,
     val language: String,
     val color: String,
@@ -26,7 +26,7 @@ data class ProjectStatusResponse(
             val translation = status.translations.resolveFor(language)
             return ProjectStatusResponse(
                 id = status.id,
-                projectId = status.projectId,
+                project = ObjectReference(status.projectId),
                 name = translation.name,
                 language = translation.language.value,
                 color = status.color,

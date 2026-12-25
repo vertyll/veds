@@ -8,13 +8,13 @@ import java.util.UUID
 
 data class TaskListItemResponse(
     val id: UUID,
-    val projectId: UUID,
+    val project: ObjectReference,
     val number: Int,
     val name: String,
     val priority: TaskPriority,
     val type: TaskType,
     val epic: TaskReferenceView?,
-    val sprintId: UUID?,
+    val sprint: ObjectReference?,
     val storyPoints: Int?,
     val estimateMinutes: Int?,
     val dueDate: LocalDate?,

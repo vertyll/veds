@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.persistence.query
 
+import com.vertyll.veds.projectmanagement.task.application.dto.ObjectReference
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskUserView
 import com.vertyll.veds.projectmanagement.task.domain.repository.UserDirectoryRepository
 import jakarta.persistence.EntityManager
@@ -42,7 +43,7 @@ internal class TaskPeopleReader(
             TaskUserView(
                 id = userId,
                 displayName = known[userId]?.displayName ?: userId.toString(),
-                avatarFileId = known[userId]?.avatarFileId,
+                avatar = ObjectReference.ofNullable(known[userId]?.avatarFileId),
             )
         }
     }

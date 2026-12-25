@@ -1,10 +1,10 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.web.dto
 
 import com.vertyll.veds.projectmanagement.project.application.command.UpdateMemberRoleCommand
-import java.util.UUID
+import com.vertyll.veds.projectmanagement.project.application.dto.ObjectReference
 
 data class UpdateMemberRoleRequest(
-    val roleId: UUID,
+    val role: ObjectReference,
 ) {
-    fun toCommand(): UpdateMemberRoleCommand = UpdateMemberRoleCommand(roleId = roleId)
+    fun toCommand(): UpdateMemberRoleCommand = UpdateMemberRoleCommand(roleId = role.id)
 }

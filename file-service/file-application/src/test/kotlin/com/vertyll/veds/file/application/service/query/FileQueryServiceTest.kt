@@ -94,10 +94,10 @@ class FileQueryServiceTest {
 
         val ticket = service.requestDownload(file.id, owner)
 
-        assertEquals(file.id, ticket.fileId)
+        assertEquals(file.id, ticket.file.id)
         assertEquals("https://store.example/${file.objectKey}", ticket.downloadUrl)
-        assertEquals("avatar.png", ticket.originalName)
-        assertEquals("image/png", ticket.contentType)
+        assertEquals("avatar.png", ticket.file.originalName)
+        assertEquals("image/png", ticket.file.contentType)
         assertEquals(expiresAt, ticket.expiresAt)
     }
 

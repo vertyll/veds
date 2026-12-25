@@ -50,7 +50,7 @@ internal class FileLifecycleIntegrationTest(
             .with(owner())
             .contentType(MediaType.APPLICATION_JSON)
             .content(
-                """{"originalName":"$name","contentType":"$contentType","declaredSizeBytes":100,"scope":"$scope"}""",
+                """{"originalName":"$name","contentType":"$contentType","declaredSizeBytes":100,"scope":{"type":"$scope"}}""",
             ),
     )
 
@@ -61,7 +61,7 @@ internal class FileLifecycleIntegrationTest(
                     .andExpect(status().isCreated)
                     .andReturn()
                     .response.contentAsString,
-                "$.fileId",
+                "$.file.id",
             )
         objects[objectKeyOf(fileId)] = STORED_SIZE
         return fileId
@@ -97,7 +97,7 @@ internal class FileLifecycleIntegrationTest(
     @Test
     fun `an upload that never reached the store cannot be confirmed`() {
         val fileId =
-            JsonPath.read<String>(requestTicket().andReturn().response.contentAsString, "$.fileId")
+            JsonPath.read<String>(requestTicket().andReturn().response.contentAsString, "$.file.id")
 
         mockMvc.perform(post("/files/{id}/confirm", fileId).with(owner())).andExpect(status().is4xxClientError)
     }
@@ -113,13 +113,13 @@ internal class FileLifecycleIntegrationTest(
                 post("/files/{id}/attach", fileId)
                     .with(owner())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"scopeId":"$scopeId"}"""),
+                    .content("""{"scope":{"id":"$scopeId"}}"""),
             ).andExpect(status().isOk)
 
         mockMvc
             .perform(get("/files/{id}", fileId).with(owner()))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.scopeId").value(scopeId.toString()))
+            .andExpect(jsonPath("$.scope.id").value(scopeId.toString()))
         val ticket =
             mockMvc
                 .perform(get("/files/{id}/download-ticket", fileId).with(owner()))

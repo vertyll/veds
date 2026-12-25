@@ -77,8 +77,8 @@ internal class ProjectPlanningApiIntegrationTest(
     @Test
     fun `a sprint is planned, filled, started, burned down and completed`() {
         val sprint = created("/tasks/project/{projectId}/sprints", """{"name":"Sprint 1","goal":"Ship"}""")
-        val finished = aTask("""{"name":"Finished","type":"STORY","storyPoints":3,"sprintId":"$sprint","statusId":"$todo"}""")
-        val unfinished = aTask("""{"name":"Unfinished","storyPoints":5,"sprintId":"$sprint","statusId":"$todo"}""")
+        val finished = aTask("""{"name":"Finished","type":"STORY","storyPoints":3,"sprint":{"id":"$sprint"},"status":{"id":"$todo"}}""")
+        val unfinished = aTask("""{"name":"Unfinished","storyPoints":5,"sprint":{"id":"$sprint"},"status":{"id":"$todo"}}""")
         val today = LocalDate.now(ZoneOffset.UTC)
 
         mockMvc
@@ -88,7 +88,7 @@ internal class ProjectPlanningApiIntegrationTest(
             .andExpect(jsonPath("$.committedPoints").value(8))
         mockMvc
             .perform(
-                put("/tasks/{id}/placement", finished).asOwner().json("""{"statusId":"$done","sprintId":"$sprint"}"""),
+                put("/tasks/{id}/placement", finished).asOwner().json("""{"status":{"id":"$done"},"sprint":{"id":"$sprint"}}"""),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.completedAt").isNotEmpty)
         mockMvc
@@ -124,7 +124,7 @@ internal class ProjectPlanningApiIntegrationTest(
             .perform(
                 post("/tasks/project/{projectId}", projectId)
                     .asOwner()
-                    .json("""{"name":"Epic","type":"EPIC","sprintId":"${UUID.randomUUID()}"}"""),
+                    .json("""{"name":"Epic","type":"EPIC","sprint":{"id":"${UUID.randomUUID()}"}}"""),
             ).andExpect(status().is4xxClientError)
     }
 
@@ -134,7 +134,7 @@ internal class ProjectPlanningApiIntegrationTest(
         val blocked = aTask("""{"name":"Blocked"}""")
 
         mockMvc
-            .perform(post("/tasks/{id}/links", blocker).asOwner().json("""{"targetTaskId":"$blocked","type":"BLOCKS"}"""))
+            .perform(post("/tasks/{id}/links", blocker).asOwner().json("""{"target":{"id":"$blocked"},"type":"BLOCKS"}"""))
             .andExpect(status().isCreated)
 
         val seen =
@@ -153,7 +153,10 @@ internal class ProjectPlanningApiIntegrationTest(
         val epic = aTask("""{"name":"Epic","type":"EPIC"}""")
         val task =
             aTask(
-                """{"name":"Work","epicId":"$epic","storyPoints":2,"estimateMinutes":120,"statusId":"$todo","assigneeIds":["$ownerId"]}""",
+                """
+                {"name":"Work","epic":{"id":"$epic"},"storyPoints":2,"estimateMinutes":120,
+                 "status":{"id":"$todo"},"assignees":[{"id":"$ownerId"}]}
+                """.trimIndent(),
             )
         mockMvc
             .perform(post("/tasks/{id}/worklog", task).asOwner().json("""{"minutes":90,"workedOn":"2026-01-05"}"""))
@@ -186,7 +189,7 @@ internal class ProjectPlanningApiIntegrationTest(
 
     @Test
     fun `a status that comes to stand for finished work completes its tasks`() {
-        val task = aTask("""{"name":"Waiting","statusId":"$todo"}""")
+        val task = aTask("""{"name":"Waiting","status":{"id":"$todo"}}""")
 
         mockMvc
             .perform(

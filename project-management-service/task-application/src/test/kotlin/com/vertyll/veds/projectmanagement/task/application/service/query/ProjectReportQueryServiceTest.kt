@@ -37,7 +37,7 @@ internal class ProjectReportQueryServiceTest {
     private val projectId = projectRef().also { directory.saveProject(it) }.projectId
     private val member = membership(projectId).also { directory.saveMembership(it) }.userId
     private val doing = statusRef(projectId, name = "Doing").also { directory.saveStatus(it) }
-    private val ada = TaskUserView(id = member, displayName = "Ada", avatarFileId = null)
+    private val ada = TaskUserView(id = member, displayName = "Ada", avatar = null)
 
     private fun serviceOver(reports: ReportQueryPort) =
         ProjectReportQueryService(

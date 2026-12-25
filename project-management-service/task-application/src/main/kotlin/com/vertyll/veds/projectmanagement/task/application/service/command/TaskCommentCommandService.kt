@@ -3,6 +3,7 @@ package com.vertyll.veds.projectmanagement.task.application.service.command
 import com.vertyll.veds.projectmanagement.task.application.command.CreateCommentCommand
 import com.vertyll.veds.projectmanagement.task.application.command.UpdateCommentCommand
 import com.vertyll.veds.projectmanagement.task.application.dto.Actor
+import com.vertyll.veds.projectmanagement.task.application.dto.ObjectReference
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskCommentResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskUserView
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.command.TaskCommentCommandUseCase
@@ -133,15 +134,15 @@ class TaskCommentCommandService(
     private fun TaskComment.toResponse(actor: Actor) =
         TaskCommentResponse(
             id = id,
-            taskId = taskId,
+            task = ObjectReference(taskId),
             author =
                 TaskUserView(
                     id = actor.id,
                     displayName = actor.toUserRef().displayName,
-                    avatarFileId = null,
+                    avatar = null,
                 ),
             content = content,
-            attachmentIds = attachmentIds,
+            attachments = attachmentIds.map(::ObjectReference),
             visibility = visibility,
             createdAt = createdAt,
             updatedAt = updatedAt,

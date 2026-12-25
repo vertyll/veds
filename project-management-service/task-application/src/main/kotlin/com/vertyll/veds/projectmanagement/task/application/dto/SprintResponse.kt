@@ -9,7 +9,7 @@ import java.util.UUID
 
 data class SprintResponse(
     val id: UUID,
-    val projectId: UUID,
+    val project: ObjectReference,
     val name: String,
     val goal: String?,
     val startsOn: LocalDate?,
@@ -24,7 +24,7 @@ data class SprintResponse(
         fun from(sprint: Sprint): SprintResponse =
             SprintResponse(
                 id = sprint.id,
-                projectId = sprint.projectId,
+                project = ObjectReference(sprint.projectId),
                 name = sprint.name,
                 goal = sprint.goal,
                 startsOn = sprint.startsOn,

@@ -64,7 +64,7 @@ internal class FileController(
         @Valid @RequestBody
         request: AttachFileRequest,
     ): ResponseEntity<FileResponse> {
-        val file = commands.attach(AttachFileCommand(fileId, request.scopeId), CurrentUser.actorOf(jwt))
+        val file = commands.attach(AttachFileCommand(fileId, request.scope.id), CurrentUser.actorOf(jwt))
         return ResponseEntity.ok(file)
     }
 

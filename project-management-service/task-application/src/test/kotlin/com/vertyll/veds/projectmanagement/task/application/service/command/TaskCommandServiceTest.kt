@@ -250,7 +250,7 @@ internal class TaskCommandServiceTest {
 
         val changed = service.changeAssignees(created.id, ChangeTaskAssigneesCommand(setOf(actor.id)), actor, created.version)
 
-        assertEquals(setOf(actor.id), changed.assigneeIds)
+        assertEquals(listOf(actor.id), changed.assignees.map { it.id })
         assertEquals(listOf("TaskAssigned(${created.id},1)"), events.published)
     }
 

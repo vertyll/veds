@@ -1,7 +1,7 @@
 package com.vertyll.veds.file.infrastructure.web.dto
 
-import java.util.UUID
+import com.vertyll.veds.file.application.dto.ObjectReference
 
 data class AttachFileRequest(
-    val scopeId: UUID,
+    val scope: ObjectReference,
 )

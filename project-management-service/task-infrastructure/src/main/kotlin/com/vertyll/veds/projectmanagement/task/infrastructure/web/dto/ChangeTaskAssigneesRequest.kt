@@ -1,10 +1,10 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.web.dto
 
 import com.vertyll.veds.projectmanagement.task.application.command.ChangeTaskAssigneesCommand
-import java.util.UUID
+import com.vertyll.veds.projectmanagement.task.application.dto.ObjectReference
 
 data class ChangeTaskAssigneesRequest(
-    val assigneeIds: Set<UUID>,
+    val assignees: Set<ObjectReference>,
 ) {
-    fun toCommand(): ChangeTaskAssigneesCommand = ChangeTaskAssigneesCommand(assigneeIds = assigneeIds)
+    fun toCommand(): ChangeTaskAssigneesCommand = ChangeTaskAssigneesCommand(assigneeIds = assignees.ids())
 }

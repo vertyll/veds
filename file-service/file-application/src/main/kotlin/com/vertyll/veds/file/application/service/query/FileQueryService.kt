@@ -2,6 +2,7 @@ package com.vertyll.veds.file.application.service.query
 
 import com.vertyll.veds.file.application.dto.Actor
 import com.vertyll.veds.file.application.dto.DownloadTicketResponse
+import com.vertyll.veds.file.application.dto.DownloadedFileResponse
 import com.vertyll.veds.file.application.dto.FileResponse
 import com.vertyll.veds.file.application.port.inbound.query.FileQueryUseCase
 import com.vertyll.veds.file.application.port.outbound.ObjectStoragePort
@@ -40,10 +41,8 @@ class FileQueryService(
             )
 
         return DownloadTicketResponse(
-            fileId = file.id,
+            file = DownloadedFileResponse(id = file.id, originalName = file.originalName, contentType = file.contentType),
             downloadUrl = presigned.url,
-            originalName = file.originalName,
-            contentType = file.contentType,
             expiresAt = presigned.expiresAt,
         )
     }

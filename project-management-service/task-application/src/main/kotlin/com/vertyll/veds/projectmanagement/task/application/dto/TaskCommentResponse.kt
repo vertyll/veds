@@ -6,10 +6,10 @@ import java.util.UUID
 
 data class TaskCommentResponse(
     val id: UUID,
-    val taskId: UUID,
+    val task: ObjectReference,
     val author: TaskUserView,
     val content: String,
-    val attachmentIds: Set<UUID>,
+    val attachments: List<ObjectReference>,
     val visibility: CommentVisibility,
     val createdAt: Instant,
     val updatedAt: Instant,

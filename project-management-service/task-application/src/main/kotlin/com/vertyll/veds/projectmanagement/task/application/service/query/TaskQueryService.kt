@@ -1,6 +1,7 @@
 package com.vertyll.veds.projectmanagement.task.application.service.query
 
 import com.vertyll.veds.projectmanagement.task.application.dto.AssignedTaskResponse
+import com.vertyll.veds.projectmanagement.task.application.dto.ObjectReference
 import com.vertyll.veds.projectmanagement.task.application.dto.PagedResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.PaginationMeta
 import com.vertyll.veds.projectmanagement.task.application.dto.SprintResponse
@@ -89,7 +90,9 @@ class TaskQueryService(
 
         val people = userDirectory.findAllByIds(task.assigneeIds + task.createdBy).associateBy { it.userId }
         val toView = { userId: UUID ->
-            people[userId]?.let { TaskUserView(id = it.userId, displayName = it.displayName, avatarFileId = it.avatarFileId) }
+            people[userId]?.let {
+                TaskUserView(id = it.userId, displayName = it.displayName, avatar = ObjectReference.ofNullable(it.avatarFileId))
+            }
         }
         val assignees = task.assigneeIds.mapNotNull(toView)
         val reader = authorization.readerOf(task.projectId, actorId)

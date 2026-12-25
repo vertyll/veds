@@ -1,13 +1,13 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.web.dto
 
 import com.vertyll.veds.projectmanagement.task.application.command.UpdateTaskCommand
+import com.vertyll.veds.projectmanagement.task.application.dto.ObjectReference
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 import java.time.LocalDate
-import java.util.UUID
 
 data class UpdateTaskRequest(
     @field:NotBlank(message = "validation.task.nameRequired")
@@ -16,29 +16,37 @@ data class UpdateTaskRequest(
     val description: String? = null,
     val priority: TaskPriority = TaskPriority.MEDIUM,
     val type: TaskType = TaskType.TASK,
-    val epicId: UUID? = null,
-    val sprintId: UUID? = null,
+    val epic: ObjectReference? = null,
+    val sprint: ObjectReference? = null,
     @field:Min(value = 0, message = "validation.task.pointsNegative")
     val storyPoints: Int? = null,
     @field:Min(value = 0, message = "validation.task.estimateNegative")
     val estimateMinutes: Int? = null,
     val dueDate: LocalDate? = null,
-    val statusId: UUID? = null,
-    val categoryIds: Set<UUID> = emptySet(),
-    val assigneeIds: Set<UUID> = emptySet(),
-    val accessRoleId: UUID? = null,
-    val attachmentIds: Set<UUID> = emptySet(),
+    val status: ObjectReference? = null,
+    val categories: Set<ObjectReference> = emptySet(),
+    val assignees: Set<ObjectReference> = emptySet(),
+    val accessRole: ObjectReference? = null,
+    val attachments: Set<ObjectReference> = emptySet(),
 ) {
     fun toCommand(): UpdateTaskCommand =
         UpdateTaskCommand(
             name = name,
             description = description,
             priority = priority,
-            plan = taskPlanOf(type, epicId, sprintId, storyPoints, estimateMinutes, dueDate),
-            statusId = statusId,
-            categoryIds = categoryIds,
-            assigneeIds = assigneeIds,
-            accessRoleId = accessRoleId,
-            attachmentIds = attachmentIds,
+            plan =
+                taskPlanOf(
+                    type = type,
+                    epicId = epic?.id,
+                    sprintId = sprint?.id,
+                    storyPoints = storyPoints,
+                    estimateMinutes = estimateMinutes,
+                    dueDate = dueDate,
+                ),
+            statusId = status?.id,
+            categoryIds = categories.ids(),
+            assigneeIds = assignees.ids(),
+            accessRoleId = accessRole?.id,
+            attachmentIds = attachments.ids(),
         )
 }

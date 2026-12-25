@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.persistence.query
 
+import com.vertyll.veds.projectmanagement.task.application.dto.ObjectReference
 import com.vertyll.veds.projectmanagement.task.application.dto.PersonDay
 import com.vertyll.veds.projectmanagement.task.application.dto.ProjectTimeFilter
 import com.vertyll.veds.projectmanagement.task.application.dto.ProjectWorkLogEntry
@@ -83,7 +84,7 @@ internal class ReportQueryAdapter(
                         entry =
                             WorkLogEntryResponse(
                                 id = r[ENTRY_ID] as UUID,
-                                taskId = r[0] as UUID,
+                                task = ObjectReference(r[0] as UUID),
                                 author = authors.getValue(r[ENTRY_AUTHOR_ID] as UUID),
                                 minutes = r[ENTRY_MINUTES] as Int,
                                 workedOn = r[ENTRY_WORKED_ON] as LocalDate,

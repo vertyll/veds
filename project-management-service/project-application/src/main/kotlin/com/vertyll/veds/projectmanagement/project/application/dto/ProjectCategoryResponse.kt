@@ -7,7 +7,7 @@ import java.util.UUID
 
 data class ProjectCategoryResponse(
     val id: UUID,
-    val projectId: UUID,
+    val project: ObjectReference,
     val name: String,
     val language: String,
     val color: String,
@@ -23,7 +23,7 @@ data class ProjectCategoryResponse(
             val translation = category.translations.resolveFor(language)
             return ProjectCategoryResponse(
                 id = category.id,
-                projectId = category.projectId,
+                project = ObjectReference(category.projectId),
                 name = translation.name,
                 language = translation.language.value,
                 color = category.color,

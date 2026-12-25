@@ -7,7 +7,7 @@ import java.util.UUID
 
 data class WorkLogEntryResponse(
     val id: UUID,
-    val taskId: UUID,
+    val task: ObjectReference,
     val author: TaskUserView,
     val minutes: Int,
     val workedOn: LocalDate,
@@ -24,7 +24,7 @@ data class WorkLogEntryResponse(
         ): WorkLogEntryResponse =
             WorkLogEntryResponse(
                 id = entry.id,
-                taskId = entry.taskId,
+                task = ObjectReference(entry.taskId),
                 author = author,
                 minutes = entry.minutes,
                 workedOn = entry.workedOn,

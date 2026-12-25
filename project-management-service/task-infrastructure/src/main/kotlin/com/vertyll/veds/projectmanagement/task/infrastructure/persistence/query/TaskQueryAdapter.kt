@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.persistence.query
 
+import com.vertyll.veds.projectmanagement.task.application.dto.ObjectReference
 import com.vertyll.veds.projectmanagement.task.application.dto.OpenTask
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskCategoryView
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskCommentResponse
@@ -125,13 +126,13 @@ internal class TaskQueryAdapter(
                     val id = r[0] as UUID
                     TaskListItemResponse(
                         id = id,
-                        projectId = r[1] as UUID,
+                        project = ObjectReference(r[1] as UUID),
                         number = r[2] as Int,
                         name = r[3] as String,
                         priority = r[4] as TaskPriority,
                         type = r[11] as TaskType,
                         epic = (r[12] as UUID?)?.let { epics[it] },
-                        sprintId = r[13] as UUID?,
+                        sprint = ObjectReference.ofNullable(r[LISTED_SPRINT_ID] as UUID?),
                         storyPoints = r[14] as Int?,
                         estimateMinutes = r[15] as Int?,
                         dueDate = r[16] as LocalDate?,
@@ -267,10 +268,10 @@ internal class TaskQueryAdapter(
             val id = r[COMMENT_ID] as UUID
             TaskCommentResponse(
                 id = id,
-                taskId = r[COMMENT_TASK_ID] as UUID,
+                task = ObjectReference(r[COMMENT_TASK_ID] as UUID),
                 author = authors.getValue(r[COMMENT_AUTHOR_ID] as UUID),
                 content = r[COMMENT_CONTENT] as String,
-                attachmentIds = attachments[id].orEmpty(),
+                attachments = attachments[id].orEmpty().map(::ObjectReference),
                 visibility = r[COMMENT_VISIBILITY] as CommentVisibility,
                 createdAt = r[COMMENT_CREATED_AT] as Instant,
                 updatedAt = r[COMMENT_UPDATED_AT] as Instant,
@@ -330,7 +331,7 @@ internal class TaskQueryAdapter(
             rows.map { r ->
                 WorkLogEntryResponse(
                     id = r[WORK_LOG_ID] as UUID,
-                    taskId = r[WORK_LOG_TASK_ID] as UUID,
+                    task = ObjectReference(r[WORK_LOG_TASK_ID] as UUID),
                     author = authors.getValue(r[WORK_LOG_AUTHOR_ID] as UUID),
                     minutes = r[WORK_LOG_MINUTES] as Int,
                     workedOn = r[WORK_LOG_WORKED_ON] as LocalDate,
@@ -406,6 +407,8 @@ internal class TaskQueryAdapter(
             .readBy(criteria.reader)
 
     private companion object {
+        private const val LISTED_SPRINT_ID = 13
+
         private const val COMMENT_ID = 0
         private const val COMMENT_TASK_ID = 1
         private const val COMMENT_AUTHOR_ID = 2

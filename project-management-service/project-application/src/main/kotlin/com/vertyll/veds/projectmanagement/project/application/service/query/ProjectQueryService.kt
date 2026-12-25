@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.project.application.service.query
 
+import com.vertyll.veds.projectmanagement.project.application.dto.ObjectReference
 import com.vertyll.veds.projectmanagement.project.application.dto.PagedResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.PaginationMeta
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectDetailsResponse
@@ -47,7 +48,7 @@ class ProjectQueryService(
             categories = queryPort.findCategories(projectId, language),
             statuses = queryPort.findStatuses(projectId, language),
             permissions = authorization.effectivePermissions(projectId, actorId),
-            currentUserId = actorId,
+            currentUser = ObjectReference(actorId),
         )
     }
 

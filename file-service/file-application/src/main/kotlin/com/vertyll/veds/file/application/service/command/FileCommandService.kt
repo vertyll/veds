@@ -7,6 +7,7 @@ import com.vertyll.veds.file.application.command.ConfirmUploadCommand
 import com.vertyll.veds.file.application.command.RequestUploadCommand
 import com.vertyll.veds.file.application.dto.Actor
 import com.vertyll.veds.file.application.dto.FileResponse
+import com.vertyll.veds.file.application.dto.ObjectReference
 import com.vertyll.veds.file.application.dto.UploadTicketResponse
 import com.vertyll.veds.file.application.port.inbound.command.FileCommandUseCase
 import com.vertyll.veds.file.application.port.outbound.FileEventPublisherPort
@@ -69,7 +70,7 @@ class FileCommandService(
         val presigned = storage.presignUpload(objectKey, command.contentType)
 
         return UploadTicketResponse(
-            fileId = file.id,
+            file = ObjectReference(file.id),
             uploadUrl = presigned.url,
             expiresAt = presigned.expiresAt,
             maxSizeBytes = command.scope.maxSizeBytes,

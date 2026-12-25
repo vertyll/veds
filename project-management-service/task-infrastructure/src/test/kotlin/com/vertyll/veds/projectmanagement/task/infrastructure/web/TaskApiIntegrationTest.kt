@@ -58,8 +58,8 @@ internal class TaskApiIntegrationTest(
                     .with(owner())
                     .json(
                         """
-                        {"name":"$name","description":"With care","priority":"HIGH","statusId":"$statusId",
-                         "categoryIds":["$categoryId"],"assigneeIds":["$ownerId"]}
+                        {"name":"$name","description":"With care","priority":"HIGH","status":{"id":"$statusId"},
+                         "categories":[{"id":"$categoryId"}],"assignees":[{"id":"$ownerId"}]}
                         """.trimIndent(),
                     ),
             ).andExpect(status().isCreated)
@@ -142,7 +142,7 @@ internal class TaskApiIntegrationTest(
                 put("/tasks/{id}", taskId)
                     .with(owner())
                     .header(HttpHeaders.IF_MATCH, tag.orEmpty())
-                    .json("""{"name":"Renamed","priority":"LOW","statusId":"$statusId"}"""),
+                    .json("""{"name":"Renamed","priority":"LOW","status":{"id":"$statusId"}}"""),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.name").value("Renamed"))
         mockMvc
@@ -168,8 +168,8 @@ internal class TaskApiIntegrationTest(
         mockMvc
             .perform(get("/tasks/{id}", taskId).with(owner()).header(HttpHeaders.ACCEPT_LANGUAGE, "en"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.task.statusId").doesNotExist())
-            .andExpect(jsonPath("$.task.categoryIds").isEmpty)
+            .andExpect(jsonPath("$.task.status").doesNotExist())
+            .andExpect(jsonPath("$.task.categories").isEmpty)
     }
 
     @Test
@@ -178,9 +178,9 @@ internal class TaskApiIntegrationTest(
         val taskId = createTask().id()
 
         mockMvc
-            .perform(patch("/tasks/{id}/status", taskId).with(owner()).json("""{"statusId":"$otherStatus"}"""))
+            .perform(patch("/tasks/{id}/status", taskId).with(owner()).json("""{"status":{"id":"$otherStatus"}}"""))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.statusId").value(otherStatus.toString()))
+            .andExpect(jsonPath("$.status.id").value(otherStatus.toString()))
 
         assertTrue(TaskKafkaTopics.TASK_STATUS_CHANGED in outbox.findAll().map { it.topic })
     }
