@@ -35,8 +35,8 @@ Not a fallback. A fallback substitutes another language and the reader assumes t
 `project.memberRemoved` on screen is the opposite: visible, greppable, impossible to miss in review, and it names
 exactly what has to be fixed.
 
-Throwing instead would take a page down over one absent string. The pattern itself is checked twice before it can
-reach a reader, so what survives to render is an *absent* key, not a malformed one.
+Throwing instead would take a page down over one absent string. The pattern itself is checked before it is stored, so
+what survives to render is an *absent* key, not a malformed one.
 
 Data labels are the one exception, and for a concrete reason: a category is identified by a UUID, so there is no key to
 print. `a3f2e1b4-…` on screen names nothing. The read returns what the author did write and the response reports which
@@ -83,6 +83,10 @@ reader of the other sees the key until an administrator fills the text in, on th
 can list only the missing ones, or by an import. Each language is a row of its own, so a text filled in or reworded in
 one does not stop the other from following its default.
 
+There is no API to create or delete a key. Deleting one would leave the emitting code with nothing to render; creating
+one would produce a key nothing ever asks for. A key taken out of the code is dropped by a migration of
+translation-service, as registration only adds and refreshes.
+
 ### Outdated overrides
 
 An override keeps the default it was written against, in `overridden_default`. When the service ships another one, the
@@ -97,9 +101,6 @@ An override equal to its default is none, so a new default that says the same as
 where the language had no default is outdated once the service ships one. Overrides made before the column existed count
 from the default they had then, so they become outdated only with the next change of it.
 
-There is no API to create or delete a key. Deleting one would leave the emitting code with nothing to render; creating
-one would produce a key nothing ever asks for.
-
 ### Texts nobody edits
 
 A key can be declared `locked`: its text then changes only with the code. The terms of use, the privacy policy and
@@ -111,23 +112,12 @@ their date, `interface.legal.*`, are locked, since their wording goes through a 
 after it was overridden loses the override when its service next registers it. As nobody could fill one in, a test of
 the build fails when a locked text is missing in a language.
 
-## E-mail is written in English
-
-Every message this platform sends reads in English, and the wording lives with the template that
-renders it rather than with the service that asked for the message: a producer names *which*
-message to send, and `mail-service` owns how it reads. That is why `mail-requested` carries a
-template name and its variables, and no subject line.
-
-Localization stops at the screen. The interface — in-app notifications included — is rendered from
-this catalog in whichever language the reader has selected, carried on every request as `Accept-Language`.
-An e-mail has no request and no reader present to ask, so it does not try to guess one.
-
 ### Where `common.*` lives
 
 Declared once, in `translation-service`, not in every service. Registration refuses a key another service already owns —
 deliberately, since two contexts claiming the same message means whichever deploys last silently wins. Every service
-declaring its own `common.versionMismatch`
-would hit exactly that rule, so the platform catalog owns the platform's keys.
+declaring its own `common.versionMismatch` would hit exactly that rule, so the platform catalog owns the platform's
+keys.
 
 ### Where `interface.*` lives
 
@@ -141,7 +131,18 @@ every word it shows, and a new label is released with this service before the in
 
 A catalog that could not be published is a degraded state: clients use whatever the catalog already holds, and a
 genuinely missing key renders as the key. Refusing to start would mean a brief `translation-service` outage takes every
-service down with it. Registration is retried on the next restart.
+service down with it. The service keeps retrying while it runs.
+
+## E-mail is written in English
+
+Every message this platform sends reads in English, and the wording lives with the template that
+renders it rather than with the service that asked for the message: a producer names *which*
+message to send, and `mail-service` owns how it reads. That is why `mail-requested` carries a
+template name and its variables, and no subject line.
+
+Localization stops at the screen. The interface — in-app notifications included — is rendered from
+this catalog in whichever language the reader has selected, carried on every request as `Accept-Language`.
+An e-mail has no request and no reader present to ask, so it does not try to guess one.
 
 ## Languages
 
@@ -214,12 +215,12 @@ to the catalog, so a migration of translation-service moves the overrides to the
 
 Every key is prefixed with the context that owns it:
 
-| Shape                    | Owner                          | Example                             |
-|--------------------------|--------------------------------|-------------------------------------|
-| `common.*`               | platform (translation-service) | `common.versionMismatch`            |
-| `<context>.*`            | that bounded context           | `project.invitation.expired`        |
-| `validation.<context>.*` | that bounded context           | `validation.iam.passwordComplexity` |
-| `interface.*`            | the web interface              | `interface.basic.save`              |
+| Shape                    | Owner                          | Example                            |
+|--------------------------|--------------------------------|------------------------------------|
+| `common.*`               | platform (translation-service) | `common.versionMismatch`           |
+| `<context>.*`            | that bounded context           | `project.invitation.expired`       |
+| `validation.<context>.*` | that bounded context           | `validation.iam.firstNameRequired` |
+| `interface.*`            | the web interface              | `interface.basic.save`             |
 
 The prefix is what makes ownership explicit rather than accidental. An unprefixed `validation.emailRequired` is a key
 two contexts will both reach for, and registration refuses the second one — so whichever deploys first claims it and the
@@ -266,8 +267,7 @@ Angular offers two unrelated ways to translate, and only one of them can read a 
 `@angular/localize` compiles messages into the bundle, so the catalog is frozen at build time and an administrator's
 correction would never reach anybody. The front end uses `ngx-translate` for that reason alone, and pays for it by
 having to add ICU back. Its default parser substitutes `{{param}}` and does nothing else — no plural rules, no
-select — so a compiler over FormatJS
-`intl-messageformat` is registered as the `TranslateCompiler`. Without it Polish
+select — so a compiler over FormatJS `intl-messageformat` is registered as the `TranslateCompiler`. Without it Polish
 `few`/`many` do not work on the client and every plural collapses to one form.
 
 The front end's loader makes one request, `GET /translations/{language}`, and gets every text it shows: its own labels
@@ -323,10 +323,9 @@ with `translation.import.rejected`, and its `params` list every error at once, s
 does not exist, as both keys and languages are owned by code, or one that is in the file twice.
 
 A text left as the catalog has it is not checked and changes nothing, a missing translation left blank included, so an
-exported file can always be imported. A blank cell is an error where the language has a default, and takes the
-text away where it has none; a text equal to the shipped
-default drops the override. A key that is not in the file keeps its texts. The answer to an import that was taken counts
-the keys, `updated` and `unchanged`.
+exported file can always be imported. A blank cell is an error where the language has a default, and takes the text away
+where it has none; a text equal to the shipped default drops the override. A key that is not in the file keeps its
+texts. The answer to an import that was taken counts the keys, `updated` and `unchanged`.
 
 `SXSSFWorkbook` rather than `XSSFWorkbook`, since a few thousand keys times a handful of languages is a large sheet and
 the streaming writer keeps only a window of rows in memory.

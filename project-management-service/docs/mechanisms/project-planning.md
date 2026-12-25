@@ -11,8 +11,7 @@ A status is a column of the board. Its `position` is the order of the columns, c
 A task in a status whose stage is `DONE` is finished: it carries the time it got there in `completed_at`, and loses it
 when it leaves. When a project changes a status to or from `DONE`, the project module publishes
 `ProjectModuleEvent.StatusCompletionChanged` and the task module follows in the same transaction, so no report counts a
-task by what its status used to mean. The statuses of projects older than this start as `TODO`, because nothing
-recorded what they stood for; a project sets their stages itself.
+task by what its status used to mean. A status whose stage nobody has chosen is `TODO`, and a project sets it itself.
 
 ## Estimates
 

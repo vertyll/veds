@@ -49,7 +49,7 @@ status that starts or stops standing for finished work is told the same way.
 Projects are archived, not deleted, and roles are kept, so neither needs an event. Deactivating a status or a category
 removes nothing, and its tasks keep it.
 
-The database no longer refuses a task that names a missing status: `TaskReferenceValidator` checks it when the task is
+The database does not refuse a task that names a missing status: `TaskReferenceValidator` checks it when the task is
 written. An id left by a write that raced with the removal shows as no status.
 
 If the task module ever becomes a service, what changes is the adapters behind its ports and the way the event
