@@ -213,7 +213,7 @@ gateway; flip `SERVER_SSL_ENABLED` when a process holds the certificate itself.
 | Browser → ingress/gateway | `SERVER_SSL_ENABLED`, `SERVER_SSL_BUNDLE`                                                                         |
 | Ingress → gateway         | `server.request.header.forwarded.strategy: framework`, on the gateway only (keeps the https scheme in redirects)  |
 | Gateway → Redis           | `spring.data.redis.ssl.enabled=true`, `REDIS_SSL_BUNDLE`                                                          |
-| Service → PostgreSQL      | `DB_SSL_MODE=verify-full`, `DB_SSL_ROOT_CERT`                                                                     |
+| Service → PostgreSQL      | `DB_URL` with `ssl=true`, `sslmode=verify-full` and `sslrootcert`                                                 |
 | Service → Kafka           | `KAFKA_SECURITY_PROTOCOL=SASL_SSL`, SCRAM-SHA-512, truststore                                                     |
 | Cookie flag               | `server.reactive.session.cookie.secure: true`, which every gateway cookie follows; `false` in the `local` profile |
 | Session cookie            | `__Host-VEDS_SESSION`: `Secure`, `Path=/`, no `Domain`; `VEDS_SESSION` in the `local` profile                     |

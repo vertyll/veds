@@ -88,7 +88,7 @@ cd <service-name> && ./gradlew build
 
 ## 5. Run the services
 
-Each in its own terminal, or through the `.run` configurations in IntelliJ (`All_services.run.xml` starts everything):
+Each in its own terminal, or through the `.run` configurations in IntelliJ (`All services.run.xml` starts everything):
 
 ```bash
 cd <service-name>
