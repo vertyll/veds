@@ -213,7 +213,8 @@ enough is for the person who writes it, as no check can tell.
 `GET /translations/{language}` is unauthenticated and revalidated. Unauthenticated because the login screen needs its
 labels before anybody has a token; revalidated because every application start in every tab fetches it: with an `ETag`
 and `Cache-Control: no-cache` a browser asks each time whether the texts have changed, so a correction is seen at the
-next start, and gets an empty `304` when they have not.
+next start, and gets an empty `304` when they have not. The body holds the `language` and its `entries`, the texts by
+their keys; the version is only in the `ETag`.
 
 The ETag is `MAX(updated_at)` for the language — cheaper than hashing the set, and monotonic:
 any write moves it, so a client holding the current marker is holding the current translations.

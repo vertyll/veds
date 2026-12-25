@@ -3,8 +3,8 @@ package com.vertyll.veds.translation.infrastructure.web.controller
 import com.vertyll.veds.shared.web.security.PublicEndpoint
 import com.vertyll.veds.translation.application.dto.LanguageResponse
 import com.vertyll.veds.translation.application.dto.ListResponse
-import com.vertyll.veds.translation.application.dto.TranslationSnapshotResponse
 import com.vertyll.veds.translation.application.port.inbound.query.TranslationQueryUseCase
+import com.vertyll.veds.translation.infrastructure.web.dto.CatalogueResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.CacheControl
@@ -26,15 +26,14 @@ internal class TranslationController(
     @Operation(summary = "Get every effective translation for one language")
     fun snapshot(
         @PathVariable language: String,
-    ): ResponseEntity<TranslationSnapshotResponse> {
+    ): ResponseEntity<CatalogueResponse> {
         val snapshot = queries.snapshot(language)
-        val body = ResponseEntity.ok(snapshot).body
 
         return ResponseEntity
             .ok()
             .eTag("\"${snapshot.version}\"")
             .cacheControl(CacheControl.noCache())
-            .body(body)
+            .body(CatalogueResponse(snapshot.language, snapshot.entries))
     }
 
     @GetMapping("/languages")
