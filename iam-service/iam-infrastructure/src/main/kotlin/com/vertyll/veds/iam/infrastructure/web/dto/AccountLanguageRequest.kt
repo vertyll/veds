@@ -7,6 +7,6 @@ import jakarta.validation.constraints.Pattern
  * tag is checked for its shape only; Keycloak shows its pages in its default language for one it does not have.
  */
 data class AccountLanguageRequest(
-    @field:Pattern(regexp = "[a-z]{2,3}(-[A-Za-z0-9]{2,8})*", message = "validation.iam.language_invalid")
+    @field:Pattern(regexp = "[a-z]{2,3}(-[A-Za-z0-9]{2,8})*", message = "validation.iam.languageInvalid")
     val language: String,
 )

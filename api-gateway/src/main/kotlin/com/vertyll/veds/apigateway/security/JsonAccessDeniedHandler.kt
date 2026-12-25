@@ -43,7 +43,7 @@ internal class JsonAccessDeniedHandler(
         }
 
     private companion object {
-        private const val ACCESS_DENIED = "common.access_denied"
-        private const val CSRF_TOKEN_INVALID = "common.csrf_token_invalid"
+        private const val ACCESS_DENIED = "common.accessDenied"
+        private const val CSRF_TOKEN_INVALID = "common.csrfTokenInvalid"
     }
 }

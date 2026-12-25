@@ -29,6 +29,6 @@ data class TranslationKey(
     }
 
     private companion object {
-        private val PATTERN = Regex("^[a-z][a-z0-9]*(\\.[a-z0-9_]+)+$")
+        private val PATTERN = Regex("""\w+(\.\w+)+""")
     }
 }

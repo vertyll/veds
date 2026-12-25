@@ -5,8 +5,8 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotEmpty
 
 data class RegisterCatalogueRequest(
-    @field:NotBlank(message = "validation.translation.source_service_required")
+    @field:NotBlank(message = "validation.translation.sourceServiceRequired")
     val sourceService: String = "",
-    @field:NotEmpty(message = "validation.translation.entries_required")
+    @field:NotEmpty(message = "validation.translation.entriesRequired")
     val entries: List<@Valid CatalogueEntryRequest> = emptyList(),
 )

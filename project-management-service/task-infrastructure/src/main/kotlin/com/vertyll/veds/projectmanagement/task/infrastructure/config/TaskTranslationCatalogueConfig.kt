@@ -10,35 +10,35 @@ internal class TaskTranslationCatalogueConfig {
     @Bean
     fun taskTranslationCatalogue(): TranslationCatalogue =
         translations("project-management-service") {
-            key("task.not_found") {
+            key("task.notFound") {
                 pl("Nie znaleziono zadania.")
                 en("Task not found.")
             }
-            key("task.access_denied") {
+            key("task.accessDenied") {
                 pl("Nie masz uprawnień do tego zadania.")
                 en("You do not have permission for this task.")
             }
-            key("task.comment.not_found") {
+            key("task.comment.notFound") {
                 pl("Nie znaleziono komentarza.")
                 en("Comment not found.")
             }
-            key("task.comment.not_authored_by_caller") {
+            key("task.comment.notAuthoredByCaller") {
                 pl("Możesz edytować tylko własne komentarze.")
                 en("You can only edit your own comments.")
             }
-            key("task.work_log.invalid_visibility") {
+            key("task.workLog.invalidVisibility") {
                 pl("Nieznany zakres widoczności dziennika pracy.")
                 en("Unknown work log visibility.")
             }
-            key("task.work_log.not_found") {
+            key("task.workLog.notFound") {
                 pl("Nie znaleziono wpisu czasu pracy.")
                 en("Work log entry not found.")
             }
-            key("task.work_log.not_authored_by_caller") {
+            key("task.workLog.notAuthoredByCaller") {
                 pl("Możesz edytować tylko własne wpisy czasu pracy.")
                 en("You can only edit your own work log entries.")
             }
-            key("task.project.not_known") {
+            key("task.project.notKnown") {
                 pl("Projekt nie jest jeszcze znany tej usłudze.")
                 en("This service does not know that project yet.")
             }
@@ -46,35 +46,35 @@ internal class TaskTranslationCatalogueConfig {
                 pl("Projekt jest zarchiwizowany.")
                 en("The project is archived.")
             }
-            key("task.status.not_in_project") {
+            key("task.status.notInProject") {
                 pl("Ten status nie należy do projektu.")
                 en("That status does not belong to the project.")
             }
-            key("task.category.not_in_project") {
+            key("task.category.notInProject") {
                 pl("Ta kategoria nie należy do projektu.")
                 en("That category does not belong to the project.")
             }
-            key("task.epic.not_in_project") {
+            key("task.epic.notInProject") {
                 pl("Ten epik nie należy do projektu.")
                 en("That epic does not belong to the project.")
             }
-            key("task.epic.stands_alone") {
+            key("task.epic.standsAlone") {
                 pl("Epik nie może należeć do innego epiku ani do sprintu.")
                 en("An epic cannot belong to another epic or to a sprint.")
             }
-            key("task.work_log.description_required") {
+            key("task.workLog.descriptionRequired") {
                 pl("W tym projekcie wpis czasu musi mieć opis.")
                 en("In this project a time entry must have a description.")
             }
-            key("task.sprint.not_found") {
+            key("task.sprint.notFound") {
                 pl("Nie znaleziono sprintu.")
                 en("Sprint not found.")
             }
-            key("task.sprint.not_in_project") {
+            key("task.sprint.notInProject") {
                 pl("Ten sprint nie należy do projektu.")
                 en("That sprint does not belong to the project.")
             }
-            key("task.sprint.dates_out_of_order") {
+            key("task.sprint.datesOutOfOrder") {
                 pl("Sprint nie może kończyć się przed rozpoczęciem.")
                 en("A sprint cannot end before it starts.")
             }
@@ -82,23 +82,23 @@ internal class TaskTranslationCatalogueConfig {
                 pl("Ten sprint jest już zakończony.")
                 en("That sprint is already completed.")
             }
-            key("task.sprint.not_planned") {
+            key("task.sprint.notPlanned") {
                 pl("Ten sprint już się rozpoczął.")
                 en("That sprint has already started.")
             }
-            key("task.sprint.not_active") {
+            key("task.sprint.notActive") {
                 pl("Zakończyć można tylko trwający sprint.")
                 en("Only a running sprint can be completed.")
             }
-            key("task.sprint.already_active") {
+            key("task.sprint.alreadyActive") {
                 pl("W projekcie trwa już inny sprint. Najpierw go zakończ.")
                 en("Another sprint is running in the project. Complete it first.")
             }
-            key("task.link.not_found") {
+            key("task.link.notFound") {
                 pl("Nie znaleziono powiązania.")
                 en("Link not found.")
             }
-            key("task.link.not_allowed") {
+            key("task.link.notAllowed") {
                 pl("Powiązać można dwa różne zadania tego samego projektu.")
                 en("Only two different tasks of one project can be linked.")
             }
@@ -106,71 +106,71 @@ internal class TaskTranslationCatalogueConfig {
                 pl("Te zadania są już tak powiązane.")
                 en("Those tasks are already linked that way.")
             }
-            key("validation.task.points_negative") {
+            key("validation.task.pointsNegative") {
                 pl("Punkty nie mogą być ujemne.")
                 en("Story points cannot be negative.")
             }
-            key("validation.task.estimate_negative") {
+            key("validation.task.estimateNegative") {
                 pl("Szacowany czas nie może być ujemny.")
                 en("The estimated time cannot be negative.")
             }
-            key("validation.task.sprint.name_required") {
+            key("validation.task.sprint.nameRequired") {
                 pl("Nazwa sprintu jest wymagana.")
                 en("The name of the sprint is required.")
             }
-            key("validation.task.sprint.name_too_long") {
+            key("validation.task.sprint.nameTooLong") {
                 pl("Nazwa sprintu może mieć najwyżej 255 znaków.")
                 en("The name of a sprint may be at most 255 characters.")
             }
-            key("validation.task.sprint.dates_required") {
+            key("validation.task.sprint.datesRequired") {
                 pl("Daty rozpoczęcia i zakończenia są wymagane.")
                 en("The start and end dates are required.")
             }
-            key("validation.task.sprint.dates_in_order") {
+            key("validation.task.sprint.datesInOrder") {
                 pl("Sprint nie może kończyć się przed rozpoczęciem.")
                 en("A sprint cannot end before it starts.")
             }
-            key("validation.task.link.target_required") {
+            key("validation.task.link.targetRequired") {
                 pl("Wybierz zadanie do powiązania.")
                 en("Choose the task to link.")
             }
-            key("validation.task.link.type_required") {
+            key("validation.task.link.typeRequired") {
                 pl("Rodzaj powiązania jest wymagany.")
                 en("The kind of the link is required.")
             }
-            key("task.assignee.not_a_member") {
+            key("task.assignee.notAMember") {
                 pl("Ta osoba nie jest członkiem projektu.")
                 en("That person is not a member of the project.")
             }
-            key("validation.task.name_required") {
+            key("validation.task.nameRequired") {
                 pl("Nazwa zadania jest wymagana.")
                 en("The name of the task is required.")
             }
-            key("validation.task.name_too_long") {
+            key("validation.task.nameTooLong") {
                 pl("Nazwa zadania może mieć najwyżej 255 znaków.")
                 en("The name of a task may be at most 255 characters.")
             }
-            key("validation.task.work_log.minutes_positive") {
+            key("validation.task.workLog.minutesPositive") {
                 pl("Zalogowany czas musi być większy od zera.")
                 en("Logged time must be greater than zero.")
             }
-            key("validation.task.work_log.minutes_too_large") {
+            key("validation.task.workLog.minutesTooLarge") {
                 pl("Pojedynczy wpis nie może przekraczać 24 godzin.")
                 en("A single entry cannot exceed 24 hours.")
             }
-            key("validation.task.work_log.worked_on_required") {
+            key("validation.task.workLog.workedOnRequired") {
                 pl("Data wykonania pracy jest wymagana.")
                 en("The date the work was done is required.")
             }
-            key("validation.task.work_log.description_too_long") {
+            key("validation.task.workLog.descriptionTooLong") {
                 pl("Opis wpisu może mieć najwyżej 500 znaków.")
                 en("An entry description may be at most 500 characters.")
             }
-            key("validation.task.batch_empty") {
+            key("validation.task.batchEmpty") {
                 pl("Nie wybrano żadnego zadania.")
                 en("No tasks were selected.")
             }
-            key("validation.task.comment_content_required") {
+            key("validation.task.commentContentRequired") {
                 pl("Treść komentarza jest wymagana.")
                 en("Comment content is required.")
             }

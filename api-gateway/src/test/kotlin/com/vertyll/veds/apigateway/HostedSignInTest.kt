@@ -579,7 +579,7 @@ internal class HostedSignInTest {
         private const val AUTH_REQUEST_COOKIE = "KEYCLOAK_AUTH_REQUEST"
         private const val CSRF_COOKIE = "__Host-XSRF-TOKEN"
         private const val CSRF_HEADER = "X-XSRF-TOKEN"
-        private const val CSRF_TOKEN_INVALID = "common.csrf_token_invalid"
+        private const val CSRF_TOKEN_INVALID = "common.csrfTokenInvalid"
         private const val FRONT_END = "http://localhost:4200"
         private const val WEBSOCKET_PATH = "/ws/notifications"
         private const val WEBSOCKET_GREETING = "connected"

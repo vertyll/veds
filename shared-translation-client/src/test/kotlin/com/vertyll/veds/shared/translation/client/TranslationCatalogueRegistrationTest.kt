@@ -39,7 +39,7 @@ internal class TranslationCatalogueRegistrationTest {
     private val registrar = TranslationCatalogueRegistrarAdapter(properties, RestClient.builder())
     private val catalogue =
         translations("project-management-service") {
-            key("task.not_found") {
+            key("task.notFound") {
                 pl("Nie znaleziono zadania.")
                 en("Task not found.")
             }
@@ -56,7 +56,7 @@ internal class TranslationCatalogueRegistrationTest {
 
         val body = received.single()
         assertContains(body, """"sourceService":"project-management-service"""")
-        assertContains(body, """"key":"task.not_found"""")
+        assertContains(body, """"key":"task.notFound"""")
         assertContains(body, """"en":"Task not found."""")
     }
 

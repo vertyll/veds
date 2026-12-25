@@ -5,9 +5,9 @@ import jakarta.validation.constraints.NotBlank
 import java.util.UUID
 
 data class UpdateProfileRequest(
-    @field:NotBlank(message = "validation.iam.first_name_required")
+    @field:NotBlank(message = "validation.iam.firstNameRequired")
     val firstName: String,
-    @field:NotBlank(message = "validation.iam.last_name_required")
+    @field:NotBlank(message = "validation.iam.lastNameRequired")
     val lastName: String,
     val avatarFileId: UUID? = null,
     val phoneNumber: String? = null,

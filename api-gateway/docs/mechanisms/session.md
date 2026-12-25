@@ -29,7 +29,7 @@ from another site, but that is defense in depth, not the defense: FastDo and the
 site, and `SameSite` does nothing against a sibling subdomain. Every write the session authenticates therefore carries
 a CSRF token, Spring Security's own: the token lives in a cookie, and a `POST`, `PUT`, `PATCH` or `DELETE` must send it
 back in the `X-XSRF-TOKEN` header, or it is refused with a `403` problem document before it reaches a service. Its code,
-`common.csrf_token_invalid`, is not the `common.access_denied` of other refusals, so FastDo knows that a fresh token
+`common.csrfTokenInvalid`, is not the `common.accessDenied` of other refusals, so FastDo knows that a fresh token
 fixes it: it asks `GET /auth/session` for one and sends the write once more.
 
 FastDo cannot read a cookie of the gateway's origin, so the gateway hands the token over in the `X-XSRF-TOKEN` header of

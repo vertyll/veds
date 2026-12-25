@@ -199,7 +199,7 @@ application layer. See [Hexagonal Layering](hexagonal-layering.md).
 | Gateway cannot authenticate against Redis         | `REDIS_PASSWORD` exported for compose but not for `bootRun`, or the reverse — the two then disagree |
 | Gateway exits at start-up complaining about a key | `GATEWAY_SESSION_ENCRYPTION_KEY` overridden with a value that is not 32 base64-decoded bytes        |
 | Uploads fail in the browser with a CORS error     | `FRONTEND_ORIGIN` does not match where the SPA runs; re-run `object-storage-init`                   |
-| The UI shows keys such as `project.not_found`     | `translation-service` is not running, or the services started before it and have not been restarted |
+| The UI shows keys such as `project.notFound`      | `translation-service` is not running, or the services started before it and have not been restarted |
 | A consumer logs a schema error                    | Step 3 was skipped                                                                                  |
 | Login redirects but never returns                 | Keycloak is not healthy yet, or the realm import has not finished                                   |
 

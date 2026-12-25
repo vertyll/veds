@@ -167,9 +167,9 @@ class GlobalExceptionHandler {
          */
         const val ADVICE_ORDER: Int = Ordered.HIGHEST_PRECEDENCE + 10
 
-        private const val ACCESS_DENIED = "common.access_denied"
-        private const val VALIDATION_FAILED = "common.validation_failed"
-        private const val UNEXPECTED_ERROR = "common.unexpected_error"
-        private const val INVALID_VALUE = "common.invalid_value"
+        private const val ACCESS_DENIED = "common.accessDenied"
+        private const val VALIDATION_FAILED = "common.validationFailed"
+        private const val UNEXPECTED_ERROR = "common.unexpectedError"
+        private const val INVALID_VALUE = "common.invalidValue"
     }
 }

@@ -6,9 +6,9 @@ import jakarta.validation.constraints.NotNull
 import java.util.UUID
 
 data class LinkTasksRequest(
-    @field:NotNull(message = "validation.task.link.target_required")
+    @field:NotNull(message = "validation.task.link.targetRequired")
     val targetTaskId: UUID? = null,
-    @field:NotNull(message = "validation.task.link.type_required")
+    @field:NotNull(message = "validation.task.link.typeRequired")
     val type: TaskLinkType? = null,
 ) {
     fun toCommand(): LinkTasksCommand = LinkTasksCommand(targetTaskId = requireNotNull(targetTaskId), type = requireNotNull(type))

@@ -25,14 +25,14 @@ internal class TranslationSpreadsheetTest {
             spreadsheet.write(
                 languages,
                 listOf(
-                    row("task.not_found", "Shown on a 404", mapOf("pl" to "Nie znaleziono", "en" to "Not found")),
+                    row("task.notFound", "Shown on a 404", mapOf("pl" to "Nie znaleziono", "en" to "Not found")),
                     row("task.archived", values = mapOf("pl" to "Zarchiwizowano")),
                 ),
             )
 
         assertEquals(
             listOf(
-                ImportedRowCommand(2, "task.not_found", mapOf("pl" to "Nie znaleziono", "en" to "Not found")),
+                ImportedRowCommand(2, "task.notFound", mapOf("pl" to "Nie znaleziono", "en" to "Not found")),
                 ImportedRowCommand(3, "task.archived", mapOf("pl" to "Zarchiwizowano", "en" to "")),
             ),
             spreadsheet.read(ByteArrayInputStream(written), languages),

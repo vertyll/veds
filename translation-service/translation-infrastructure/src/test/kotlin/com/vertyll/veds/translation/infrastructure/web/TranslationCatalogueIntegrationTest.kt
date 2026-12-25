@@ -42,13 +42,13 @@ internal class TranslationCatalogueIntegrationTest(
             .andExpect(status().isOk)
             .andExpect(header().exists(HttpHeaders.ETAG))
             .andExpect(jsonPath("$.language").value("pl"))
-            .andExpect(jsonPath("$.entries['common.access_denied']").value("Nie masz uprawnień do tej operacji."))
+            .andExpect(jsonPath("$.entries['common.accessDenied']").value("Nie masz uprawnień do tej operacji."))
             .andExpect(jsonPath("$.entries['translation.import.malformed']").value("Nie udało się odczytać pliku."))
 
         mockMvc
             .perform(get("/translations/{language}", "en"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.entries['common.access_denied']").value("You are not allowed to perform this action."))
+            .andExpect(jsonPath("$.entries['common.accessDenied']").value("You are not allowed to perform this action."))
     }
 
     @Test
@@ -99,15 +99,15 @@ internal class TranslationCatalogueIntegrationTest(
         ship("lookup.followed" to mapOf("pl" to "Tak", "en" to "Yes"))
         ship("lookup.untranslated" to mapOf("en" to "New"))
         ship("lookup.worded" to mapOf("pl" to "Nie", "en" to "No"))
-        ship("lookup.worded_before" to mapOf("pl" to "Usuń", "en" to "Delete"))
-        listOf("lookup.worded", "lookup.worded_before").forEach { key ->
+        ship("lookup.wordedBefore" to mapOf("pl" to "Usuń", "en" to "Delete"))
+        listOf("lookup.worded", "lookup.wordedBefore").forEach { key ->
             commands.override(OverrideTranslationCommand(key, "pl", "Po swojemu"), EDITOR, null)
         }
-        ship("lookup.worded_before" to mapOf("pl" to "Dezaktywuj", "en" to "Delete"))
+        ship("lookup.wordedBefore" to mapOf("pl" to "Dezaktywuj", "en" to "Delete"))
 
         assertEquals(listOf("lookup.untranslated"), keysIn(TranslationStatus.MISSING))
-        assertEquals(listOf("lookup.worded", "lookup.worded_before"), keysIn(TranslationStatus.OVERRIDDEN))
-        assertEquals(listOf("lookup.worded_before"), keysIn(TranslationStatus.OUTDATED))
+        assertEquals(listOf("lookup.worded", "lookup.wordedBefore"), keysIn(TranslationStatus.OVERRIDDEN))
+        assertEquals(listOf("lookup.wordedBefore"), keysIn(TranslationStatus.OUTDATED))
 
         val firstPage = queries.searchKeys(LOOKUP, null, TranslationStatus.OVERRIDDEN, 0, 1)
         assertEquals(2, firstPage.pagination.total)

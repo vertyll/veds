@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank
 import java.util.UUID
 
 data class UpdateCommentRequest(
-    @field:NotBlank(message = "validation.task.comment_content_required")
+    @field:NotBlank(message = "validation.task.commentContentRequired")
     val content: String = "",
     val attachmentIds: Set<UUID> = emptySet(),
     val visibility: CommentVisibility? = null,

@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank
 
 data class TranslationDto(
     val language: String,
-    @field:NotBlank(message = "validation.project.translation_name_required")
+    @field:NotBlank(message = "validation.project.translationNameRequired")
     val name: String,
     val description: String? = null,
 ) {

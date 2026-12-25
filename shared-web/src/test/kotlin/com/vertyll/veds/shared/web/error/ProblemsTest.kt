@@ -12,19 +12,19 @@ import kotlin.test.assertNull
 class ProblemsTest {
     @Test
     fun `a refusal names the problem by its catalogue key`() {
-        val problem = Problems.of(HttpStatus.NOT_FOUND, "task.not_found", instance = "/tasks/42")
+        val problem = Problems.of(HttpStatus.NOT_FOUND, "task.notFound", instance = "/tasks/42")
 
         assertEquals(404, problem.status)
-        assertEquals("urn:veds:error:task.not_found", problem.type.toString())
+        assertEquals("urn:veds:error:task.notFound", problem.type.toString())
         assertEquals("Not Found", problem.title)
         assertEquals("/tasks/42", problem.instance.toString())
-        assertEquals("task.not_found", problem.properties?.get("code"))
+        assertEquals("task.notFound", problem.properties?.get("code"))
     }
 
     /** The prose lives in translation-service, so `detail` would only ever be a key pretending to be a sentence. */
     @Test
     fun `a refusal carries no detail`() {
-        assertNull(Problems.of(HttpStatus.NOT_FOUND, "task.not_found").detail)
+        assertNull(Problems.of(HttpStatus.NOT_FOUND, "task.notFound").detail)
     }
 
     @Test
@@ -32,16 +32,16 @@ class ProblemsTest {
         val withParams =
             Problems.of(
                 HttpStatus.NOT_FOUND,
-                "task.not_found",
+                "task.notFound",
                 properties = mapOf("params" to mapOf("id" to "42")),
             )
         assertEquals(mapOf("id" to "42"), withParams.properties?.get("params"))
 
-        assertNull(Problems.of(HttpStatus.NOT_FOUND, "task.not_found").properties?.get("params"))
+        assertNull(Problems.of(HttpStatus.NOT_FOUND, "task.notFound").properties?.get("params"))
     }
 
     @Test
     fun `an instance is omitted rather than guessed when the caller has none`() {
-        assertNull(Problems.of(HttpStatus.NOT_FOUND, "task.not_found").instance)
+        assertNull(Problems.of(HttpStatus.NOT_FOUND, "task.notFound").instance)
     }
 }

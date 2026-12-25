@@ -7,32 +7,32 @@ enum class ProjectError(
     override val key: String,
     override val kind: ErrorKind,
 ) : DomainError {
-    PROJECT_NOT_FOUND("project.not_found", ErrorKind.NOT_FOUND),
-    PROJECT_ACCESS_DENIED("project.access_denied", ErrorKind.ACCESS_DENIED),
+    PROJECT_NOT_FOUND("project.notFound", ErrorKind.NOT_FOUND),
+    PROJECT_ACCESS_DENIED("project.accessDenied", ErrorKind.ACCESS_DENIED),
     PROJECT_ARCHIVED("project.archived", ErrorKind.CONFLICT),
 
-    TYPE_NOT_FOUND("project.type.not_found", ErrorKind.NOT_FOUND),
+    TYPE_NOT_FOUND("project.type.notFound", ErrorKind.NOT_FOUND),
 
-    ROLE_NOT_FOUND("project.role.not_found", ErrorKind.NOT_FOUND),
-    ROLE_NOT_CONFIGURED("project.role.not_configured", ErrorKind.MISCONFIGURED),
+    ROLE_NOT_FOUND("project.role.notFound", ErrorKind.NOT_FOUND),
+    ROLE_NOT_CONFIGURED("project.role.notConfigured", ErrorKind.MISCONFIGURED),
 
-    CATEGORY_NOT_FOUND("project.category.not_found", ErrorKind.NOT_FOUND),
-    STATUS_NOT_FOUND("project.status.not_found", ErrorKind.NOT_FOUND),
-    STATUS_ORDER_INCOMPLETE("project.status.order_incomplete", ErrorKind.INVALID),
+    CATEGORY_NOT_FOUND("project.category.notFound", ErrorKind.NOT_FOUND),
+    STATUS_NOT_FOUND("project.status.notFound", ErrorKind.NOT_FOUND),
+    STATUS_ORDER_INCOMPLETE("project.status.orderIncomplete", ErrorKind.INVALID),
 
-    MEMBER_NOT_FOUND("project.member.not_found", ErrorKind.NOT_FOUND),
-    MEMBER_ALREADY_JOINED("project.member.already_joined", ErrorKind.CONFLICT),
-    MEMBER_OWNER_IMMUTABLE("project.member.owner_immutable", ErrorKind.CONFLICT),
+    MEMBER_NOT_FOUND("project.member.notFound", ErrorKind.NOT_FOUND),
+    MEMBER_ALREADY_JOINED("project.member.alreadyJoined", ErrorKind.CONFLICT),
+    MEMBER_OWNER_IMMUTABLE("project.member.ownerImmutable", ErrorKind.CONFLICT),
 
-    INVITATION_NOT_FOUND("project.invitation.not_found", ErrorKind.NOT_FOUND),
-    INVITATION_NOT_PENDING("project.invitation.not_pending", ErrorKind.CONFLICT),
+    INVITATION_NOT_FOUND("project.invitation.notFound", ErrorKind.NOT_FOUND),
+    INVITATION_NOT_PENDING("project.invitation.notPending", ErrorKind.CONFLICT),
     INVITATION_EXPIRED("project.invitation.expired", ErrorKind.GONE),
-    INVITATION_ALREADY_SENT("project.invitation.already_sent", ErrorKind.CONFLICT),
-    INVITATION_NOT_ADDRESSED_TO_CALLER("project.invitation.not_addressed_to_caller", ErrorKind.ACCESS_DENIED),
+    INVITATION_ALREADY_SENT("project.invitation.alreadySent", ErrorKind.CONFLICT),
+    INVITATION_NOT_ADDRESSED_TO_CALLER("project.invitation.notAddressedToCaller", ErrorKind.ACCESS_DENIED),
 
     TRANSLATION_MISSING("project.translation.missing", ErrorKind.INVALID),
 
-    VERSION_MISMATCH("common.version_mismatch", ErrorKind.PRECONDITION_FAILED),
-    LANGUAGE_NOT_SUPPORTED("common.language_not_supported", ErrorKind.INVALID),
-    TOKEN_CLAIM_MISSING("common.token_claim_missing", ErrorKind.ACCESS_DENIED),
+    VERSION_MISMATCH("common.versionMismatch", ErrorKind.PRECONDITION_FAILED),
+    LANGUAGE_NOT_SUPPORTED("common.languageNotSupported", ErrorKind.INVALID),
+    TOKEN_CLAIM_MISSING("common.tokenClaimMissing", ErrorKind.ACCESS_DENIED),
 }

@@ -7,11 +7,11 @@ import jakarta.validation.constraints.Positive
 import java.util.UUID
 
 data class RequestUploadRequest(
-    @field:NotBlank(message = "validation.file.name_required")
+    @field:NotBlank(message = "validation.file.nameRequired")
     val originalName: String = "",
-    @field:NotBlank(message = "validation.file.content_type_required")
+    @field:NotBlank(message = "validation.file.contentTypeRequired")
     val contentType: String = "",
-    @field:Positive(message = "validation.file.size_positive")
+    @field:Positive(message = "validation.file.sizePositive")
     val declaredSizeBytes: Long = 0,
     val scope: FileScope = FileScope.TASK_ATTACHMENT,
     val scopeId: UUID? = null,

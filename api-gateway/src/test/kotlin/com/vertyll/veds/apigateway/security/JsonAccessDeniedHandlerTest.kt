@@ -19,15 +19,15 @@ internal class JsonAccessDeniedHandlerTest {
     fun `a write refused for its CSRF token is answered with a code of its own`() {
         val body = refusedBody(CsrfException("Invalid CSRF Token"))
 
-        assertTrue(body.contains("common.csrf_token_invalid"))
-        assertFalse(body.contains("common.access_denied"))
+        assertTrue(body.contains("common.csrfTokenInvalid"))
+        assertFalse(body.contains("common.accessDenied"))
     }
 
     @Test
     fun `any other refusal is answered as access denied`() {
         val body = refusedBody(AccessDeniedException("Denied"))
 
-        assertTrue(body.contains("common.access_denied"))
+        assertTrue(body.contains("common.accessDenied"))
     }
 
     private fun refusedBody(denied: AccessDeniedException): String {

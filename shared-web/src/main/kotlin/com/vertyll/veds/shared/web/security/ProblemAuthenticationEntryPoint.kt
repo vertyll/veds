@@ -46,6 +46,6 @@ class ProblemAuthenticationEntryPoint(
     }
 
     private companion object {
-        private const val NOT_AUTHENTICATED = "common.not_authenticated"
+        private const val NOT_AUTHENTICATED = "common.notAuthenticated"
     }
 }

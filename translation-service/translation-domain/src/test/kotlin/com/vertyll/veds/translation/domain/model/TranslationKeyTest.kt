@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class TranslationKeyTest {
-    private fun key() = TranslationKey(key = "project.not_found", sourceService = PROJECT_MANAGEMENT_SERVICE)
+    private fun key() = TranslationKey(key = "project.notFound", sourceService = PROJECT_MANAGEMENT_SERVICE)
 
     @Test
     fun `the owning service may re-declare its own key`() {
@@ -28,8 +28,8 @@ class TranslationKeyTest {
     }
 
     @Test
-    fun `rejects a key that is not dotted lower case`() {
-        assertFailsWith<IllegalArgumentException> { TranslationKey("ProjectNotFound", PROJECT_MANAGEMENT_SERVICE) }
+    fun `rejects a key without parts joined by dots`() {
+        assertFailsWith<IllegalArgumentException> { TranslationKey("project..notFound", PROJECT_MANAGEMENT_SERVICE) }
         assertFailsWith<IllegalArgumentException> { TranslationKey("project", PROJECT_MANAGEMENT_SERVICE) }
         assertFailsWith<IllegalArgumentException> { TranslationKey("", PROJECT_MANAGEMENT_SERVICE) }
     }

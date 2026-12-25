@@ -7,10 +7,10 @@ import jakarta.validation.constraints.Size
 import java.util.UUID
 
 data class UpdateProjectRequest(
-    @field:NotBlank(message = "validation.project.name_required")
-    @field:Size(max = 255, message = "validation.project.name_too_long")
+    @field:NotBlank(message = "validation.project.nameRequired")
+    @field:Size(max = 255, message = "validation.project.nameTooLong")
     val name: String = "",
-    @field:Size(max = 5000, message = "validation.project.description_too_long")
+    @field:Size(max = 5000, message = "validation.project.descriptionTooLong")
     val description: String? = null,
     val typeId: UUID? = null,
     val iconFileId: UUID? = null,

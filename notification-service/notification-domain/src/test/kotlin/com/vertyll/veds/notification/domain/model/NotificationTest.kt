@@ -57,7 +57,7 @@ class NotificationTest {
 
     @Test
     fun `the message key comes from the type`() {
-        assertEquals("notification.task_assigned", notification().type.key)
+        assertEquals("notification.taskAssigned", notification().type.key)
     }
 
     @Test

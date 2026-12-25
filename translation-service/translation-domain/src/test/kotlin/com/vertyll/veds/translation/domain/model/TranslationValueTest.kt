@@ -17,7 +17,7 @@ class TranslationValueTest {
     private val editor = Uuid.generateV7().toJavaUuid()
     private val pl = LanguageTag.of("pl")
 
-    private fun seeded() = TranslationValue.seeded("project.not_found", pl, NIE_ZNALEZIONO_PROJEKTU)
+    private fun seeded() = TranslationValue.seeded("project.notFound", pl, NIE_ZNALEZIONO_PROJEKTU)
 
     @Test
     fun `a seeded value is effective until somebody overrides it`() {
@@ -73,7 +73,7 @@ class TranslationValueTest {
 
     @Test
     fun `a text filled in where there was no default is outdated once there is one`() {
-        val filledIn = TranslationValue(key = "project.not_found", language = pl).overriddenBy(editor, TAKI_PROJEKT_NIE_ISTNIEJE)
+        val filledIn = TranslationValue(key = "project.notFound", language = pl).overriddenBy(editor, TAKI_PROJEKT_NIE_ISTNIEJE)
 
         assertFalse(filledIn.isOutdated)
         assertTrue(filledIn.withSeededDefault(NIE_ZNALEZIONO_PROJEKTU).isOutdated)
@@ -96,7 +96,7 @@ class TranslationValueTest {
 
     @Test
     fun `a value with neither column has no effective text`() {
-        val empty = TranslationValue(key = "project.not_found", language = pl)
+        val empty = TranslationValue(key = "project.notFound", language = pl)
 
         assertNull(empty.effectiveValue)
     }

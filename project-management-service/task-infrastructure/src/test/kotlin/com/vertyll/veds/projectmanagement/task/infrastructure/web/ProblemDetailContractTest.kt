@@ -27,10 +27,10 @@ internal class ProblemDetailContractTest(
             .perform(get("/tasks/{id}", UUID.randomUUID()).header(HttpHeaders.ACCEPT_LANGUAGE, "pl").with(caller()))
             .andExpect(status().isNotFound)
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-            .andExpect(jsonPath("$.type").value("urn:veds:error:task.not_found"))
+            .andExpect(jsonPath("$.type").value("urn:veds:error:task.notFound"))
             .andExpect(jsonPath("$.title").value("Not Found"))
             .andExpect(jsonPath("$.status").value(404))
-            .andExpect(jsonPath("$.code").value("task.not_found"))
+            .andExpect(jsonPath("$.code").value("task.notFound"))
             .andExpect(jsonPath("$.instance").exists())
             .andExpect(jsonPath("$.detail").doesNotExist())
             .andExpect(jsonPath("$.properties").doesNotExist())
@@ -46,9 +46,9 @@ internal class ProblemDetailContractTest(
                     .content("""{"name":"","storyPoints":-1}"""),
             ).andExpect(status().isBadRequest)
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-            .andExpect(jsonPath("$.code").value("common.validation_failed"))
-            .andExpect(jsonPath("$.fields.name").value("validation.task.name_required"))
-            .andExpect(jsonPath("$.fields.storyPoints").value("validation.task.points_negative"))
+            .andExpect(jsonPath("$.code").value("common.validationFailed"))
+            .andExpect(jsonPath("$.fields.name").value("validation.task.nameRequired"))
+            .andExpect(jsonPath("$.fields.storyPoints").value("validation.task.pointsNegative"))
     }
 
     @Test
@@ -60,7 +60,7 @@ internal class ProblemDetailContractTest(
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"name":"${"a".repeat(256)}"}"""),
             ).andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.fields.name").value("validation.task.name_too_long"))
+            .andExpect(jsonPath("$.fields.name").value("validation.task.nameTooLong"))
     }
 
     @Test
@@ -71,7 +71,7 @@ internal class ProblemDetailContractTest(
             .andExpect(header().exists(HttpHeaders.WWW_AUTHENTICATE))
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
             .andExpect(jsonPath("$.status").value(401))
-            .andExpect(jsonPath("$.code").value("common.not_authenticated"))
+            .andExpect(jsonPath("$.code").value("common.notAuthenticated"))
             .andExpect(jsonPath("$.properties").doesNotExist())
     }
 
@@ -91,7 +91,7 @@ internal class ProblemDetailContractTest(
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("{\"name\":"),
             ).andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.code").value("common.validation_failed"))
+            .andExpect(jsonPath("$.code").value("common.validationFailed"))
             .andExpect(jsonPath("$.fields").doesNotExist())
     }
 

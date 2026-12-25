@@ -6,9 +6,9 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotEmpty
 
 data class UpdateProjectCategoryRequest(
-    @field:NotBlank(message = "validation.project.color_required")
+    @field:NotBlank(message = "validation.project.colorRequired")
     val color: String = "",
-    @field:NotEmpty(message = "validation.project.translations_required")
+    @field:NotEmpty(message = "validation.project.translationsRequired")
     val translations: List<@Valid TranslationDto> = emptyList(),
     val isActive: Boolean = true,
 ) {

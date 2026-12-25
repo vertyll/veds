@@ -31,20 +31,20 @@ class ProblemSerialisationTest {
             springMapper().writeValueAsString(
                 Problems.of(
                     HttpStatus.BAD_REQUEST,
-                    "common.validation_failed",
+                    "common.validationFailed",
                     instance = "/tasks",
-                    properties = mapOf("fields" to mapOf("name" to "common.invalid_value")),
+                    properties = mapOf("fields" to mapOf("name" to "common.invalidValue")),
                 ),
             )
 
         val parsed: Map<String, Any> = springMapper().readValue(json, object : TypeReference<Map<String, Any>>() {})
 
-        assertEquals("urn:veds:error:common.validation_failed", parsed["type"])
+        assertEquals("urn:veds:error:common.validationFailed", parsed["type"])
         assertEquals("Bad Request", parsed["title"])
         assertEquals(400, parsed["status"])
         assertEquals("/tasks", parsed["instance"])
-        assertEquals("common.validation_failed", parsed["code"])
-        assertEquals(mapOf("name" to "common.invalid_value"), parsed["fields"])
+        assertEquals("common.validationFailed", parsed["code"])
+        assertEquals(mapOf("name" to "common.invalidValue"), parsed["fields"])
         assertNull(parsed["properties"], "extensions must not nest under a holder")
         assertNull(parsed["detail"])
     }

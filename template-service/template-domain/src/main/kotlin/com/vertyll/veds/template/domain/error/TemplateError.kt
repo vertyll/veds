@@ -7,5 +7,5 @@ enum class TemplateError(
     override val key: String,
     override val kind: ErrorKind,
 ) : DomainError {
-    NOT_FOUND("template.not_found", ErrorKind.NOT_FOUND),
+    NOT_FOUND("template.notFound", ErrorKind.NOT_FOUND),
 }

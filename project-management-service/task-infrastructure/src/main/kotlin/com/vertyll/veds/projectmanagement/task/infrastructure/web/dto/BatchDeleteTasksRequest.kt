@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotEmpty
 import java.util.UUID
 
 data class BatchDeleteTasksRequest(
-    @field:NotEmpty(message = "validation.task.batch_empty")
+    @field:NotEmpty(message = "validation.task.batchEmpty")
     val taskIds: Set<UUID> = emptySet(),
 ) {
     fun toCommand(): BatchDeleteTasksCommand = BatchDeleteTasksCommand(taskIds = taskIds)

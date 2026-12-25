@@ -32,7 +32,7 @@ resolves it against `Accept-Language` and returns `statusName`, already readable
 ## Why a missing key renders as the key
 
 Not a fallback. A fallback substitutes another language and the reader assumes the text is finished. A bare
-`project.member_removed` on screen is the opposite: visible, greppable, impossible to miss in review, and it names
+`project.memberRemoved` on screen is the opposite: visible, greppable, impossible to miss in review, and it names
 exactly what has to be fixed.
 
 Throwing instead would take a page down over one absent string. The pattern itself is checked twice before it can
@@ -50,7 +50,7 @@ Each service declares its keys with the DSL in `shared-translation`:
 
 ```kotlin
 val catalogue = translations("project-management-service") {
-    key("project.member_count") {
+    key("project.memberCount") {
         pl("{count, plural, one{# członek} few{# członkowie} many{# członków} other{# członka}}")
         en("{count, plural, one{# member} other{# members}}")
     }
@@ -126,7 +126,7 @@ An e-mail has no request and no reader present to ask, so it does not try to gue
 
 Declared once, in `translation-service`, not in every service. Registration refuses a key another service already owns —
 deliberately, since two contexts claiming the same message means whichever deploys last silently wins. Every service
-declaring its own `common.version_mismatch`
+declaring its own `common.versionMismatch`
 would hit exactly that rule, so the platform catalog owns the platform's keys.
 
 ### Where `interface.*` lives
@@ -163,12 +163,12 @@ renders them with FormatJS `intl-messageformat` for the same reason.
 
 Patterns are validated by one rule, `IcuPatternValidator`, wherever a text enters:
 
-| When                               | On failure                                               |
-|------------------------------------|----------------------------------------------------------|
-| a service declares its catalog     | the service does not start                               |
-| `translation-service` registers it | the registration is refused, and nothing is stored       |
-| an administrator saves a text      | `translation.value.invalid_icu_pattern`, with the reason |
-| a spreadsheet is imported          | nothing is imported, and every error is listed           |
+| When                               | On failure                                             |
+|------------------------------------|--------------------------------------------------------|
+| a service declares its catalog     | the service does not start                             |
+| `translation-service` registers it | the registration is refused, and nothing is stored     |
+| an administrator saves a text      | `translation.value.invalidIcuPattern`, with the reason |
+| a spreadsheet is imported          | nothing is imported, and every error is listed         |
 
 The rule is the syntax and the plural forms. A plural must have every form its language has, `one`, `few`, `many` and
 `other` in Polish, `one` and `other` in English, and no other, so a missing `many` or a misspelled `fwe` is refused;
@@ -177,7 +177,7 @@ The rule is the syntax and the plural forms. A plural must have every form its l
 editing.
 
 An administrator's text may use only the arguments of the shipped defaults of its key, as nobody fills in another one
-and the reader would see `{limit}`; the refusal is `translation.value.unknown_arguments`. The defaults of all languages
+and the reader would see `{limit}`; the refusal is `translation.value.unknownArguments`. The defaults of all languages
 count, since the code fills in the same arguments whatever the language, so a text in a language without a default is
 checked too. Leaving one out, or changing their order, is fine: the sentence is still correct. Whether it still says
 enough is for the person who writes it, as no check can tell.
@@ -208,16 +208,20 @@ served the same way.
 
 ## Key naming
 
+A key is written in camelCase, its parts joined by dots, as in `interface.workLog.notFound`. The value of an enumeration
+stands in a key as the code writes it, as in `interface.notifications.types.TASK_ASSIGNED`. A renamed key is a new one
+to the catalog, so a migration of translation-service moves the overrides to the new name.
+
 Every key is prefixed with the context that owns it:
 
-| Shape                    | Owner                          | Example                              |
-|--------------------------|--------------------------------|--------------------------------------|
-| `common.*`               | platform (translation-service) | `common.version_mismatch`            |
-| `<context>.*`            | that bounded context           | `project.invitation.expired`         |
-| `validation.<context>.*` | that bounded context           | `validation.iam.password_complexity` |
-| `interface.*`            | the web interface              | `interface.basic.save`               |
+| Shape                    | Owner                          | Example                             |
+|--------------------------|--------------------------------|-------------------------------------|
+| `common.*`               | platform (translation-service) | `common.versionMismatch`            |
+| `<context>.*`            | that bounded context           | `project.invitation.expired`        |
+| `validation.<context>.*` | that bounded context           | `validation.iam.passwordComplexity` |
+| `interface.*`            | the web interface              | `interface.basic.save`              |
 
-The prefix is what makes ownership explicit rather than accidental. An unprefixed `validation.email_required` is a key
+The prefix is what makes ownership explicit rather than accidental. An unprefixed `validation.emailRequired` is a key
 two contexts will both reach for, and registration refuses the second one — so whichever deploys first claims it and the
 other fails to register. The prefix removes the collision instead of resolving it by deployment order.
 
@@ -299,7 +303,7 @@ would be the wrong shape.
 
 **The headers are fixed, and never translated.** An import checks them before anything else, so a file exported by a
 Polish reader is the same as one exported by an English reader. A file with other columns is refused with
-`translation.import.wrong_columns`, which names those it must have. The service and the description are there for the
+`translation.import.wrongColumns`, which names those it must have. The service and the description are there for the
 translator, and an import does not read them.
 
 **An import takes all of the file or nothing.** Every row is checked first. When anything is wrong the answer is `400`
@@ -309,8 +313,8 @@ with `translation.import.rejected`, and its `params` list every error at once, s
 {
   "count": 1,
   "rejections": [
-    { "row": 57, "key": "project.not_found", "language": "pl",
-      "code": "validation.translation.value_required", "params": {} }
+    { "row": 57, "key": "project.notFound", "language": "pl",
+      "code": "validation.translation.valueRequired", "params": {} }
   ]
 }
 ```

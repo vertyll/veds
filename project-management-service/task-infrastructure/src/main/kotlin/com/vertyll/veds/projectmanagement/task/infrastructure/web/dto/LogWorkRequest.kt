@@ -9,12 +9,12 @@ import jakarta.validation.constraints.Size
 import java.time.LocalDate
 
 data class LogWorkRequest(
-    @field:Positive(message = "validation.task.work_log.minutes_positive")
-    @field:Max(value = WorkLogEntry.MAX_MINUTES_PER_ENTRY.toLong(), message = "validation.task.work_log.minutes_too_large")
+    @field:Positive(message = "validation.task.workLog.minutesPositive")
+    @field:Max(value = WorkLogEntry.MAX_MINUTES_PER_ENTRY.toLong(), message = "validation.task.workLog.minutesTooLarge")
     val minutes: Int = 0,
-    @field:NotNull(message = "validation.task.work_log.worked_on_required")
+    @field:NotNull(message = "validation.task.workLog.workedOnRequired")
     val workedOn: LocalDate? = null,
-    @field:Size(max = 500, message = "validation.task.work_log.description_too_long")
+    @field:Size(max = 500, message = "validation.task.workLog.descriptionTooLong")
     val description: String? = null,
     val hidden: Boolean = false,
 ) {

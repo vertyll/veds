@@ -44,7 +44,7 @@ class TranslationCatalogueBuilder(
  *
  * ```
  * val catalogue = translations("project-management-service") {
- *     key("project.not_found") {
+ *     key("project.notFound") {
  *         pl("Nie znaleziono projektu")
  *         en("Project not found")
  *     }

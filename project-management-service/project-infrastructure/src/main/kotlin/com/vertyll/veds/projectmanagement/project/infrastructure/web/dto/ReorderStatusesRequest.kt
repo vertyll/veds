@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotEmpty
 import java.util.UUID
 
 data class ReorderStatusesRequest(
-    @field:NotEmpty(message = "validation.project.status_order_required")
+    @field:NotEmpty(message = "validation.project.statusOrderRequired")
     val statusIds: List<UUID> = emptyList(),
 ) {
     fun toCommand(): ReorderStatusesCommand = ReorderStatusesCommand(statusIds = statusIds)

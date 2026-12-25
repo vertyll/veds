@@ -10,7 +10,7 @@ internal class TranslationCatalogueConfig {
     @Bean
     fun templateTranslationCatalogue(): TranslationCatalogue =
         translations("template-service") {
-            key("template.not_found") {
+            key("template.notFound") {
                 pl("Nie znaleziono zasobu.")
                 en("Resource not found.")
             }

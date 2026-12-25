@@ -7,14 +7,14 @@ import jakarta.validation.constraints.Size
 import java.time.LocalDate
 
 data class DescribeSprintRequest(
-    @field:NotBlank(message = "validation.task.sprint.name_required")
-    @field:Size(max = 255, message = "validation.task.sprint.name_too_long")
+    @field:NotBlank(message = "validation.task.sprint.nameRequired")
+    @field:Size(max = 255, message = "validation.task.sprint.nameTooLong")
     val name: String = "",
     val goal: String? = null,
     val startsOn: LocalDate? = null,
     val endsOn: LocalDate? = null,
 ) {
-    @AssertTrue(message = "validation.task.sprint.dates_in_order")
+    @AssertTrue(message = "validation.task.sprint.datesInOrder")
     fun isInOrder(): Boolean = startsOn == null || endsOn == null || !endsOn.isBefore(startsOn)
 
     fun toCommand(): DescribeSprintCommand =

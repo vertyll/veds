@@ -34,7 +34,7 @@ internal class FileApiIntegrationTest(
             .perform(get("/files/{id}", UUID.randomUUID()).with(caller()))
             .andExpect(status().isNotFound)
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-            .andExpect(jsonPath("$.code").value("file.not_found"))
+            .andExpect(jsonPath("$.code").value("file.notFound"))
     }
 
     @Test

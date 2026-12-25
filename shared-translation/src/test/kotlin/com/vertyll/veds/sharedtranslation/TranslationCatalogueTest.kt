@@ -15,12 +15,12 @@ class TranslationCatalogueTest {
         val failure =
             assertFailsWith<IllegalArgumentException> {
                 translations("project-management-service") {
-                    key("project.not_found") { pl("Nie znaleziono") }
-                    key("project.not_found") { pl("Brak") }
+                    key("project.notFound") { pl("Nie znaleziono") }
+                    key("project.notFound") { pl("Brak") }
                 }
             }
 
-        assertContains(failure.message.orEmpty(), "project.not_found")
+        assertContains(failure.message.orEmpty(), "project.notFound")
     }
 
     /**
@@ -40,7 +40,7 @@ class TranslationCatalogueTest {
     fun `carries the declared keys and their languages`() {
         val catalogue =
             translations("project-management-service") {
-                key("project.not_found", description = "Shown when a project id resolves to nothing") {
+                key("project.notFound", description = "Shown when a project id resolves to nothing") {
                     pl("Nie znaleziono projektu.")
                     en("Project not found.")
                 }
@@ -48,7 +48,7 @@ class TranslationCatalogueTest {
 
         assertEquals("project-management-service", catalogue.sourceService)
         val definition = catalogue.definitions.single()
-        assertEquals("project.not_found", definition.key)
+        assertEquals("project.notFound", definition.key)
         assertEquals("Project not found.", definition.defaultValues["en"])
         assertEquals("Nie znaleziono projektu.", definition.defaultValues["pl"])
     }

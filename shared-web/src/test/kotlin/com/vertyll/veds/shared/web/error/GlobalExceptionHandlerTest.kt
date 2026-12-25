@@ -26,7 +26,7 @@ class GlobalExceptionHandlerTest {
         override val key: String,
         override val kind: ErrorKind,
     ) : DomainError {
-        NOT_FOUND("task.not_found", ErrorKind.NOT_FOUND),
+        NOT_FOUND("task.notFound", ErrorKind.NOT_FOUND),
         MISCONFIGURED("task.misconfigured", ErrorKind.MISCONFIGURED),
     }
 
@@ -41,7 +41,7 @@ class GlobalExceptionHandlerTest {
         val problem = handler.handleApiException(ApiException(TaskError.NOT_FOUND, mapOf("id" to "42")), request)
 
         assertEquals(404, problem.status)
-        assertEquals("task.not_found", problem.code())
+        assertEquals("task.notFound", problem.code())
         assertEquals(mapOf("id" to "42"), problem.properties?.get("params"))
         assertEquals("/tasks/42", problem.instance.toString())
     }
@@ -60,7 +60,7 @@ class GlobalExceptionHandlerTest {
             handler.handleAccessDenied(AuthorizationDeniedException("denied", AuthorizationDecision(false)), request)
 
         assertEquals(403, problem.status)
-        assertEquals("common.access_denied", problem.code())
+        assertEquals("common.accessDenied", problem.code())
     }
 
     @Test
@@ -72,9 +72,9 @@ class GlobalExceptionHandlerTest {
         val problem = handler.handleValidationExceptions(MethodArgumentNotValidException(parameter, errors), request)
 
         assertEquals(400, problem.status)
-        assertEquals("common.validation_failed", problem.code())
+        assertEquals("common.validationFailed", problem.code())
         assertEquals(
-            mapOf("name" to "must not be blank", "payload" to "common.invalid_value"),
+            mapOf("name" to "must not be blank", "payload" to "common.invalidValue"),
             problem.properties?.get("fields"),
         )
     }
@@ -86,7 +86,7 @@ class GlobalExceptionHandlerTest {
         val problem = handler.handleTypeMismatch(mismatch, request)
 
         assertEquals(400, problem.status)
-        assertEquals(mapOf("page" to "common.invalid_value"), problem.properties?.get("fields"))
+        assertEquals(mapOf("page" to "common.invalidValue"), problem.properties?.get("fields"))
     }
 
     @Test
@@ -96,7 +96,7 @@ class GlobalExceptionHandlerTest {
         val problem = handler.handleUnreadableBody(unreadable, request)
 
         assertEquals(400, problem.status)
-        assertEquals("common.validation_failed", problem.code())
+        assertEquals("common.validationFailed", problem.code())
         assertNull(problem.properties?.get("fields"))
     }
 
@@ -112,7 +112,7 @@ class GlobalExceptionHandlerTest {
         val problem = handler.handleUnexpected(IllegalStateException("database password is hunter2"), request)
 
         assertEquals(500, problem.status)
-        assertEquals("common.unexpected_error", problem.code())
+        assertEquals("common.unexpectedError", problem.code())
         assertNull(problem.detail)
     }
 }

@@ -10,11 +10,11 @@ internal class TranslationCatalogueConfig {
     @Bean
     fun projectTranslationCatalogue(): TranslationCatalogue =
         translations("project-management-service") {
-            key("project.not_found") {
+            key("project.notFound") {
                 pl("Nie znaleziono projektu.")
                 en("Project not found.")
             }
-            key("project.access_denied") {
+            key("project.accessDenied") {
                 pl("Nie masz uprawnień do tej operacji.")
                 en("You do not have permission to do this.")
             }
@@ -22,55 +22,55 @@ internal class TranslationCatalogueConfig {
                 pl("Projekt jest zarchiwizowany i nie można go zmieniać.")
                 en("This project is archived and cannot be changed.")
             }
-            key("project.type.not_found") {
+            key("project.type.notFound") {
                 pl("Nie znaleziono typu projektu.")
                 en("Project type not found.")
             }
-            key("project.role.not_found") {
+            key("project.role.notFound") {
                 pl("Nie znaleziono roli projektowej.")
                 en("Project role not found.")
             }
-            key("project.role.not_configured") {
+            key("project.role.notConfigured") {
                 pl("Role projektowe nie są skonfigurowane.")
                 en("Project roles are not configured.")
             }
-            key("project.category.not_found") {
+            key("project.category.notFound") {
                 pl("Nie znaleziono kategorii.")
                 en("Category not found.")
             }
-            key("project.status.order_incomplete") {
+            key("project.status.orderIncomplete") {
                 pl("Kolejność musi wymieniać każdy status projektu dokładnie raz.")
                 en("The order must name each status of the project exactly once.")
             }
-            key("validation.project.status_stage_required") {
+            key("validation.project.statusStageRequired") {
                 pl("Etap statusu jest wymagany.")
                 en("The stage of the status is required.")
             }
-            key("validation.project.status_order_required") {
+            key("validation.project.statusOrderRequired") {
                 pl("Kolejność statusów jest wymagana.")
                 en("The order of the statuses is required.")
             }
-            key("project.status.not_found") {
+            key("project.status.notFound") {
                 pl("Nie znaleziono statusu.")
                 en("Status not found.")
             }
-            key("project.member.not_found") {
+            key("project.member.notFound") {
                 pl("Nie znaleziono członka projektu.")
                 en("Project member not found.")
             }
-            key("project.member.already_joined") {
+            key("project.member.alreadyJoined") {
                 pl("Ta osoba jest już w projekcie.")
                 en("This person is already a member.")
             }
-            key("project.member.owner_immutable") {
+            key("project.member.ownerImmutable") {
                 pl("Nie można zmienić roli właściciela projektu.")
                 en("The project owner's role cannot be changed.")
             }
-            key("project.invitation.not_found") {
+            key("project.invitation.notFound") {
                 pl("Nie znaleziono zaproszenia.")
                 en("Invitation not found.")
             }
-            key("project.invitation.not_pending") {
+            key("project.invitation.notPending") {
                 pl("To zaproszenie zostało już rozpatrzone.")
                 en("This invitation has already been answered.")
             }
@@ -78,11 +78,11 @@ internal class TranslationCatalogueConfig {
                 pl("Zaproszenie wygasło.")
                 en("The invitation has expired.")
             }
-            key("project.invitation.already_sent") {
+            key("project.invitation.alreadySent") {
                 pl("Ta osoba ma już oczekujące zaproszenie.")
                 en("This person already has a pending invitation.")
             }
-            key("project.invitation.not_addressed_to_caller") {
+            key("project.invitation.notAddressedToCaller") {
                 pl("To zaproszenie nie jest skierowane do Ciebie.")
                 en("This invitation was not addressed to you.")
             }
@@ -90,35 +90,35 @@ internal class TranslationCatalogueConfig {
                 pl("Brakuje tłumaczeń dla: {missing}.")
                 en("Translations are missing for: {missing}.")
             }
-            key("validation.project.name_required") {
+            key("validation.project.nameRequired") {
                 pl("Nazwa projektu jest wymagana.")
                 en("Project name is required.")
             }
-            key("validation.project.name_too_long") {
+            key("validation.project.nameTooLong") {
                 pl("Nazwa projektu jest za długa.")
                 en("Project name is too long.")
             }
-            key("validation.project.description_too_long") {
+            key("validation.project.descriptionTooLong") {
                 pl("Opis jest za długi.")
                 en("Description is too long.")
             }
-            key("validation.project.color_required") {
+            key("validation.project.colorRequired") {
                 pl("Kolor jest wymagany.")
                 en("Colour is required.")
             }
-            key("validation.project.translations_required") {
+            key("validation.project.translationsRequired") {
                 pl("Wymagane jest co najmniej jedno tłumaczenie.")
                 en("At least one translation is required.")
             }
-            key("validation.project.translation_name_required") {
+            key("validation.project.translationNameRequired") {
                 pl("Nazwa tłumaczenia jest wymagana.")
                 en("Translation name is required.")
             }
-            key("validation.project.invitee_email_required") {
+            key("validation.project.inviteeEmailRequired") {
                 pl("Adres e-mail jest wymagany.")
                 en("E-mail address is required.")
             }
-            key("validation.project.invitee_email_invalid") {
+            key("validation.project.inviteeEmailInvalid") {
                 pl("Nieprawidłowy adres e-mail.")
                 en("Invalid e-mail address.")
             }

@@ -14,15 +14,15 @@ internal class TranslationCatalogueConfig {
                 pl("Nieznana nazwa szablonu wiadomości.")
                 en("Unknown message template name.")
             }
-            key("validation.mail.recipients_required") {
+            key("validation.mail.recipientsRequired") {
                 pl("Wymagany jest co najmniej jeden odbiorca.")
                 en("At least one recipient is required.")
             }
-            key("validation.mail.recipient_email_required") {
+            key("validation.mail.recipientEmailRequired") {
                 pl("Adres odbiorcy jest wymagany.")
                 en("The recipient address is required.")
             }
-            key("validation.mail.template_name_required") {
+            key("validation.mail.templateNameRequired") {
                 pl("Nazwa szablonu jest wymagana.")
                 en("A template name is required.")
             }

@@ -6,8 +6,8 @@ import jakarta.validation.constraints.NotBlank
 import java.util.UUID
 
 data class InviteMemberRequest(
-    @field:NotBlank(message = "validation.project.invitee_email_required")
-    @field:Email(message = "validation.project.invitee_email_invalid")
+    @field:NotBlank(message = "validation.project.inviteeEmailRequired")
+    @field:Email(message = "validation.project.inviteeEmailInvalid")
     val email: String = "",
     val roleId: UUID? = null,
 ) {

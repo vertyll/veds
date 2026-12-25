@@ -23,6 +23,6 @@ class ProblemAuthenticationEntryPointTest {
         assertEquals(401, response.status)
         assertEquals("application/problem+json", response.contentType?.substringBefore(';'))
         assertTrue(response.getHeader("WWW-Authenticate").orEmpty().startsWith("Bearer"))
-        assertContains(response.contentAsString, "common.not_authenticated")
+        assertContains(response.contentAsString, "common.notAuthenticated")
     }
 }

@@ -10,35 +10,35 @@ internal class TranslationCatalogueConfig {
     @Bean
     fun notificationTranslationCatalogue(): TranslationCatalogue =
         translations("notification-service") {
-            key("notification.not_found") {
+            key("notification.notFound") {
                 pl("Nie znaleziono powiadomienia.")
                 en("Notification not found.")
             }
-            key("notification.project_invitation") {
+            key("notification.projectInvitation") {
                 pl("Zaproszenie do projektu {projectName}.")
                 en("You have been invited to {projectName}.")
             }
-            key("notification.project_member_joined") {
+            key("notification.projectMemberJoined") {
                 pl("Dołączono Cię do projektu jako {roleCode}.")
                 en("You joined the project as {roleCode}.")
             }
-            key("notification.task_created") {
+            key("notification.taskCreated") {
                 pl("Nowe zadanie: {taskName}.")
                 en("New task: {taskName}.")
             }
-            key("notification.task_assigned") {
+            key("notification.taskAssigned") {
                 pl("Przypisano Ci zadanie.")
                 en("A task was assigned to you.")
             }
-            key("notification.task_status_changed") {
+            key("notification.taskStatusChanged") {
                 pl("Zmieniono status zadania.")
                 en("A task changed status.")
             }
-            key("notification.task_comment_added") {
+            key("notification.taskCommentAdded") {
                 pl("Nowy komentarz: {excerpt}")
                 en("New comment: {excerpt}")
             }
-            key("validation.notification.ids_required") {
+            key("validation.notification.idsRequired") {
                 pl("Nie wskazano powiadomień.")
                 en("No notifications were given.")
             }

@@ -10,17 +10,17 @@ import java.time.LocalDate
 import java.util.UUID
 
 data class UpdateTaskRequest(
-    @field:NotBlank(message = "validation.task.name_required")
-    @field:Size(max = 255, message = "validation.task.name_too_long")
+    @field:NotBlank(message = "validation.task.nameRequired")
+    @field:Size(max = 255, message = "validation.task.nameTooLong")
     val name: String = "",
     val description: String? = null,
     val priority: TaskPriority = TaskPriority.MEDIUM,
     val type: TaskType = TaskType.TASK,
     val epicId: UUID? = null,
     val sprintId: UUID? = null,
-    @field:Min(value = 0, message = "validation.task.points_negative")
+    @field:Min(value = 0, message = "validation.task.pointsNegative")
     val storyPoints: Int? = null,
-    @field:Min(value = 0, message = "validation.task.estimate_negative")
+    @field:Min(value = 0, message = "validation.task.estimateNegative")
     val estimateMinutes: Int? = null,
     val dueDate: LocalDate? = null,
     val statusId: UUID? = null,
