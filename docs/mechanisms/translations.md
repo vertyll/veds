@@ -69,6 +69,12 @@ That is why `default_value` and `override_value` are two columns. One column wri
 redeploy silently reverts somebody's correction — the single most likely way an editable-translations feature turns into
 a liability.
 
+### One language is enough
+
+A key needs a default in one language only. A reader of the other sees the key until an administrator fills the text in,
+on the translations page, which marks it and can list only the missing ones, or by an import. Each language is a row of
+its own, so a text filled in or reworded in one does not stop the other from following its default.
+
 There is no API to create or delete a key. Deleting one would leave the emitting code with nothing to render; creating
 one would produce a key nothing ever asks for.
 
@@ -80,7 +86,8 @@ their date, `interface.legal.*`, are locked, since their wording goes through a 
 `TranslationKey.override` and dropping an override refuse a locked key for everyone, `ADMIN` included, with `409` and
 `translation.key.locked`; an imported spreadsheet that changes one is refused. The key's
 `locked` flag is part of what the administration API returns, so a client shows the text for reading only. A key locked
-after it was overridden loses the override when its service next registers it.
+after it was overridden loses the override when its service next registers it. As nobody could fill one in, a test of
+the build fails when a locked text is missing in a language.
 
 ## E-mail is written in English
 
@@ -103,10 +110,10 @@ would hit exactly that rule, so the platform catalog owns the platform's keys.
 ### Where `interface.*` lives
 
 The labels, titles and hints of the web interface belong to no bounded context, so no service that emits messages can
-declare them. `translation-service` ships them as a catalog of their own, `interface`, in
-`catalogue/interface/pl.json` and `en.json`: files rather than the DSL, as there are hundreds of them. Both files hold
-the same keys, or the service does not start. The interface holds no text itself, so an administrator can correct every
-word it shows, and a new label is released with this service before the interface that uses it.
+declare them. `translation-service` ships them as a catalog of their own, `interface`, in `catalogue/interface/pl.json`
+and `en.json`: files rather than the DSL, as there are hundreds of them. A key may be in one of the files only: see
+[one language is enough](#one-language-is-enough). The interface holds no text itself, so an administrator can correct
+every word it shows, and a new label is released with this service before the interface that uses it.
 
 ### Registration failure does not stop a service
 
@@ -147,14 +154,18 @@ The rule is the syntax and the plural forms. A plural must have every form its l
 `{count, plural, one{…}` would not fail quietly — it would throw at render time, in the middle of a page nobody was
 editing.
 
-An administrator's text may use only the arguments of the shipped default, as nobody fills in another one; leaving one
-out, or changing their order, is fine. The refusal is `translation.value.unknown_arguments`.
+An administrator's text may use only the arguments of the shipped defaults of its key, as nobody fills in another one
+and the reader would see `{limit}`; the refusal is `translation.value.unknown_arguments`. The defaults of all languages
+count, since the code fills in the same arguments whatever the language, so a text in a language without a default is
+checked too. Leaving one out, or changing their order, is fine: the sentence is still correct. Whether it still says
+enough is for the person who writes it, as no check can tell.
 
 ## The public endpoint
 
-`GET /translations/{language}` is unauthenticated and cacheable. Unauthenticated because the login screen needs its
-labels before anybody has a token; cacheable because every application start in every tab fetches it, once per
-language the client offers.
+`GET /translations/{language}` is unauthenticated and revalidated. Unauthenticated because the login screen needs its
+labels before anybody has a token; revalidated because every application start in every tab fetches it: with an `ETag`
+and `Cache-Control: no-cache` a browser asks each time whether the texts have changed, so a correction is seen at the
+next start, and gets an empty `304` when they have not.
 
 The ETag is `MAX(updated_at)` for the language — cheaper than hashing the set, and monotonic:
 any write moves it, so a client holding the current marker is holding the current translations.
@@ -285,7 +296,8 @@ with `translation.import.rejected`, and its `params` list every error at once, s
 does not exist, as both keys and languages are owned by code, or one that is in the file twice.
 
 A text left as the catalog has it is not checked and changes nothing, a missing translation left blank included, so an
-exported file can always be imported. A blank cell in place of a text is an error, and a text equal to the shipped
+exported file can always be imported. A blank cell is an error where the language has a default, and takes the
+text away where it has none; a text equal to the shipped
 default drops the override. A key that is not in the file keeps its texts. The answer to an import that was taken counts
 the keys, `updated` and `unchanged`.
 

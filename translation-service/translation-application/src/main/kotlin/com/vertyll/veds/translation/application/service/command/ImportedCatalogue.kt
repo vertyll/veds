@@ -13,6 +13,8 @@ internal class ImportedCatalogue(
 ) {
     fun keyOf(row: ImportedRowCommand): TranslationKey? = keys[row.key]
 
+    fun valuesOf(row: ImportedRowCommand): List<TranslationValue> = languages.mapNotNull { values[row.key to it] }
+
     /** The stored values the row words differently, each with its new text. */
     fun changesIn(row: ImportedRowCommand): List<Pair<TranslationValue, String>> =
         languages

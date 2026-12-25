@@ -385,12 +385,28 @@ internal class TranslationCommandServiceTest {
     }
 
     @Test
-    fun `a key with no shipped default accepts any arguments`() {
-        register(entries = arrayOf(entry(defaults = mapOf("pl" to NIE_ZNALEZIONO))))
+    fun `a language with no shipped default is checked by the arguments of the others`() {
+        register(entries = arrayOf(entry(defaults = mapOf("en" to TASKS_LEFT_PATTERN))))
 
-        service.override(OverrideTranslationCommand(PROJECT_NOT_FOUND_KEY, "en", "{whatever} works"), editor, null)
+        val error =
+            assertFailsWith<ApiException> {
+                service.override(OverrideTranslationCommand(PROJECT_NOT_FOUND_KEY, "pl", "Zostało {liczba}"), editor, null)
+            }
+        assertEquals(TranslationError.UNKNOWN_ARGUMENTS, error.error)
 
-        assertEquals("{whatever} works", values.find(PROJECT_NOT_FOUND_KEY, ENGLISH)!!.effectiveValue)
+        service.override(OverrideTranslationCommand(PROJECT_NOT_FOUND_KEY, "pl", "Zostało {count}"), editor, null)
+        assertEquals("Zostało {count}", values.find(PROJECT_NOT_FOUND_KEY, POLISH)!!.effectiveValue)
+    }
+
+    @Test
+    fun `an import fills in a language with no shipped default, and takes the text away again`() {
+        register(entries = arrayOf(entry(defaults = mapOf("en" to TASKS_LEFT_PATTERN))))
+
+        import(row(2, PROJECT_NOT_FOUND_KEY, en = TASKS_LEFT_PATTERN, pl = "Zostało {count}"))
+        assertEquals("Zostało {count}", values.find(PROJECT_NOT_FOUND_KEY, POLISH)!!.effectiveValue)
+
+        import(row(2, PROJECT_NOT_FOUND_KEY, en = TASKS_LEFT_PATTERN))
+        assertNull(values.find(PROJECT_NOT_FOUND_KEY, POLISH)!!.effectiveValue)
     }
 }
 

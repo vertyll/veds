@@ -106,7 +106,9 @@ class TranslationCommandService(
             valueRepository.find(command.key, tag)
                 ?: TranslationValue(key = command.key, language = tag)
 
-        TranslationTextCheck.refusalOf(current = current, text = command.value)?.let { throw it }
+        TranslationTextCheck
+            .refusalOf(current = current, valuesOfKey = valueRepository.findAllForKeys(listOf(command.key)), text = command.value)
+            ?.let { throw it }
 
         VersionGuard.requireMatch(currentVersion = current.version, expectedVersion = version) {
             ApiException(TranslationError.VERSION_MISMATCH)
@@ -146,7 +148,7 @@ class TranslationCommandService(
         val changes = command.rows.map { catalogue.changesIn(it) }.filter { it.isNotEmpty() }
         valueRepository.saveAll(
             changes.flatten().map { (current, text) ->
-                if (text == current.defaultValue) {
+                if (text == current.defaultValue.orEmpty()) {
                     current.overrideCleared(command.importedBy)
                 } else {
                     current.overriddenBy(command.importedBy, text)

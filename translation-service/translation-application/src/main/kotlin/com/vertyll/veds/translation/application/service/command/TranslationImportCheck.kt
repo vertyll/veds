@@ -39,11 +39,13 @@ internal class TranslationImportCheck(
             }
 
             text.isEmpty() -> {
-                rejected(row = row, language = current.language, error = TranslationError.VALUE_REQUIRED)
+                current.defaultValue?.let {
+                    rejected(row = row, language = current.language, error = TranslationError.VALUE_REQUIRED)
+                }
             }
 
             else -> {
-                TranslationTextCheck.refusalOf(current = current, text = text)?.let { refusal ->
+                TranslationTextCheck.refusalOf(current = current, valuesOfKey = catalogue.valuesOf(row), text = text)?.let { refusal ->
                     RejectedTranslationResponse(
                         row = row.number,
                         key = row.key,

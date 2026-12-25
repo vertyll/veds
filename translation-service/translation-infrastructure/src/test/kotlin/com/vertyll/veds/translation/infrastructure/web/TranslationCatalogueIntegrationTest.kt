@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import kotlin.test.assertEquals
 
 @AutoConfigureMockMvc
 internal class TranslationCatalogueIntegrationTest(
@@ -39,6 +40,16 @@ internal class TranslationCatalogueIntegrationTest(
             .perform(get("/translations/{language}", "en"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.entries['common.access_denied']").value("You are not allowed to perform this action."))
+    }
+
+    @Test
+    fun `the texts are sent again only once they have changed`() {
+        val answer = mockMvc.perform(get("/translations/{language}", "en")).andReturn().response
+
+        assertEquals("no-cache", answer.getHeader(HttpHeaders.CACHE_CONTROL))
+        mockMvc
+            .perform(get("/translations/{language}", "en").header(HttpHeaders.IF_NONE_MATCH, answer.getHeader(HttpHeaders.ETAG)!!))
+            .andExpect(status().isNotModified)
     }
 
     @Test

@@ -15,6 +15,7 @@ private const val LEGAL_TEXTS = "interface.legal."
  *
  * They are kept as one file per language, `catalogue/interface/<language>.json`, rather than in the DSL, as there are
  * hundreds of them and only a reader of the interface needs them side by side.
+ * A key may be in one file only: the other language then lacks its text until an administrator fills it in.
  * The terms and the privacy policy are locked: their wording and their date change only together, in the code.
  */
 @Configuration
@@ -28,10 +29,7 @@ internal class InterfaceCatalogueConfig {
             keys.forEach { key ->
                 key(key, locked = key.startsWith(LEGAL_TEXTS)) {
                     texts.forEach { (language, entries) ->
-                        language(
-                            code = language,
-                            value = requireNotNull(entries[key]) { "the interface text '$key' is missing in '$language'" },
-                        )
+                        entries[key]?.let { language(code = language, value = it) }
                     }
                 }
             }

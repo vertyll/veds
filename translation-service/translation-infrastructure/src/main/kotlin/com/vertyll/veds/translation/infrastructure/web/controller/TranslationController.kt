@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import java.util.concurrent.TimeUnit
 
 @RestController
 @RequestMapping("/translations")
@@ -21,6 +20,7 @@ import java.util.concurrent.TimeUnit
 internal class TranslationController(
     private val queries: TranslationQueryUseCase,
 ) {
+    /** A client asks each time whether the texts have changed, so that a changed one is not shown as it was. */
     @GetMapping("/{language}")
     @Operation(summary = "Get every effective translation for one language")
     fun snapshot(
@@ -32,15 +32,11 @@ internal class TranslationController(
         return ResponseEntity
             .ok()
             .eTag("\"${snapshot.version}\"")
-            .cacheControl(CacheControl.maxAge(CACHE_MINUTES, TimeUnit.MINUTES).cachePublic())
+            .cacheControl(CacheControl.noCache())
             .body(body)
     }
 
     @GetMapping("/languages")
     @Operation(summary = "List the languages the application offers")
     fun languages(): ResponseEntity<List<LanguageResponse>> = ResponseEntity.ok(queries.languages())
-
-    private companion object {
-        private const val CACHE_MINUTES = 5L
-    }
 }
