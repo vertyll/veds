@@ -1,12 +1,11 @@
 package com.vertyll.veds.translation.infrastructure.web.controller
 
 import com.vertyll.veds.translation.application.command.ImportTranslationsCommand
-import com.vertyll.veds.translation.application.dto.ImportReportResponse
+import com.vertyll.veds.translation.application.dto.ImportResultResponse
 import com.vertyll.veds.translation.application.port.inbound.command.TranslationCommandUseCase
 import com.vertyll.veds.translation.application.port.inbound.query.TranslationExportUseCase
 import com.vertyll.veds.translation.application.port.inbound.query.TranslationQueryUseCase
 import com.vertyll.veds.translation.infrastructure.spreadsheet.TranslationSpreadsheet
-import com.vertyll.veds.translation.infrastructure.web.LanguageHeader
 import com.vertyll.veds.translation.infrastructure.web.security.CurrentUser
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -19,7 +18,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
@@ -37,12 +35,9 @@ internal class TranslationSpreadsheetController(
 ) {
     @GetMapping("/export")
     @Operation(summary = "Download the whole catalogue as a spreadsheet")
-    fun export(
-        @RequestHeader(LanguageHeader.NAME) language: String,
-    ): ResponseEntity<ByteArray> {
+    fun export(): ResponseEntity<ByteArray> {
         val languages = queries.languages().map { it.tag }
-        val headers = exports.exportHeaders(CurrentUser.languageOf(language))
-        val file = spreadsheet.write(headers, languages, exports.exportRows())
+        val file = spreadsheet.write(languages, exports.exportRows())
 
         return ResponseEntity
             .ok()
@@ -63,15 +58,15 @@ internal class TranslationSpreadsheetController(
     fun import(
         @AuthenticationPrincipal jwt: Jwt,
         @RequestParam("file") file: MultipartFile,
-    ): ResponseEntity<ImportReportResponse> {
+    ): ResponseEntity<ImportResultResponse> {
         val languages = queries.languages().map { it.tag }
-        val entries = file.inputStream.use { spreadsheet.read(it, languages) }
+        val rows = file.inputStream.use { spreadsheet.read(it, languages) }
 
-        val report =
+        val result =
             commands.import(
-                ImportTranslationsCommand(entries = entries, importedBy = CurrentUser.idOf(jwt)),
+                ImportTranslationsCommand(rows = rows, importedBy = CurrentUser.idOf(jwt)),
             )
-        return ResponseEntity.ok(report)
+        return ResponseEntity.ok(result)
     }
 
     private companion object {

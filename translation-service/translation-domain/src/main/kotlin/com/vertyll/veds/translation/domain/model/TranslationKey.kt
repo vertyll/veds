@@ -6,6 +6,8 @@ data class TranslationKey(
     val key: String,
     val sourceService: String,
     val description: String? = null,
+    /** Whether nobody may reword the text, not even an administrator; the owning service decides. */
+    val locked: Boolean = false,
     val createdAt: Instant = Instant.now(),
     val updatedAt: Instant = Instant.now(),
 ) {
@@ -18,11 +20,12 @@ data class TranslationKey(
     fun redeclaredBy(
         service: String,
         newDescription: String?,
+        newLocked: Boolean,
     ): TranslationKey {
         check(service == sourceService) {
             "key '$key' is owned by '$sourceService' and cannot be re-declared by '$service'"
         }
-        return copy(description = newDescription ?: description, updatedAt = Instant.now())
+        return copy(description = newDescription ?: description, locked = newLocked, updatedAt = Instant.now())
     }
 
     private companion object {

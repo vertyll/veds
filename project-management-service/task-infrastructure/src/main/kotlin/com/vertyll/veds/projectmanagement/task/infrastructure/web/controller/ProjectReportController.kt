@@ -5,7 +5,6 @@ import com.vertyll.veds.projectmanagement.task.application.dto.ProjectTimeFilter
 import com.vertyll.veds.projectmanagement.task.application.dto.ProjectWorkLogResponse
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.query.ProjectReportQueryUseCase
 import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
-import com.vertyll.veds.projectmanagement.task.infrastructure.web.LanguageHeader
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
@@ -15,11 +14,11 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.time.LocalDate
+import java.util.Locale
 import java.util.UUID
 
 @RestController
@@ -34,9 +33,9 @@ internal class ProjectReportController(
     fun getSummary(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
-        @RequestHeader(LanguageHeader.NAME, required = false) acceptLanguage: String?,
+        locale: Locale,
     ): ResponseEntity<ProjectSummaryResponse> =
-        ResponseEntity.ok(reportQueries.getSummary(projectId, CurrentUser.idOf(jwt), CurrentUser.languageOf(acceptLanguage)))
+        ResponseEntity.ok(reportQueries.getSummary(projectId, CurrentUser.idOf(jwt), CurrentUser.languageOf(locale)))
 
     // Each request parameter is bound and documented on its own, as the endpoint's contract.
     @GetMapping("/worklog")

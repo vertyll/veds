@@ -3,7 +3,6 @@ package com.vertyll.veds.projectmanagement.project.infrastructure.web.controller
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectStatusCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectStatusQueryUseCase
-import com.vertyll.veds.projectmanagement.project.infrastructure.web.LanguageHeader
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.CreateProjectStatusRequest
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.ReorderStatusesRequest
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.UpdateProjectStatusRequest
@@ -27,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import java.util.Locale
 import java.util.UUID
 
 @RestController
@@ -42,13 +42,13 @@ internal class ProjectStatusController(
     fun getStatuses(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
-        @RequestHeader(LanguageHeader.NAME, required = false) acceptLanguage: String?,
+        locale: Locale,
     ): ResponseEntity<List<ProjectStatusResponse>> {
         val statuses =
             statusServiceQueries.getStatuses(
                 projectId = projectId,
                 actorId = CurrentUser.idOf(jwt),
-                language = CurrentUser.languageOf(acceptLanguage),
+                language = CurrentUser.languageOf(locale),
             )
         return ResponseEntity.ok(statuses)
     }
@@ -60,14 +60,14 @@ internal class ProjectStatusController(
         @PathVariable projectId: UUID,
         @Valid @RequestBody
         request: CreateProjectStatusRequest,
-        @RequestHeader(LanguageHeader.NAME, required = false) acceptLanguage: String?,
+        locale: Locale,
     ): ResponseEntity<ProjectStatusResponse> {
         val status =
             statusServiceCommands.createStatus(
                 projectId = projectId,
                 command = request.toCommand(),
                 actorId = CurrentUser.idOf(jwt),
-                language = CurrentUser.languageOf(acceptLanguage),
+                language = CurrentUser.languageOf(locale),
             )
         return ResponseEntity.status(HttpStatus.CREATED).body(status)
     }
@@ -82,7 +82,7 @@ internal class ProjectStatusController(
         @PathVariable statusId: UUID,
         @Valid @RequestBody
         request: UpdateProjectStatusRequest,
-        @RequestHeader(LanguageHeader.NAME, required = false) acceptLanguage: String?,
+        locale: Locale,
         @RequestHeader(HttpHeaders.IF_MATCH, required = false) ifMatch: String?,
     ): ResponseEntity<ProjectStatusResponse> {
         val status =
@@ -91,7 +91,7 @@ internal class ProjectStatusController(
                 statusId = statusId,
                 command = request.toCommand(),
                 actorId = CurrentUser.idOf(jwt),
-                language = CurrentUser.languageOf(acceptLanguage),
+                language = CurrentUser.languageOf(locale),
                 version = ETagUtils.parseIfMatchToVersion(ifMatch),
             )
         return ResponseEntity.ok(status)

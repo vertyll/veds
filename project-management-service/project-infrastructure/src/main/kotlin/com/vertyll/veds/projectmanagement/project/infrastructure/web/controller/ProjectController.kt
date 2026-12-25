@@ -8,7 +8,6 @@ import com.vertyll.veds.projectmanagement.project.application.dto.ProjectSearchP
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectQueryUseCase
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSortField
-import com.vertyll.veds.projectmanagement.project.infrastructure.web.LanguageHeader
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.CreateProjectRequest
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.UpdateProjectRequest
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.security.CurrentUser
@@ -32,6 +31,7 @@ import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.util.Locale
 import java.util.UUID
 
 @RestController
@@ -99,13 +99,13 @@ internal class ProjectController(
     fun getProjectDetails(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
-        @RequestHeader(LanguageHeader.NAME, required = false) acceptLanguage: String?,
+        locale: Locale,
     ): ResponseEntity<ProjectDetailsResponse> {
         val details =
             projectServiceQueries.getProjectDetails(
                 projectId = projectId,
                 actorId = CurrentUser.idOf(jwt),
-                language = CurrentUser.languageOf(acceptLanguage),
+                language = CurrentUser.languageOf(locale),
             )
         return ResponseEntity.ok(details)
     }

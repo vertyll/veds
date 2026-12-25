@@ -1,14 +1,13 @@
 package com.vertyll.veds.translation.application.service.command
 
 import com.vertyll.veds.sharederror.ApiException
-import com.vertyll.veds.sharedtranslation.IcuPatternValidator
+import com.vertyll.veds.translation.application.command.CatalogueEntryCommand
 import com.vertyll.veds.translation.application.command.ClearOverrideCommand
 import com.vertyll.veds.translation.application.command.ImportTranslationsCommand
+import com.vertyll.veds.translation.application.command.ImportedRowCommand
 import com.vertyll.veds.translation.application.command.OverrideTranslationCommand
 import com.vertyll.veds.translation.application.command.RegisterCatalogueCommand
-import com.vertyll.veds.translation.application.dto.ImportReportResponse
-import com.vertyll.veds.translation.application.dto.MissingTranslationResponse
-import com.vertyll.veds.translation.application.dto.RejectedPatternResponse
+import com.vertyll.veds.translation.application.dto.ImportResultResponse
 import com.vertyll.veds.translation.application.dto.TranslationValueResponse
 import com.vertyll.veds.translation.application.mapper.TranslationValueMapper
 import com.vertyll.veds.translation.application.port.inbound.command.TranslationCommandUseCase
@@ -35,25 +34,9 @@ class TranslationCommandService(
         val known = languageRepository.findAll().map { it.tag }.toSet()
         var applied = 0
 
+        requireValidPatterns(command.entries)
         command.entries.forEach { entry ->
-            val existing = keyRepository.findByKey(entry.key)
-
-            val key =
-                if (existing == null) {
-                    TranslationKey(
-                        key = entry.key,
-                        sourceService = command.sourceService,
-                        description = entry.description,
-                    )
-                } else if (existing.sourceService != command.sourceService) {
-                    throw ApiException(
-                        TranslationError.KEY_OWNED_BY_ANOTHER_SERVICE,
-                        mapOf("key" to entry.key, "owner" to existing.sourceService),
-                    )
-                } else {
-                    existing.redeclaredBy(service = command.sourceService, newDescription = entry.description)
-                }
-            keyRepository.save(key)
+            keyRepository.save(keyDeclaredBy(entry = entry, sourceService = command.sourceService))
 
             entry.defaultValues.forEach { (rawTag, value) ->
                 val tag = LanguageTag.of(rawTag)
@@ -64,7 +47,7 @@ class TranslationCommandService(
 
                 val current = valueRepository.find(entry.key, tag)
                 val updated =
-                    current?.withSeededDefault(value)
+                    current?.withSeededDefault(value)?.let { if (entry.locked) it.withoutOverride() else it }
                         ?: TranslationValue.seeded(entry.key, tag, value)
 
                 if (current !== updated) {
@@ -78,20 +61,52 @@ class TranslationCommandService(
         return applied
     }
 
+    // Checked before anything is stored: a service built with an older library would otherwise seed what no one may save.
+    private fun requireValidPatterns(entries: List<CatalogueEntryCommand>) =
+        entries.forEach { entry ->
+            entry.defaultValues.forEach { (rawTag, value) ->
+                TranslationTextCheck.patternRefusalOf(key = entry.key, tag = LanguageTag.of(rawTag), text = value)?.let { throw it }
+            }
+        }
+
+    private fun keyDeclaredBy(
+        entry: CatalogueEntryCommand,
+        sourceService: String,
+    ): TranslationKey {
+        val existing =
+            keyRepository.findByKey(entry.key)
+                ?: return TranslationKey(
+                    key = entry.key,
+                    sourceService = sourceService,
+                    description = entry.description,
+                    locked = entry.locked,
+                )
+        if (existing.sourceService != sourceService) {
+            throw ApiException(
+                TranslationError.KEY_OWNED_BY_ANOTHER_SERVICE,
+                mapOf("key" to entry.key, "owner" to existing.sourceService),
+            )
+        }
+        return existing.redeclaredBy(
+            service = sourceService,
+            newDescription = entry.description,
+            newLocked = entry.locked,
+        )
+    }
+
     override fun override(
         command: OverrideTranslationCommand,
         editor: UUID,
         version: Long?,
     ): TranslationValueResponse {
         val tag = requireKnownLanguage(command.language)
-        requireExistingKey(command.key)
-        validatePattern(command.key, tag, command.value)
+        requireUnlocked(requireExistingKey(command.key))
 
         val current =
             valueRepository.find(command.key, tag)
                 ?: TranslationValue(key = command.key, language = tag)
 
-        requireSameArguments(key = command.key, tag = tag, defaultValue = current.defaultValue, newValue = command.value)
+        TranslationTextCheck.refusalOf(current = current, text = command.value)?.let { throw it }
 
         VersionGuard.requireMatch(currentVersion = current.version, expectedVersion = version) {
             ApiException(TranslationError.VERSION_MISMATCH)
@@ -106,6 +121,7 @@ class TranslationCommandService(
         editor: UUID,
     ): TranslationValueResponse {
         val tag = requireKnownLanguage(command.language)
+        requireUnlocked(requireExistingKey(command.key))
         val current =
             valueRepository.find(command.key, tag)
                 ?: throw ApiException(
@@ -116,72 +132,40 @@ class TranslationCommandService(
         return TranslationValueMapper.toResponse(valueRepository.save(current.overrideCleared(editor)))
     }
 
-    override fun import(command: ImportTranslationsCommand): ImportReportResponse {
-        val knownLanguages = languageRepository.findAll().map { it.tag }.toSet()
-        val knownKeys = keyRepository.findAll().map { it.key }.toSet()
-
-        val unknownKeys = mutableSetOf<String>()
-        val unknownLanguages = mutableSetOf<String>()
-        val rejected = mutableListOf<RejectedPatternResponse>()
-        var applied = 0
-
-        command.entries.forEach { row ->
-            if (row.key !in knownKeys) {
-                unknownKeys += row.key
-                return@forEach
-            }
-            val tag = LanguageTag.parse(row.language)
-            if (tag == null || tag !in knownLanguages) {
-                unknownLanguages += row.language
-                return@forEach
-            }
-            val failure = IcuPatternValidator.validate(language = tag.value, pattern = row.value)
-            if (failure != null) {
-                rejected += RejectedPatternResponse(key = row.key, language = tag.value, reason = failure)
-                return@forEach
-            }
-
-            val current = valueRepository.find(row.key, tag) ?: TranslationValue(key = row.key, language = tag)
-            val argumentDrift = argumentDrift(tag = tag, defaultValue = current.defaultValue, newValue = row.value)
-            if (argumentDrift != null) {
-                rejected += RejectedPatternResponse(key = row.key, language = tag.value, reason = argumentDrift)
-                return@forEach
-            }
-            valueRepository.save(current.overriddenBy(command.importedBy, row.value))
-            applied++
+    override fun import(command: ImportTranslationsCommand): ImportResultResponse {
+        val catalogue = catalogueOf(command.rows)
+        val rejections = TranslationImportCheck(catalogue).rejectionsOf(command.rows)
+        if (rejections.isNotEmpty()) {
+            logger.info("Import refused: {} errors", rejections.size)
+            throw ApiException(
+                TranslationError.IMPORT_REJECTED,
+                mapOf("count" to rejections.size, "rejections" to rejections),
+            )
         }
 
-        logger.info(
-            "Import applied {} rows, skipped {} unknown keys, {} unknown languages, {} bad patterns",
-            applied,
-            unknownKeys.size,
-            unknownLanguages.size,
-            rejected.size,
+        val changes = command.rows.map { catalogue.changesIn(it) }.filter { it.isNotEmpty() }
+        valueRepository.saveAll(
+            changes.flatten().map { (current, text) ->
+                if (text == current.defaultValue) {
+                    current.overrideCleared(command.importedBy)
+                } else {
+                    current.overriddenBy(command.importedBy, text)
+                }
+            },
         )
-
-        return ImportReportResponse(
-            applied = applied,
-            skippedUnknownKeys = unknownKeys.sorted(),
-            skippedUnknownLanguages = unknownLanguages.sorted(),
-            rejectedPatterns = rejected,
-            missingAfterImport = missingAfterImport(knownKeys, knownLanguages),
-        )
+        val result = ImportResultResponse(updated = changes.size, unchanged = command.rows.size - changes.size)
+        logger.info("Import updated {} keys, {} unchanged", result.updated, result.unchanged)
+        return result
     }
 
-    private fun missingAfterImport(
-        knownKeys: Set<String>,
-        knownLanguages: Set<LanguageTag>,
-    ): List<MissingTranslationResponse> =
-        knownKeys
-            .sorted()
-            .flatMap { key ->
-                knownLanguages
-                    .asSequence()
-                    .sortedBy { it.value }
-                    .filter { valueRepository.find(key, it)?.effectiveValue.isNullOrBlank() }
-                    .map { MissingTranslationResponse(key = key, language = it.value) }
-                    .toList()
-            }
+    private fun catalogueOf(rows: List<ImportedRowCommand>): ImportedCatalogue {
+        val named = rows.map { it.key }.toSet()
+        return ImportedCatalogue(
+            keys = keyRepository.findAll().filter { it.key in named }.associateBy { it.key },
+            values = valueRepository.findAllForKeys(named).associateBy { it.key to it.language },
+            languages = languageRepository.findAll().map { it.tag },
+        )
+    }
 
     private fun requireKnownLanguage(raw: String): LanguageTag {
         val tag =
@@ -192,51 +176,13 @@ class TranslationCommandService(
         return tag
     }
 
+    private fun requireUnlocked(key: TranslationKey) {
+        if (key.locked) {
+            throw ApiException(TranslationError.KEY_LOCKED, mapOf("key" to key.key))
+        }
+    }
+
     private fun requireExistingKey(key: String): TranslationKey =
         keyRepository.findByKey(key)
             ?: throw ApiException(TranslationError.KEY_NOT_FOUND, mapOf("key" to key))
-
-    private fun argumentDrift(
-        tag: LanguageTag,
-        defaultValue: String?,
-        newValue: String,
-    ): String? {
-        val expected = defaultValue?.let { IcuPatternValidator.argumentsOf(language = tag.value, pattern = it) } ?: return null
-        val actual = IcuPatternValidator.argumentsOf(language = tag.value, pattern = newValue)
-        if (expected == actual) return null
-
-        val missing = expected - actual
-        val unexpected = actual - expected
-        return listOfNotNull(
-            missing.takeIf { it.isNotEmpty() }?.let { "missing " + it.sorted().joinToString(", ") },
-            unexpected.takeIf { it.isNotEmpty() }?.let { "unexpected " + it.sorted().joinToString(", ") },
-        ).joinToString("; ")
-    }
-
-    private fun requireSameArguments(
-        key: String,
-        tag: LanguageTag,
-        defaultValue: String?,
-        newValue: String,
-    ) {
-        val drift = argumentDrift(tag, defaultValue, newValue) ?: return
-        throw ApiException(
-            TranslationError.UNKNOWN_ARGUMENTS,
-            mapOf("key" to key, LANGUAGE_PARAM to tag.value, "reason" to drift),
-        )
-    }
-
-    private fun validatePattern(
-        key: String,
-        tag: LanguageTag,
-        value: String,
-    ) {
-        val failure = IcuPatternValidator.validate(language = tag.value, pattern = value)
-        if (failure != null) {
-            throw ApiException(
-                TranslationError.INVALID_ICU_PATTERN,
-                mapOf("key" to key, LANGUAGE_PARAM to tag.value, "reason" to failure),
-            )
-        }
-    }
 }

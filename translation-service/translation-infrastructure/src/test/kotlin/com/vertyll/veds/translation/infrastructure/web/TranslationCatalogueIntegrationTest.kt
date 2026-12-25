@@ -33,12 +33,23 @@ internal class TranslationCatalogueIntegrationTest(
             .andExpect(header().exists(HttpHeaders.ETAG))
             .andExpect(jsonPath("$.language").value("pl"))
             .andExpect(jsonPath("$.entries['common.access_denied']").value("Nie masz uprawnień do tej operacji."))
-            .andExpect(jsonPath("$.entries['translation.export.column.key']").value("Klucz"))
+            .andExpect(jsonPath("$.entries['translation.import.malformed']").value("Nie udało się odczytać pliku."))
 
         mockMvc
             .perform(get("/translations/{language}", "en"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.entries['common.access_denied']").value("You are not allowed to perform this action."))
+    }
+
+    @Test
+    fun `the texts of the web interface are served with the rest, in each language`() {
+        mockMvc
+            .perform(get("/translations/{language}", "pl"))
+            .andExpect(jsonPath("$.entries['interface.basic.save']").value("Zapisz"))
+
+        mockMvc
+            .perform(get("/translations/{language}", "en"))
+            .andExpect(jsonPath("$.entries['interface.basic.save']").value("Save"))
     }
 
     @Test

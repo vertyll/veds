@@ -28,6 +28,9 @@ data class TranslationValue(
     fun withSeededDefault(value: String): TranslationValue =
         if (defaultValue == value) this else copy(defaultValue = value, updatedAt = Instant.now())
 
+    /** Without the administrator's wording, which a key declared locked since then no longer has. */
+    fun withoutOverride(): TranslationValue = if (overrideValue == null) this else copy(overrideValue = null, updatedAt = Instant.now())
+
     fun overriddenBy(
         editor: UUID,
         value: String,

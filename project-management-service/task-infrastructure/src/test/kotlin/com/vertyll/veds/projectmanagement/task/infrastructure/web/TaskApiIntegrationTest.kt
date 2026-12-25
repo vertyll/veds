@@ -79,7 +79,7 @@ internal class TaskApiIntegrationTest(
         val taskId = createTask().id()
 
         mockMvc
-            .perform(get("/tasks/{id}", taskId).with(owner()).header(LANGUAGE_HEADER, "en"))
+            .perform(get("/tasks/{id}", taskId).with(owner()).header(HttpHeaders.ACCEPT_LANGUAGE, "en"))
             .andExpect(status().isOk)
             .andExpect(header().exists(HttpHeaders.ETAG))
             .andExpect(jsonPath("$.task.name").value("Ship it"))
@@ -95,7 +95,10 @@ internal class TaskApiIntegrationTest(
 
         mockMvc
             .perform(
-                get("/tasks/project/{projectId}", projectId).with(owner()).header(LANGUAGE_HEADER, "en").param("searchTerm", "Findable"),
+                get("/tasks/project/{projectId}", projectId)
+                    .with(owner())
+                    .header(HttpHeaders.ACCEPT_LANGUAGE, "en")
+                    .param("searchTerm", "Findable"),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.items[0].name").value("Findable"))
         mockMvc
@@ -103,7 +106,7 @@ internal class TaskApiIntegrationTest(
                 get(
                     "/tasks/project/{projectId}",
                     projectId,
-                ).with(owner()).header(LANGUAGE_HEADER, "en").param("searchTerm", "Nothing like it"),
+                ).with(owner()).header(HttpHeaders.ACCEPT_LANGUAGE, "en").param("searchTerm", "Nothing like it"),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.items").isEmpty)
     }
@@ -115,7 +118,10 @@ internal class TaskApiIntegrationTest(
 
         mockMvc
             .perform(
-                get("/tasks/project/{projectId}", projectId).with(owner()).header(LANGUAGE_HEADER, "en").param("searchTerm", searchTerm),
+                get("/tasks/project/{projectId}", projectId)
+                    .with(owner())
+                    .header(HttpHeaders.ACCEPT_LANGUAGE, "en")
+                    .param("searchTerm", searchTerm),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.items[0].name").value("Numbered"))
     }
@@ -126,7 +132,7 @@ internal class TaskApiIntegrationTest(
         val tag =
             mockMvc
                 .perform(
-                    get("/tasks/{id}", taskId).with(owner()).header(LANGUAGE_HEADER, "en"),
+                    get("/tasks/{id}", taskId).with(owner()).header(HttpHeaders.ACCEPT_LANGUAGE, "en"),
                 ).andReturn()
                 .response
                 .getHeader(HttpHeaders.ETAG)
@@ -160,7 +166,7 @@ internal class TaskApiIntegrationTest(
             .andExpect(status().is2xxSuccessful)
 
         mockMvc
-            .perform(get("/tasks/{id}", taskId).with(owner()).header(LANGUAGE_HEADER, "en"))
+            .perform(get("/tasks/{id}", taskId).with(owner()).header(HttpHeaders.ACCEPT_LANGUAGE, "en"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.task.statusId").doesNotExist())
             .andExpect(jsonPath("$.task.categoryIds").isEmpty)
@@ -186,7 +192,7 @@ internal class TaskApiIntegrationTest(
         mockMvc.perform(delete("/tasks/{id}", taskId).with(owner())).andExpect(status().isOk)
 
         mockMvc
-            .perform(get("/tasks/project/{projectId}", projectId).with(owner()).header(LANGUAGE_HEADER, "en"))
+            .perform(get("/tasks/project/{projectId}", projectId).with(owner()).header(HttpHeaders.ACCEPT_LANGUAGE, "en"))
             .andExpect(jsonPath("$.items").isEmpty)
         assertTrue(TaskKafkaTopics.TASK_ARCHIVED in outbox.findAll().map { it.topic })
     }
@@ -285,6 +291,5 @@ internal class TaskApiIntegrationTest(
 
     private companion object {
         const val ROLE = "PROJECT_OWNER"
-        const val LANGUAGE_HEADER = "X-Lang"
     }
 }

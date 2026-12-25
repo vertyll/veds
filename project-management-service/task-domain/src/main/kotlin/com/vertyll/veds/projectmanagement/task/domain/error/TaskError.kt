@@ -38,7 +38,5 @@ enum class TaskError(
     INVALID_WORK_LOG_VISIBILITY("task.work_log.invalid_visibility", ErrorKind.INVALID),
 
     VERSION_MISMATCH("common.version_mismatch", ErrorKind.PRECONDITION_FAILED),
-    LANGUAGE_NOT_SUPPLIED("common.language_not_supplied", ErrorKind.INVALID),
-    LANGUAGE_NOT_SUPPORTED("common.language_not_supported", ErrorKind.INVALID),
     TOKEN_CLAIM_MISSING("common.token_claim_missing", ErrorKind.ACCESS_DENIED),
 }

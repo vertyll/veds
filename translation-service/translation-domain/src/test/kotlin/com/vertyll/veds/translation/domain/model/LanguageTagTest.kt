@@ -19,13 +19,8 @@ class LanguageTagTest {
     }
 
     @Test
-    fun `parse takes the first tag of an Accept-Language style list`() {
-        assertEquals("en", LanguageTag.parse("en,pl;q=0.8")?.value)
-    }
-
-    @Test
     fun `parse returns null rather than throwing on rubbish`() {
         assertNull(LanguageTag.parse("???"))
-        assertNull(LanguageTag.parse(null))
+        assertNull(LanguageTag.parse("en,pl;q=0.8"))
     }
 }

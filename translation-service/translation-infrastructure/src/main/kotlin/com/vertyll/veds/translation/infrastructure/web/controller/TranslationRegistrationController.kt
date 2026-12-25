@@ -37,6 +37,7 @@ internal class TranslationRegistrationController(
                                 key = entry.key,
                                 description = entry.description,
                                 defaultValues = entry.defaultValues,
+                                locked = entry.locked,
                             )
                         },
                 ),

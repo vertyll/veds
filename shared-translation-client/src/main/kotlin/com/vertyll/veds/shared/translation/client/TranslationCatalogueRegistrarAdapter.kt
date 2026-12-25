@@ -38,6 +38,7 @@ class TranslationCatalogueRegistrarAdapter(
                                 key = definition.key,
                                 description = definition.description,
                                 defaultValues = definition.defaultValues,
+                                locked = definition.locked,
                             )
                         },
                 ),
@@ -54,5 +55,6 @@ class TranslationCatalogueRegistrarAdapter(
         val key: String,
         val description: String?,
         val defaultValues: Map<String, String>,
+        val locked: Boolean,
     )
 }

@@ -39,14 +39,12 @@ internal class ApplicationBeansConfig {
         transactions: TransactionalUseCaseFactory,
         keyRepository: TranslationKeyRepository,
         valueRepository: TranslationValueRepository,
-        languageRepository: LanguageRepository,
     ): TranslationExportUseCase =
         transactions.wrap(
             TranslationExportUseCase::class.java,
             TranslationExportService(
                 keyRepository,
                 valueRepository,
-                languageRepository,
             ),
             ALL_METHODS,
         )

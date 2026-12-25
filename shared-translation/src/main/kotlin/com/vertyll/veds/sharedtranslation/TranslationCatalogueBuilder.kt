@@ -10,10 +10,11 @@ class TranslationCatalogueBuilder(
     private val definitions = mutableListOf<TranslationKeyDefinition>()
     private val declared = mutableSetOf<String>()
 
-    /** Declares the translation key [key]. */
+    /** Declares the translation key [key]; nobody may reword a [locked] one. */
     fun key(
         key: String,
         description: String? = null,
+        locked: Boolean = false,
         block: TranslationValuesBuilder.() -> Unit,
     ) {
         require(declared.add(key)) { "duplicate translation key '$key' in $sourceService" }
@@ -27,6 +28,7 @@ class TranslationCatalogueBuilder(
                 key = key,
                 defaultValues = values,
                 description = description,
+                locked = locked,
             )
     }
 

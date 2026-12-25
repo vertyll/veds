@@ -16,10 +16,5 @@ value class LanguageTag(
         private val PATTERN = Regex("^[a-z]{2,3}(-[a-z0-9]{2,8})*$")
 
         fun of(raw: String): LanguageTag = LanguageTag(raw.trim().lowercase())
-
-        fun parse(raw: String?): LanguageTag? {
-            val candidate = raw?.substringBefore(',')?.trim()?.lowercase() ?: return null
-            return if (PATTERN.matches(candidate)) LanguageTag(candidate) else null
-        }
     }
 }

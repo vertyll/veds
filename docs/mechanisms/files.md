@@ -54,8 +54,7 @@ the bucket are in [infra/garage](../../infra/garage/README.md#cors-is-required).
 
 Two interceptors are scoped to the application's own API for the same reason: `withCredentials`
 would leak the session cookie to a third-party origin (and a CORS response cannot both allow credentials and use a
-wildcard origin), and a custom `X-Lang` header would be added to the preflight for a header the store has no reason to
-allow.
+wildcard origin), and the store has no use for the reader's language in `Accept-Language`.
 
 ## Local storage: Garage
 

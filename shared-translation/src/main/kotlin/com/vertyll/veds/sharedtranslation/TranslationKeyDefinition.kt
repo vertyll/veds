@@ -9,11 +9,14 @@ package com.vertyll.veds.sharedtranslation
  *           edit — the two are separate columns precisely so that a redeployment
  *           cannot undo somebody's correction.
  * @property description what the text is for, shown to whoever translates it.
+ * @property locked whether nobody may reword it, not even an administrator: a text
+ *           that changes only with the code, such as the terms of service.
  */
 data class TranslationKeyDefinition(
     val key: String,
     val defaultValues: Map<String, String>,
     val description: String? = null,
+    val locked: Boolean = false,
 ) {
     init {
         require(key.isNotBlank()) { "translation key must not be blank" }

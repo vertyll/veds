@@ -17,10 +17,6 @@ internal class TranslationCatalogueConfig {
                 pl("Ktoś zmienił te dane w międzyczasie. Odśwież i spróbuj ponownie.")
                 en("Somebody changed this in the meantime. Refresh and try again.")
             }
-            key("common.language_not_supplied") {
-                pl("Nie podano języka.")
-                en("No language was supplied.")
-            }
             key("common.language_not_supported") {
                 pl("Język {language} nie jest obsługiwany.")
                 en("Language {language} is not supported.")
@@ -61,6 +57,10 @@ internal class TranslationCatalogueConfig {
                 pl("Klucz należy do usługi {owner}.")
                 en("This key belongs to {owner}.")
             }
+            key("translation.key.locked") {
+                pl("Tekstu {key} nie można zmienić.")
+                en("The text {key} cannot be changed.")
+            }
             key("translation.language.not_found") {
                 pl("Nie znaleziono języka {language}.")
                 en("Language {language} not found.")
@@ -74,12 +74,27 @@ internal class TranslationCatalogueConfig {
                 en("Invalid ICU pattern: {reason}")
             }
             key("translation.value.unknown_arguments") {
-                pl("Wzorzec musi używać tych samych zmiennych co wartość domyślna: {reason}")
-                en("The pattern must use the same arguments as the shipped default: {reason}")
+                pl("Nieznane parametry: {reason}.")
+                en("Unknown placeholders: {reason}.")
             }
             key("translation.import.malformed") {
                 pl("Nie udało się odczytać pliku.")
                 en("The file could not be read.")
+            }
+            key("translation.import.wrong_columns") {
+                pl("Pierwszy wiersz arkusza musi zawierać kolumny: {expected}.")
+                en("The first row of the sheet must contain the columns: {expected}.")
+            }
+            key("translation.import.duplicate_key") {
+                pl("Ten klucz jest w pliku więcej niż raz.")
+                en("This key is in the file more than once.")
+            }
+            key("translation.import.rejected") {
+                pl(
+                    "Nic nie zaimportowano: plik ma {count, plural, one{# błąd} few{# błędy} " +
+                        "many{# błędów} other{# błędu}}.",
+                )
+                en("Nothing was imported: the file has {count, plural, one{# error} other{# errors}}.")
             }
             key("validation.translation.value_required") {
                 pl("Treść tłumaczenia jest wymagana.")
@@ -100,18 +115,6 @@ internal class TranslationCatalogueConfig {
             key("validation.translation.default_values_required") {
                 pl("Brak wartości domyślnych.")
                 en("No default values were supplied.")
-            }
-            key("translation.export.column.key") {
-                pl("Klucz")
-                en("Key")
-            }
-            key("translation.export.column.source_service") {
-                pl("Usługa")
-                en("Service")
-            }
-            key("translation.export.column.description") {
-                pl(DESCRIPTION_PL)
-                en(DESCRIPTION_EN)
             }
             key("admin.tabs.roles") {
                 pl("Role")
@@ -204,27 +207,6 @@ internal class TranslationCatalogueConfig {
             key("admin.translations.import") {
                 pl("Import XLSX")
                 en("Import XLSX")
-            }
-            key("admin.translations.import_applied") {
-                pl(
-                    "{count, plural, one{Zastosowano # wiersz} few{Zastosowano # wiersze} " +
-                        "many{Zastosowano # wierszy} other{Zastosowano # wiersza}}",
-                )
-                en("{count, plural, one{Applied # row} other{Applied # rows}}")
-            }
-            key("admin.translations.import_unknown_keys") {
-                pl(
-                    "{count, plural, one{Pominięto # nieznany klucz} few{Pominięto # nieznane klucze} " +
-                        "many{Pominięto # nieznanych kluczy} other{Pominięto # nieznanego klucza}}",
-                )
-                en("{count, plural, one{Skipped # unknown key} other{Skipped # unknown keys}}")
-            }
-            key("admin.translations.import_rejected") {
-                pl(
-                    "{count, plural, one{Odrzucono # wzorzec ICU} few{Odrzucono # wzorce ICU} " +
-                        "many{Odrzucono # wzorców ICU} other{Odrzucono # wzorca ICU}}",
-                )
-                en("{count, plural, one{Rejected # ICU pattern} other{Rejected # ICU patterns}}")
             }
             key("security.two_factor.title") {
                 pl("Weryfikacja dwuetapowa")

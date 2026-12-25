@@ -4,7 +4,7 @@ Three different things get called "translation" in this system, and they work di
 
 | Kind                                       | Owner                      | Storage                                 | Missing value renders as           |
 |--------------------------------------------|----------------------------|-----------------------------------------|------------------------------------|
-| UI copy (errors, labels, validation)       | code declares, admin edits | `translation-service`                   | **the key itself**                 |
+| Interface texts and system messages        | code declares, admin edits | `translation-service`                   | **the key itself**                 |
 | Data labels (project categories, statuses) | the user who typed them    | the owning service                      | the language the author did write  |
 | Mail bodies and subjects                   | code                       | `mail-service` templates, producer code | nothing — English is the only text |
 
@@ -12,17 +12,17 @@ Three different things get called "translation" in this system, and they work di
 
 The split above decides **where** a string becomes readable, and the two halves never mix.
 
-| Track           | Response carries         | Rendered by | Language comes from           |
-|-----------------|--------------------------|-------------|-------------------------------|
-| System messages | a key and its parameters | the client  | whatever the client is set to |
-| Data labels     | finished text            | the server  | `X-Lang` on the request       |
+| Track           | Response carries         | Rendered by | Language comes from              |
+|-----------------|--------------------------|-------------|----------------------------------|
+| System messages | a key and its parameters | the client  | whatever the client is set to    |
+| Data labels     | finished text            | the server  | `Accept-Language` on the request |
 
 A system message is a contract: `{"code": "project.invitation.expired", "params": {}}` names a condition, and the
 condition is the same in every language. Rendering it at the edge means one catalog serves the web client, a future
 mobile client and a support tool alike, and a corrected wording reaches all of them without a redeployment.
 
 A data label has no key — a category is a UUID somebody named — so there is nothing for a client to look up. The server
-resolves it against `X-Lang` and returns `statusName`, already readable.
+resolves it against `Accept-Language` and returns `statusName`, already readable.
 
 > [!WARNING]
 >
@@ -72,6 +72,16 @@ a liability.
 There is no API to create or delete a key. Deleting one would leave the emitting code with nothing to render; creating
 one would produce a key nothing ever asks for.
 
+### Texts nobody edits
+
+A key can be declared `locked`: its text then changes only with the code. The terms of use, the privacy policy and
+their date, `interface.legal.*`, are locked, since their wording goes through a review and a date of its own.
+
+`TranslationKey.override` and dropping an override refuse a locked key for everyone, `ADMIN` included, with `409` and
+`translation.key.locked`; an imported spreadsheet that changes one is refused. The key's
+`locked` flag is part of what the administration API returns, so a client shows the text for reading only. A key locked
+after it was overridden loses the override when its service next registers it.
+
 ## E-mail is written in English
 
 Every message this platform sends reads in English, and the wording lives with the template that
@@ -80,7 +90,7 @@ message to send, and `mail-service` owns how it reads. That is why `mail-request
 template name and its variables, and no subject line.
 
 Localization stops at the screen. The interface — in-app notifications included — is rendered from
-this catalog in whichever language the reader has selected, carried on every request as `X-Lang`.
+this catalog in whichever language the reader has selected, carried on every request as `Accept-Language`.
 An e-mail has no request and no reader present to ask, so it does not try to guess one.
 
 ### Where `common.*` lives
@@ -89,6 +99,14 @@ Declared once, in `translation-service`, not in every service. Registration refu
 deliberately, since two contexts claiming the same message means whichever deploys last silently wins. Every service
 declaring its own `common.version_mismatch`
 would hit exactly that rule, so the platform catalog owns the platform's keys.
+
+### Where `interface.*` lives
+
+The labels, titles and hints of the web interface belong to no bounded context, so no service that emits messages can
+declare them. `translation-service` ships them as a catalog of their own, `interface`, in
+`catalogue/interface/pl.json` and `en.json`: files rather than the DSL, as there are hundreds of them. Both files hold
+the same keys, or the service does not start. The interface holds no text itself, so an administrator can correct every
+word it shows, and a new label is released with this service before the interface that uses it.
 
 ### Registration failure does not stop a service
 
@@ -111,12 +129,26 @@ cannot save a category naming itself in only one of the configured languages.
 ## ICU, and why not `java.text.MessageFormat`
 
 `MessageFormat` has no CLDR plural rules, so Polish `one/few/many/other` — "1 zadanie",
-"3 zadania", "5 zadań" — is not expressible. `shared-translation` uses **ICU4J**, and the front end uses
-`ngx-translate-messageformat-compiler` for the same reason.
+"3 zadania", "5 zadań" — is not expressible. `shared-translation` checks patterns with **ICU4J**, and the front end
+renders them with FormatJS `intl-messageformat` for the same reason.
 
-Patterns are validated twice: when a service declares them (start-up, in the owning service)
-and when an administrator saves one (rejected with a reason). An unbalanced brace in
-`{count, plural, one{…}` does not fail quietly — it throws at render time, in the middle of a page nobody was editing.
+Patterns are validated by one rule, `IcuPatternValidator`, wherever a text enters:
+
+| When                               | On failure                                               |
+|------------------------------------|----------------------------------------------------------|
+| a service declares its catalog     | the service does not start                               |
+| `translation-service` registers it | the registration is refused, and nothing is stored       |
+| an administrator saves a text      | `translation.value.invalid_icu_pattern`, with the reason |
+| a spreadsheet is imported          | nothing is imported, and every error is listed           |
+
+The rule is the syntax and the plural forms. A plural must have every form its language has, `one`, `few`, `many` and
+`other` in Polish, `one` and `other` in English, and no other, so a missing `many` or a misspelled `fwe` is refused;
+`other` alone is enough where the wording does not depend on the number. An unbalanced brace in
+`{count, plural, one{…}` would not fail quietly — it would throw at render time, in the middle of a page nobody was
+editing.
+
+An administrator's text may use only the arguments of the shipped default, as nobody fills in another one; leaving one
+out, or changing their order, is fine. The refusal is `translation.value.unknown_arguments`.
 
 ## The public endpoint
 
@@ -132,11 +164,14 @@ languages actually seeded.
 
 ## The language header
 
-The client states its language in **`X-Lang`**, not `Accept-Language`.
+The client states its language in **`Accept-Language`**, the header HTTP has for it, with the language picked in the
+interface as its value: `pl` or `en`. The Fetch standard lets a script set it, and counts it among the CORS-safelisted
+request headers, so no header of our own is needed.
 
-`Accept-Language` is a forbidden header name in the Fetch standard, so a browser refuses to let JavaScript set it — an
-application can only ever send the browser's locale that way, never the language the user actually picked in the
-interface. A custom header is the only way to carry a deliberate choice.
+Each service that resolves text narrows the header to the languages it has with an `AcceptHeaderLocaleResolver`, and a
+controller takes the result as its `Locale`. A request without the header, or with languages none of which is
+supported, is answered in the default language, Polish. A client without an interface, such as `curl` or a script, is
+served the same way.
 
 ## Key naming
 
@@ -147,6 +182,7 @@ Every key is prefixed with the context that owns it:
 | `common.*`               | platform (translation-service) | `common.version_mismatch`            |
 | `<context>.*`            | that bounded context           | `project.invitation.expired`         |
 | `validation.<context>.*` | that bounded context           | `validation.iam.password_complexity` |
+| `interface.*`            | the web interface              | `interface.basic.save`               |
 
 The prefix is what makes ownership explicit rather than accidental. An unprefixed `validation.email_required` is a key
 two contexts will both reach for, and registration refuses the second one — so whichever deploys first claims it and the
@@ -193,30 +229,16 @@ Angular offers two unrelated ways to translate, and only one of them can read a 
 `@angular/localize` compiles messages into the bundle, so the catalog is frozen at build time and an administrator's
 correction would never reach anybody. The front end uses `ngx-translate` for that reason alone, and pays for it by
 having to add ICU back. Its default parser substitutes `{{param}}` and does nothing else — no plural rules, no
-select — so `ngx-translate-messageformat-compiler` is registered as the `TranslateCompiler`. Without it Polish
+select — so a compiler over FormatJS
+`intl-messageformat` is registered as the `TranslateCompiler`. Without it Polish
 `few`/`many` do not work on the client and every plural collapses to one form.
 
-`BackendCatalogueLoader` merges two sources into the catalog `ngx-translate` holds:
+The front end's loader makes one request, `GET /translations/{language}`, and gets every text it shows: its own labels
+under `interface.*`, and every key a service can put in a response. It ships no text of its own, so while the
+translations cannot be loaded there is nothing to render: the page says so in both languages and offers to try again.
 
-```typescript
-forkJoin({
-  ui: this.http.get<Catalogue>(`./i18n/${language}.json`),
-  backend: this.http.get<BackendCatalogue>(`${environment.apiUrl}/translations/${language}`),
-})
-```
-
-The static file carries interface copy that no back-end service knows about — button labels, page titles, form
-captions. `GET /translations/{language}` carries every key a service can put in a response. Both are needed: drop the
-static file and the interface loses its labels, drop the request and **every** back-end key renders as itself, which is
-what a user sees as `project.invitation.expired` in a toast.
-
-The back end wins on a collision, because it owns the keys it declares. A failed request falls back to an empty
-catalog rather than an error, so `translation-service` being briefly unreachable costs the back-end messages, not the
-whole interface.
-
-Both catalogs are ICU, single brace. `{{param}}` is `ngx-translate`'s own interpolation syntax and the compiler does
-not read it — under ICU `{{count}}` renders as `{5}`, braces included. One dialect across both sources is what keeps
-that from being a per-key accident.
+The catalog is ICU, single brace. `{{param}}` is `ngx-translate`'s own interpolation syntax and the compiler does
+not read it — under ICU `{{count}}` renders as `{5}`, braces included.
 
 > [!NOTE]
 >
@@ -233,27 +255,39 @@ would be the wrong shape.
 - keys are listed with both columns and the languages they still lack
 - an override can be dropped, reverting to what the owning service ships, without the editor needing to know the
   original text
+- a locked key can be read, not changed
 - `updated_by` is recorded on every override
 
 ### Spreadsheet import and export
 
-`GET /admin/translations/export` produces an `.xlsx` with a fixed, positional layout: key, source service, description,
-then one column per language.
+`GET /admin/translations/export` produces an `.xlsx` with a row per key and the columns `key`, `service`,
+`description`, then one column per language, headed by its tag.
 
-**Read by position, not by header text.** The headers are themselves translated, so a file exported in Polish and
-re-imported would not match headers looked up in English. Positional reading also means the file survives a translator
-renaming a heading.
+**The headers are fixed, and never translated.** An import checks them before anything else, so a file exported by a
+Polish reader is the same as one exported by an English reader. A file with other columns is refused with
+`translation.import.wrong_columns`, which names those it must have. The service and the description are there for the
+translator, and an import does not read them.
 
-Headers are resolved **on the server**, in the language from `X-Lang`, because the file is produced there — sending raw
-keys would put `translation.export.column.key` in a column heading. The language columns are headed by each language's
-own display name, which needs no translation and cannot go missing.
+**An import takes all of the file or nothing.** Every row is checked first. When anything is wrong the answer is `400`
+with `translation.import.rejected`, and its `params` list every error at once, so the file is corrected once:
 
-A blank cell is skipped, not imported as an empty string: leaving a cell alone means
-"unchanged", not "clear this translation".
+```json
+{
+  "count": 1,
+  "rejections": [
+    { "row": 57, "key": "project.not_found", "language": "pl",
+      "code": "validation.translation.value_required", "params": {} }
+  ]
+}
+```
+
+`row` is the number the spreadsheet shows, and `language` is `null` when the error concerns the whole row: a key that
+does not exist, as both keys and languages are owned by code, or one that is in the file twice.
+
+A text left as the catalog has it is not checked and changes nothing, a missing translation left blank included, so an
+exported file can always be imported. A blank cell in place of a text is an error, and a text equal to the shipped
+default drops the override. A key that is not in the file keeps its texts. The answer to an import that was taken counts
+the keys, `updated` and `unchanged`.
 
 `SXSSFWorkbook` rather than `XSSFWorkbook`, since a few thousand keys times a handful of languages is a large sheet and
 the streaming writer keeps only a window of rows in memory.
-
-Import reports rather than fails: a spreadsheet of a few thousand rows with three bad ones applies the rest and names
-what was skipped. Rejecting the file wholesale would mean a translator fixing one cell and re-uploading everything. Rows
-for unknown keys and unknown languages are reported, never created — both sets are owned by code.

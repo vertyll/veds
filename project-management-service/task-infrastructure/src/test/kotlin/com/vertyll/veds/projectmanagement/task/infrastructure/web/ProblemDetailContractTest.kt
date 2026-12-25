@@ -24,7 +24,7 @@ internal class ProblemDetailContractTest(
     @Test
     fun `a refusal is an RFC 9457 problem document naming the catalogue key`() {
         mockMvc
-            .perform(get("/tasks/{id}", UUID.randomUUID()).header(LANGUAGE_HEADER, "pl").with(caller()))
+            .perform(get("/tasks/{id}", UUID.randomUUID()).header(HttpHeaders.ACCEPT_LANGUAGE, "pl").with(caller()))
             .andExpect(status().isNotFound)
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
             .andExpect(jsonPath("$.type").value("urn:veds:error:task.not_found"))
@@ -66,7 +66,7 @@ internal class ProblemDetailContractTest(
     @Test
     fun `an unauthenticated caller is refused in the same shape`() {
         mockMvc
-            .perform(get("/tasks/{id}", UUID.randomUUID()).header(LANGUAGE_HEADER, "pl"))
+            .perform(get("/tasks/{id}", UUID.randomUUID()).header(HttpHeaders.ACCEPT_LANGUAGE, "pl"))
             .andExpect(status().isUnauthorized)
             .andExpect(header().exists(HttpHeaders.WWW_AUTHENTICATE))
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
@@ -78,7 +78,7 @@ internal class ProblemDetailContractTest(
     @Test
     fun `a path nothing serves is a 404, not a 500`() {
         mockMvc
-            .perform(get("/tasks/no-such-endpoint/at-all").header(LANGUAGE_HEADER, "pl").with(caller()))
+            .perform(get("/tasks/no-such-endpoint/at-all").header(HttpHeaders.ACCEPT_LANGUAGE, "pl").with(caller()))
             .andExpect(status().isNotFound)
     }
 
@@ -103,9 +103,5 @@ internal class ProblemDetailContractTest(
             .andExpect(jsonPath("$.data").doesNotExist())
             .andExpect(jsonPath("$.message").doesNotExist())
             .andExpect(jsonPath("$.timestamp").doesNotExist())
-    }
-
-    private companion object {
-        private const val LANGUAGE_HEADER = "X-Lang"
     }
 }

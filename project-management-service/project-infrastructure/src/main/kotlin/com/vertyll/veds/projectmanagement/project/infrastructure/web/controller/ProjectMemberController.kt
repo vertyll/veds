@@ -3,7 +3,6 @@ package com.vertyll.veds.projectmanagement.project.infrastructure.web.controller
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectMemberResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectMembershipCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectMembershipQueryUseCase
-import com.vertyll.veds.projectmanagement.project.infrastructure.web.LanguageHeader
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.UpdateMemberRoleRequest
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
@@ -23,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import java.util.Locale
 import java.util.UUID
 
 @RestController
@@ -38,13 +38,13 @@ internal class ProjectMemberController(
     fun getMembers(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
-        @RequestHeader(LanguageHeader.NAME, required = false) acceptLanguage: String?,
+        locale: Locale,
     ): ResponseEntity<List<ProjectMemberResponse>> {
         val members =
             membershipServiceQueries.getMembers(
                 projectId = projectId,
                 actorId = CurrentUser.idOf(jwt),
-                language = CurrentUser.languageOf(acceptLanguage),
+                language = CurrentUser.languageOf(locale),
             )
         return ResponseEntity.ok(members)
     }
@@ -69,7 +69,7 @@ internal class ProjectMemberController(
         @PathVariable memberId: UUID,
         @Valid @RequestBody
         request: UpdateMemberRoleRequest,
-        @RequestHeader(LanguageHeader.NAME, required = false) acceptLanguage: String?,
+        locale: Locale,
         @RequestHeader(HttpHeaders.IF_MATCH, required = false) ifMatch: String?,
     ): ResponseEntity<ProjectMemberResponse> {
         val member =
@@ -78,7 +78,7 @@ internal class ProjectMemberController(
                 memberId = memberId,
                 command = request.toCommand(),
                 actorId = CurrentUser.idOf(jwt),
-                language = CurrentUser.languageOf(acceptLanguage),
+                language = CurrentUser.languageOf(locale),
                 version = ETagUtils.parseIfMatchToVersion(ifMatch),
             )
         return ResponseEntity.ok(member)

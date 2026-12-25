@@ -43,6 +43,7 @@ internal class OwnCatalogueRegistrationRunner(
                         key = definition.key,
                         description = definition.description,
                         defaultValues = definition.defaultValues,
+                        locked = definition.locked,
                     )
                 },
         )

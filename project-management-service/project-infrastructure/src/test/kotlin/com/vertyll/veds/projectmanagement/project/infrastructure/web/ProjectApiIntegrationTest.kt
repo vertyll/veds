@@ -4,6 +4,7 @@ import com.jayway.jsonpath.JsonPath
 import com.vertyll.veds.projectmanagement.project.infrastructure.IntegrationTestBase
 import org.junit.jupiter.api.Test
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.test.web.servlet.MockMvc
@@ -23,7 +24,7 @@ internal class ProjectApiIntegrationTest(
 ) : IntegrationTestBase() {
     private val ownerId = UUID.randomUUID()
 
-    private fun MockHttpServletRequestBuilder.asOwner() =
+    private fun MockHttpServletRequestBuilder.signedInAsOwner() =
         with(
             jwt().jwt { token ->
                 token
@@ -32,7 +33,9 @@ internal class ProjectApiIntegrationTest(
                     .claim("given_name", "Ada")
                     .claim("family_name", "Lovelace")
             },
-        ).header(LANGUAGE_HEADER, "en")
+        )
+
+    private fun MockHttpServletRequestBuilder.asOwner() = signedInAsOwner().header(HttpHeaders.ACCEPT_LANGUAGE, "en")
 
     private fun MockHttpServletRequestBuilder.asStranger() =
         with(
@@ -43,7 +46,7 @@ internal class ProjectApiIntegrationTest(
                     .claim("given_name", "Sam")
                     .claim("family_name", "Stranger")
             },
-        ).header(LANGUAGE_HEADER, "en")
+        ).header(HttpHeaders.ACCEPT_LANGUAGE, "en")
 
     private fun MockHttpServletRequestBuilder.json(body: String) = contentType(MediaType.APPLICATION_JSON).content(body)
 
@@ -149,6 +152,20 @@ internal class ProjectApiIntegrationTest(
     }
 
     @Test
+    fun `a name is read in the language the request prefers, and in the first supported one when it names none`() {
+        val projectId = aProject()
+        createdId(post("/projects/{id}/categories", projectId).asOwner().json(labelled("#ff0000")))
+
+        mapOf("pl;q=0.5, en-US" to "Label", "de, pl;q=0.5" to "Etykieta", "de" to "Etykieta", null to "Etykieta")
+            .forEach { (acceptLanguage, name) ->
+                val request = get("/projects/{id}/categories", projectId).signedInAsOwner()
+                acceptLanguage?.let { request.header(HttpHeaders.ACCEPT_LANGUAGE, it) }
+
+                mockMvc.perform(request).andExpect(status().isOk).andExpect(jsonPath("$[0].name").value(name))
+            }
+    }
+
+    @Test
     fun `a status is added, changed, listed and removed`() {
         val projectId = aProject()
 
@@ -222,9 +239,5 @@ internal class ProjectApiIntegrationTest(
             .perform(get("/projects/{id}/users/me/permissions", projectId).asOwner())
             .andExpect(status().isOk)
             .andExpect(jsonPath("$").isNotEmpty)
-    }
-
-    private companion object {
-        const val LANGUAGE_HEADER = "X-Lang"
     }
 }

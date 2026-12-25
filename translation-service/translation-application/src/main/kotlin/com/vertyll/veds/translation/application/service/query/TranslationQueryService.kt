@@ -95,6 +95,7 @@ class TranslationQueryService(
             key = key.key,
             sourceService = key.sourceService,
             description = key.description,
+            locked = key.locked,
             values = values.sortedBy { it.language.value }.map(TranslationValueMapper::toResponse),
             missingLanguages = (allLanguages - covered).map { it.value }.sorted(),
             createdAt = key.createdAt,

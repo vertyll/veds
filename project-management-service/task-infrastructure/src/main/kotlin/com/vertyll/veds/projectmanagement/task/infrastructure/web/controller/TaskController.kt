@@ -12,7 +12,6 @@ import com.vertyll.veds.projectmanagement.task.domain.model.TaskPermission
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskSortField
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
-import com.vertyll.veds.projectmanagement.task.infrastructure.web.LanguageHeader
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.BatchDeleteTasksRequest
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.ChangeTaskAssigneesRequest
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.ChangeTaskStatusRequest
@@ -42,6 +41,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import java.time.Instant
+import java.util.Locale
 import java.util.UUID
 
 @RestController
@@ -74,7 +74,7 @@ internal class TaskController(
         @RequestParam(defaultValue = "true") sortDescending: Boolean,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) size: Int,
-        @RequestHeader(LanguageHeader.NAME, required = false) acceptLanguage: String?,
+        locale: Locale,
     ): ResponseEntity<PagedResponse<TaskListItemResponse>> {
         val params =
             TaskSearchParams(
@@ -99,7 +99,7 @@ internal class TaskController(
                 projectId = projectId,
                 params = params,
                 actorId = CurrentUser.idOf(jwt),
-                language = CurrentUser.languageOf(acceptLanguage),
+                language = CurrentUser.languageOf(locale),
             )
         return ResponseEntity.ok(tasks)
     }
@@ -122,10 +122,10 @@ internal class TaskController(
         @AuthenticationPrincipal jwt: Jwt,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) size: Int,
-        @RequestHeader(LanguageHeader.NAME, required = false) acceptLanguage: String?,
+        locale: Locale,
     ): ResponseEntity<PagedResponse<AssignedTaskResponse>> =
         ResponseEntity.ok(
-            taskQueries.getAssignedTasks(CurrentUser.idOf(jwt), page, size, CurrentUser.languageOf(acceptLanguage)),
+            taskQueries.getAssignedTasks(CurrentUser.idOf(jwt), page, size, CurrentUser.languageOf(locale)),
         )
 
     @GetMapping("/{taskId}")
@@ -133,13 +133,13 @@ internal class TaskController(
     fun getTask(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable taskId: UUID,
-        @RequestHeader(LanguageHeader.NAME, required = false) acceptLanguage: String?,
+        locale: Locale,
     ): ResponseEntity<TaskDetailsResponse> {
         val details =
             taskQueries.getTaskDetails(
                 taskId = taskId,
                 actorId = CurrentUser.idOf(jwt),
-                language = CurrentUser.languageOf(acceptLanguage),
+                language = CurrentUser.languageOf(locale),
             )
         return withETag(details, details.task.version)
     }

@@ -49,6 +49,7 @@ private fun TranslationKey.toEntity() =
         key = key,
         sourceService = sourceService,
         description = description,
+        locked = locked,
         createdAt = createdAt,
         updatedAt = updatedAt,
     )
@@ -58,6 +59,7 @@ private fun TranslationKeyJpaEntity.toDomain() =
         key = key,
         sourceService = sourceService,
         description = description,
+        locked = locked,
         createdAt = createdAt,
         updatedAt = updatedAt,
     )

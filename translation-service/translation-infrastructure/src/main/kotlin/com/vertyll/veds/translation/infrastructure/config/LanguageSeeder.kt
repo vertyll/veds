@@ -17,7 +17,7 @@ internal class LanguageSeeder(
 ) : ApplicationRunner {
     @Transactional
     override fun run(args: ApplicationArguments) {
-        SEEDED.forEach { language ->
+        LANGUAGES.forEach { language ->
             if (languageRepository.findByTag(language.tag) != null) {
                 logger.debug("Language already present, skipping: {}", language.tag)
                 return@forEach
@@ -27,10 +27,11 @@ internal class LanguageSeeder(
         }
     }
 
-    private companion object {
+    companion object {
         private val logger = LoggerFactory.getLogger(LanguageSeeder::class.java)
 
-        private val SEEDED =
+        /** The languages the application offers. */
+        val LANGUAGES =
             listOf(
                 Language(tag = LanguageTag.of("pl"), displayName = "Polski", isDefault = true),
                 Language(tag = LanguageTag.of("en"), displayName = "English"),

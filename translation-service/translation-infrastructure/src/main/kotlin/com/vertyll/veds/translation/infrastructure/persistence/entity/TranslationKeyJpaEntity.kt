@@ -20,6 +20,8 @@ internal class TranslationKeyJpaEntity(
     var sourceService: String,
     @Column(name = "description", columnDefinition = "TEXT")
     var description: String? = null,
+    @Column(name = "locked", nullable = false)
+    var locked: Boolean = false,
     @Column(name = "created_at", nullable = false, updatable = false)
     var createdAt: Instant = Instant.now(),
     @Column(name = "updated_at", nullable = false)

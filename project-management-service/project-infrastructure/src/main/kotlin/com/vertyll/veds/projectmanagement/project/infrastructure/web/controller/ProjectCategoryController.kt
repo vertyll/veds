@@ -3,7 +3,6 @@ package com.vertyll.veds.projectmanagement.project.infrastructure.web.controller
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectCategoryResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectCategoryCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectCategoryQueryUseCase
-import com.vertyll.veds.projectmanagement.project.infrastructure.web.LanguageHeader
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.CreateProjectCategoryRequest
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.UpdateProjectCategoryRequest
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.security.CurrentUser
@@ -26,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import java.util.Locale
 import java.util.UUID
 
 @RestController
@@ -41,13 +41,13 @@ internal class ProjectCategoryController(
     fun getCategories(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
-        @RequestHeader(LanguageHeader.NAME, required = false) acceptLanguage: String?,
+        locale: Locale,
     ): ResponseEntity<List<ProjectCategoryResponse>> {
         val categories =
             categoryServiceQueries.getCategories(
                 projectId = projectId,
                 actorId = CurrentUser.idOf(jwt),
-                language = CurrentUser.languageOf(acceptLanguage),
+                language = CurrentUser.languageOf(locale),
             )
         return ResponseEntity.ok(categories)
     }
@@ -59,14 +59,14 @@ internal class ProjectCategoryController(
         @PathVariable projectId: UUID,
         @Valid @RequestBody
         request: CreateProjectCategoryRequest,
-        @RequestHeader(LanguageHeader.NAME, required = false) acceptLanguage: String?,
+        locale: Locale,
     ): ResponseEntity<ProjectCategoryResponse> {
         val category =
             categoryServiceCommands.createCategory(
                 projectId = projectId,
                 command = request.toCommand(),
                 actorId = CurrentUser.idOf(jwt),
-                language = CurrentUser.languageOf(acceptLanguage),
+                language = CurrentUser.languageOf(locale),
             )
         return ResponseEntity.status(HttpStatus.CREATED).body(category)
     }
@@ -81,7 +81,7 @@ internal class ProjectCategoryController(
         @PathVariable categoryId: UUID,
         @Valid @RequestBody
         request: UpdateProjectCategoryRequest,
-        @RequestHeader(LanguageHeader.NAME, required = false) acceptLanguage: String?,
+        locale: Locale,
         @RequestHeader(HttpHeaders.IF_MATCH, required = false) ifMatch: String?,
     ): ResponseEntity<ProjectCategoryResponse> {
         val category =
@@ -90,7 +90,7 @@ internal class ProjectCategoryController(
                 categoryId = categoryId,
                 command = request.toCommand(),
                 actorId = CurrentUser.idOf(jwt),
-                language = CurrentUser.languageOf(acceptLanguage),
+                language = CurrentUser.languageOf(locale),
                 version = ETagUtils.parseIfMatchToVersion(ifMatch),
             )
         return ResponseEntity.ok(category)

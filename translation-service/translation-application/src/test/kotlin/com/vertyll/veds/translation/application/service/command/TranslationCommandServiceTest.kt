@@ -14,9 +14,11 @@ import com.vertyll.veds.translation.application.SilentLogger
 import com.vertyll.veds.translation.application.command.CatalogueEntryCommand
 import com.vertyll.veds.translation.application.command.ClearOverrideCommand
 import com.vertyll.veds.translation.application.command.ImportTranslationsCommand
-import com.vertyll.veds.translation.application.command.ImportedTranslationCommand
+import com.vertyll.veds.translation.application.command.ImportedRowCommand
 import com.vertyll.veds.translation.application.command.OverrideTranslationCommand
 import com.vertyll.veds.translation.application.command.RegisterCatalogueCommand
+import com.vertyll.veds.translation.application.dto.ImportResultResponse
+import com.vertyll.veds.translation.application.dto.RejectedTranslationResponse
 import com.vertyll.veds.translation.domain.error.TranslationError
 import com.vertyll.veds.translation.domain.model.Language
 import com.vertyll.veds.translation.domain.model.LanguageTag
@@ -25,6 +27,8 @@ import com.vertyll.veds.translation.domain.model.TranslationValue
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.ExperimentalUuidApi
@@ -51,7 +55,8 @@ internal class TranslationCommandServiceTest {
         key: String = PROJECT_NOT_FOUND_KEY,
         description: String? = null,
         defaults: Map<String, String> = mapOf("en" to "Project not found"),
-    ) = CatalogueEntryCommand(key = key, description = description, defaultValues = defaults)
+        locked: Boolean = false,
+    ) = CatalogueEntryCommand(key = key, description = description, defaultValues = defaults, locked = locked)
 
     private fun register(
         sourceService: String = PROJECT_MANAGEMENT_SERVICE,
@@ -134,6 +139,34 @@ internal class TranslationCommandServiceTest {
 
     private fun givenKey(key: String = PROJECT_NOT_FOUND_KEY) =
         TranslationKey(key = key, sourceService = PROJECT_MANAGEMENT_SERVICE).also { keys.given(it) }
+
+    @Test
+    fun `a locked text is neither reworded nor restored`() {
+        register(entries = arrayOf(entry(locked = true)))
+
+        val refusals =
+            listOf(
+                assertFailsWith<ApiException> {
+                    service.override(OverrideTranslationCommand(PROJECT_NOT_FOUND_KEY, "en", NO_SUCH_PROJECT), editor, null)
+                },
+                assertFailsWith<ApiException> {
+                    service.clearOverride(ClearOverrideCommand(PROJECT_NOT_FOUND_KEY, "en"), editor)
+                },
+            )
+
+        assertEquals(List(refusals.size) { TranslationError.KEY_LOCKED }, refusals.map { it.error })
+        assertEquals("Project not found", values.find(PROJECT_NOT_FOUND_KEY, ENGLISH)!!.effectiveValue)
+    }
+
+    @Test
+    fun `a text locked later loses the wording it was given before`() {
+        register(entries = arrayOf(entry()))
+        service.override(OverrideTranslationCommand(PROJECT_NOT_FOUND_KEY, "en", NO_SUCH_PROJECT), editor, null)
+
+        register(entries = arrayOf(entry(locked = true)))
+
+        assertEquals("Project not found", values.find(PROJECT_NOT_FOUND_KEY, ENGLISH)!!.effectiveValue)
+    }
 
     @Test
     fun `an override becomes the value users see and records who wrote it`() {
@@ -237,70 +270,87 @@ internal class TranslationCommandServiceTest {
         assertEquals(TranslationError.VALUE_NOT_FOUND, error.error)
     }
 
-    private fun import(vararg rows: Triple<String, String, String>) =
-        service.import(
-            ImportTranslationsCommand(
-                entries = rows.map { ImportedTranslationCommand(it.first, it.second, it.third) },
-                importedBy = editor,
-            ),
-        )
+    private fun row(
+        number: Int,
+        key: String,
+        en: String = "",
+        pl: String = "",
+    ) = ImportedRowCommand(number = number, key = key, values = mapOf("en" to en, "pl" to pl))
 
-    @Test
-    fun `imported rows become overrides`() {
-        givenKey()
+    private fun import(vararg rows: ImportedRowCommand) =
+        service.import(ImportTranslationsCommand(rows = rows.toList(), importedBy = editor))
 
-        val report = import(Triple(PROJECT_NOT_FOUND_KEY, "en", IMPORTED_WORDING))
-
-        assertEquals(1, report.applied)
-        assertEquals(IMPORTED_WORDING, values.find(PROJECT_NOT_FOUND_KEY, ENGLISH)!!.effectiveValue)
+    private fun rejectionsOf(vararg rows: ImportedRowCommand): List<RejectedTranslationResponse> {
+        val refused = assertFailsWith<ApiException> { import(*rows) }
+        assertEquals(TranslationError.IMPORT_REJECTED, refused.error)
+        return (refused.params.getValue("rejections") as List<*>)
+            .map { assertIs<RejectedTranslationResponse>(it) }
+            .also { assertEquals(it.size, refused.params["count"]) }
     }
 
     @Test
-    fun `a bad row does not abort the import and is reported`() {
-        givenKey()
-
-        val report =
-            import(
-                Triple(PROJECT_NOT_FOUND_KEY, "en", IMPORTED_WORDING),
-                Triple(MADE_UP_KEY, "en", "Orphan"),
-                Triple(PROJECT_NOT_FOUND_KEY, "de", "Nicht gefunden"),
-            )
-
-        assertEquals(1, report.applied)
-        assertEquals(listOf(MADE_UP_KEY), report.skippedUnknownKeys)
-        assertEquals(listOf("de"), report.skippedUnknownLanguages)
-    }
-
-    @Test
-    fun `a row with a malformed pattern is rejected with its reason`() {
-        givenKey()
-
-        val report = import(Triple(PROJECT_NOT_FOUND_KEY, "en", "Hello {name"))
-
-        assertEquals(0, report.applied)
-        assertEquals(1, report.rejectedPatterns.size)
-        assertEquals(PROJECT_NOT_FOUND_KEY, report.rejectedPatterns.single().key)
-        assertNull(values.find(PROJECT_NOT_FOUND_KEY, ENGLISH))
-    }
-
-    @Test
-    fun `an import reports the gaps it did not close`() {
-        register(entries = arrayOf(entry(defaults = mapOf("en" to NOT_FOUND))))
-
-        val report = import(Triple(PROJECT_NOT_FOUND_KEY, "en", NO_SUCH_PROJECT))
-
-        assertEquals(1, report.applied)
-        assertEquals(listOf("pl"), report.missingAfterImport.map { it.language })
-        assertEquals(PROJECT_NOT_FOUND_KEY, report.missingAfterImport.single().key)
-    }
-
-    @Test
-    fun `an import that fills every language reports no gaps`() {
+    fun `an imported text that differs becomes an override, and only that one`() {
         register(entries = arrayOf(entry(defaults = mapOf("en" to NOT_FOUND, "pl" to NIE_ZNALEZIONO))))
 
-        val report = import(Triple(PROJECT_NOT_FOUND_KEY, "en", NO_SUCH_PROJECT))
+        val result = import(row(2, PROJECT_NOT_FOUND_KEY, en = IMPORTED_WORDING, pl = NIE_ZNALEZIONO))
 
-        assertTrue(report.missingAfterImport.isEmpty())
+        assertEquals(ImportResultResponse(updated = 1, unchanged = 0), result)
+        assertEquals(IMPORTED_WORDING, values.find(PROJECT_NOT_FOUND_KEY, ENGLISH)!!.effectiveValue)
+        assertFalse(values.find(PROJECT_NOT_FOUND_KEY, POLISH)!!.isOverridden)
+    }
+
+    @Test
+    fun `a file imported as it was exported changes nothing, a missing translation and a locked text included`() {
+        register(entries = arrayOf(entry(), entry(key = LOCKED_KEY, locked = true)))
+
+        val result = import(row(2, PROJECT_NOT_FOUND_KEY, en = "Project not found"), row(3, LOCKED_KEY, en = "Project not found"))
+
+        assertEquals(ImportResultResponse(updated = 0, unchanged = 2), result)
+        assertTrue(values.stored.values.none { it.isOverridden })
+    }
+
+    @Test
+    fun `importing the shipped default takes the override away`() {
+        register(entries = arrayOf(entry()))
+        service.override(OverrideTranslationCommand(PROJECT_NOT_FOUND_KEY, "en", NO_SUCH_PROJECT), editor, null)
+
+        import(row(2, PROJECT_NOT_FOUND_KEY, en = "Project not found"))
+
+        assertFalse(values.find(PROJECT_NOT_FOUND_KEY, ENGLISH)!!.isOverridden)
+    }
+
+    @Test
+    fun `one error keeps the whole file out, and every error is listed with its row, key and language`() {
+        register(
+            entries =
+                arrayOf(
+                    entry(defaults = mapOf("en" to NOT_FOUND, "pl" to NIE_ZNALEZIONO)),
+                    entry(key = COUNT_KEY, defaults = mapOf("en" to TASKS_LEFT_PATTERN)),
+                    entry(key = LOCKED_KEY, locked = true),
+                ),
+        )
+
+        val rejections =
+            rejectionsOf(
+                row(2, PROJECT_NOT_FOUND_KEY, en = "Hello {name", pl = ""),
+                row(3, COUNT_KEY, en = "{liczba} tasks left"),
+                row(4, LOCKED_KEY, en = NO_SUCH_PROJECT),
+                row(5, MADE_UP_KEY, en = "Orphan"),
+                row(6, PROJECT_NOT_FOUND_KEY, en = IMPORTED_WORDING, pl = NIE_ZNALEZIONO),
+            )
+
+        assertEquals(
+            listOf(
+                listOf(2, PROJECT_NOT_FOUND_KEY, "en", TranslationError.INVALID_ICU_PATTERN.key),
+                listOf(2, PROJECT_NOT_FOUND_KEY, "pl", TranslationError.VALUE_REQUIRED.key),
+                listOf(3, COUNT_KEY, "en", TranslationError.UNKNOWN_ARGUMENTS.key),
+                listOf(4, LOCKED_KEY, "en", TranslationError.KEY_LOCKED.key),
+                listOf(5, MADE_UP_KEY, null, TranslationError.KEY_NOT_FOUND.key),
+                listOf(6, PROJECT_NOT_FOUND_KEY, null, TranslationError.IMPORT_DUPLICATE_KEY.key),
+            ),
+            rejections.map { listOf(it.row, it.key, it.language, it.code) },
+        )
+        assertTrue(values.stored.values.none { it.isOverridden })
     }
 
     @Test
@@ -326,12 +376,12 @@ internal class TranslationCommandServiceTest {
     }
 
     @Test
-    fun `an override that drops an argument is refused`() {
+    fun `an override may leave an argument out`() {
         register(entries = arrayOf(entry(defaults = mapOf("en" to "{name} has {count} tasks"))))
 
-        assertFailsWith<ApiException> {
-            service.override(OverrideTranslationCommand(PROJECT_NOT_FOUND_KEY, "en", "{name} is busy"), editor, null)
-        }
+        service.override(OverrideTranslationCommand(PROJECT_NOT_FOUND_KEY, "en", "{name} is busy"), editor, null)
+
+        assertEquals("{name} is busy", values.find(PROJECT_NOT_FOUND_KEY, ENGLISH)!!.effectiveValue)
     }
 
     @Test
@@ -342,31 +392,13 @@ internal class TranslationCommandServiceTest {
 
         assertEquals("{whatever} works", values.find(PROJECT_NOT_FOUND_KEY, ENGLISH)!!.effectiveValue)
     }
-
-    @Test
-    fun `an imported row with drifting arguments is reported, not applied`() {
-        register(entries = arrayOf(entry(defaults = mapOf("en" to TASKS_LEFT_PATTERN))))
-
-        val report = import(Triple(PROJECT_NOT_FOUND_KEY, "en", "{liczba} tasks left"))
-
-        assertEquals(0, report.applied)
-        assertEquals(1, report.rejectedPatterns.size)
-        assertEquals(TASKS_LEFT_PATTERN, values.find(PROJECT_NOT_FOUND_KEY, ENGLISH)!!.effectiveValue)
-    }
-
-    @Test
-    fun `an empty import reports nothing applied`() {
-        val report = import()
-
-        assertEquals(0, report.applied)
-        assertTrue(report.skippedUnknownKeys.isEmpty())
-        assertTrue(report.rejectedPatterns.isEmpty())
-    }
 }
 
 private const val NOT_FOUND = "Not found"
 private const val NIE_ZNALEZIONO = "Nie znaleziono"
 private const val NO_SUCH_PROJECT = "No such project"
 private const val TASKS_LEFT_PATTERN = "{count} tasks left"
+private const val COUNT_KEY = "task.count"
+private const val LOCKED_KEY = "legal.terms"
 private const val MADE_UP_KEY = "made.up_key"
 private const val IMPORTED_WORDING = "Imported wording"

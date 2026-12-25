@@ -9,6 +9,7 @@ import com.vertyll.veds.projectmanagement.task.infrastructure.ProjectSeed
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.test.web.servlet.MockMvc
@@ -46,7 +47,7 @@ internal class ProjectPlanningApiIntegrationTest(
                     .claim("given_name", "Ada")
                     .claim("family_name", "Lovelace")
             },
-        ).header("X-Lang", "en")
+        ).header(HttpHeaders.ACCEPT_LANGUAGE, "en")
 
     private fun MockHttpServletRequestBuilder.json(body: String) = contentType(MediaType.APPLICATION_JSON).content(body)
 

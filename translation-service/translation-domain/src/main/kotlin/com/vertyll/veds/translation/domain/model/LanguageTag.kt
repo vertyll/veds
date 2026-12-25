@@ -17,8 +17,9 @@ value class LanguageTag(
 
         fun of(raw: String): LanguageTag = LanguageTag(raw.trim().lowercase())
 
-        fun parse(raw: String?): LanguageTag? {
-            val candidate = raw?.substringBefore(',')?.trim()?.lowercase() ?: return null
+        /** The tag [raw] names, or `null` when it is not one. */
+        fun parse(raw: String): LanguageTag? {
+            val candidate = raw.trim().lowercase()
             return if (PATTERN.matches(candidate)) LanguageTag(candidate) else null
         }
     }

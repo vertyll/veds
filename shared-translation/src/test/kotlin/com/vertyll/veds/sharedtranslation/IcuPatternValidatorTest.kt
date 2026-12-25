@@ -41,4 +41,18 @@ class IcuPatternValidatorTest {
     fun `reports no arguments for a pattern that does not compile`() {
         assertEquals(IcuPatternValidator.argumentsOf("pl", "{count, plural, one{"), emptySet())
     }
+
+    @Test
+    fun `a plural has every form of the language, or other alone`() {
+        assertEquals(
+            "a plural in pl must have the forms one, few, many, other",
+            IcuPatternValidator.validate("pl", "{count, plural, one{#} other{#}}"),
+        )
+        assertEquals(
+            "a plural in en must have the forms one, other",
+            IcuPatternValidator.validate("en", "{count, plural, one{#} fwe{#} other{#}}"),
+        )
+        assertNull(IcuPatternValidator.validate("pl", "{count, plural, =0{none} one{#} few{#} many{#} other{#}}"))
+        assertNull(IcuPatternValidator.validate("pl", "{count, plural, =0{none} other{(#)}}"))
+    }
 }

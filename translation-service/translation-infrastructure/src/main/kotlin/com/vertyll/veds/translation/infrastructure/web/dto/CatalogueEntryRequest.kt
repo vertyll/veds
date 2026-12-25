@@ -9,4 +9,5 @@ data class CatalogueEntryRequest(
     val description: String? = null,
     @field:NotEmpty(message = "validation.translation.default_values_required")
     val defaultValues: Map<String, String> = emptyMap(),
+    val locked: Boolean = false,
 )

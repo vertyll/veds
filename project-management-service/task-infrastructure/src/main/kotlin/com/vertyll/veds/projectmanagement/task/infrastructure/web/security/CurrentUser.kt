@@ -5,6 +5,7 @@ import com.vertyll.veds.projectmanagement.task.domain.error.TaskError
 import com.vertyll.veds.projectmanagement.task.domain.model.LanguageTag
 import com.vertyll.veds.sharederror.ApiException
 import org.springframework.security.oauth2.jwt.Jwt
+import java.util.Locale
 import java.util.UUID
 
 internal object CurrentUser {
@@ -37,16 +38,8 @@ internal object CurrentUser {
 
     fun idOf(jwt: Jwt): UUID = actorOf(jwt).id
 
-    fun languageOf(acceptLanguage: String?): LanguageTag {
-        if (acceptLanguage.isNullOrBlank()) {
-            throw ApiException(TaskError.LANGUAGE_NOT_SUPPLIED)
-        }
-        return LanguageTag.parse(acceptLanguage)
-            ?: throw ApiException(
-                TaskError.LANGUAGE_NOT_SUPPORTED,
-                mapOf("language" to acceptLanguage),
-            )
-    }
+    /** The language of the reader, which Spring took from `Accept-Language`. */
+    fun languageOf(locale: Locale): LanguageTag = LanguageTag.of(locale.toLanguageTag())
 
     private fun claimMissing(claim: String) = ApiException(TaskError.TOKEN_CLAIM_MISSING, mapOf(CLAIM_PARAM to claim))
 }

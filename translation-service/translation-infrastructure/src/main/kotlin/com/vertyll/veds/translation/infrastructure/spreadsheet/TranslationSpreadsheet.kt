@@ -1,20 +1,23 @@
 package com.vertyll.veds.translation.infrastructure.spreadsheet
 
 import com.vertyll.veds.sharederror.ApiException
-import com.vertyll.veds.translation.application.command.ImportedTranslationCommand
+import com.vertyll.veds.translation.application.command.ImportedRowCommand
 import com.vertyll.veds.translation.application.dto.ExportRowResponse
 import com.vertyll.veds.translation.domain.error.TranslationError
+import org.apache.poi.ooxml.POIXMLException
+import org.apache.poi.ss.usermodel.DataFormatter
 import org.apache.poi.ss.usermodel.Row
+import org.apache.poi.ss.usermodel.Workbook
 import org.apache.poi.ss.usermodel.WorkbookFactory
 import org.apache.poi.xssf.streaming.SXSSFWorkbook
 import org.springframework.stereotype.Component
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.io.InputStream
 
 @Component
 internal class TranslationSpreadsheet {
     fun write(
-        headers: List<String>,
         languages: List<String>,
         rows: List<ExportRowResponse>,
     ): ByteArray {
@@ -22,7 +25,7 @@ internal class TranslationSpreadsheet {
             val sheet = workbook.createSheet(SHEET_NAME)
 
             val headerRow = sheet.createRow(0)
-            headers.forEachIndexed { index, header -> headerRow.createCell(index).setCellValue(header) }
+            headersFor(languages).forEachIndexed { index, header -> headerRow.createCell(index).setCellValue(header) }
 
             rows.forEachIndexed { rowIndex, row ->
                 val sheetRow = sheet.createRow(rowIndex + 1)
@@ -47,36 +50,60 @@ internal class TranslationSpreadsheet {
     fun read(
         input: InputStream,
         languages: List<String>,
-    ): List<ImportedTranslationCommand> {
-        WorkbookFactory.create(input).use { workbook ->
+    ): List<ImportedRowCommand> {
+        val formatter = DataFormatter()
+        return open(input).use { workbook ->
             if (workbook.numberOfSheets == 0) {
                 throw ApiException(TranslationError.IMPORT_MALFORMED)
             }
             val sheet = workbook.getSheetAt(0)
-            val commands = mutableListOf<ImportedTranslationCommand>()
-
-            for (rowIndex in 1..sheet.lastRowNum) {
-                val row = sheet.getRow(rowIndex)
-                val key = row?.stringAt(KEY_COLUMN)?.trim().orEmpty()
-                if (row == null || key.isEmpty()) continue
-
-                languages.forEachIndexed { languageIndex, language ->
-                    val value = row.stringAt(FIRST_LANGUAGE_COLUMN + languageIndex)?.trim()
-                    if (!value.isNullOrEmpty()) {
-                        commands += ImportedTranslationCommand(key = key, language = language, value = value)
-                    }
-                }
-            }
-
-            return commands
+            requireHeaders(row = sheet.getRow(0), formatter = formatter, expected = headersFor(languages))
+            (1..sheet.lastRowNum)
+                .asSequence()
+                .mapNotNull { sheet.getRow(it) }
+                .map { it.toCommand(formatter, languages) }
+                .filter { row -> row.key.isNotEmpty() || row.values.values.any { it.isNotEmpty() } }
+                .toList()
         }
     }
 
-    private fun Row.stringAt(index: Int): String? {
-        val cell = getCell(index) ?: return null
-        return runCatching { cell.stringCellValue }
-            .getOrElse { runCatching { cell.numericCellValue.toLong().toString() }.getOrNull() }
+    private fun open(input: InputStream): Workbook =
+        try {
+            WorkbookFactory.create(input)
+        } catch (e: IOException) {
+            throw ApiException(TranslationError.IMPORT_MALFORMED, cause = e)
+        } catch (e: IllegalArgumentException) {
+            throw ApiException(TranslationError.IMPORT_MALFORMED, cause = e)
+        } catch (e: POIXMLException) {
+            throw ApiException(TranslationError.IMPORT_MALFORMED, cause = e)
+        }
+
+    private fun requireHeaders(
+        row: Row?,
+        formatter: DataFormatter,
+        expected: List<String>,
+    ) {
+        if (row == null || expected.indices.map { row.textAt(it, formatter) } != expected) {
+            throw ApiException(TranslationError.IMPORT_WRONG_COLUMNS, mapOf("expected" to expected.joinToString(", ")))
+        }
     }
+
+    private fun Row.toCommand(
+        formatter: DataFormatter,
+        languages: List<String>,
+    ) = ImportedRowCommand(
+        number = rowNum + 1,
+        key = textAt(KEY_COLUMN, formatter),
+        values = languages.withIndex().associate { (index, language) -> language to textAt(FIRST_LANGUAGE_COLUMN + index, formatter) },
+    )
+
+    private fun Row.textAt(
+        index: Int,
+        formatter: DataFormatter,
+    ): String = getCell(index)?.let { formatter.formatCellValue(it).trim() }.orEmpty()
+
+    // Fixed names, whatever the language of the reader: an import finds the columns by them.
+    private fun headersFor(languages: List<String>) = listOf("key", "service", "description") + languages
 
     companion object {
         const val CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
