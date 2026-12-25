@@ -249,6 +249,8 @@ internal class ApplicationBeansConfig {
         transactions: TransactionalUseCaseFactory,
         queryPort: ProjectQueryPort,
         typeRepository: ProjectTypeRepository,
+        categoryRepository: ProjectCategoryRepository,
+        statusRepository: ProjectStatusRepository,
         authorization: ProjectAuthorizationService,
     ): ProjectQueryUseCase =
         transactions.wrap(
@@ -256,6 +258,8 @@ internal class ApplicationBeansConfig {
             ProjectQueryService(
                 queryPort,
                 typeRepository,
+                categoryRepository,
+                statusRepository,
                 authorization,
             ),
             ALL_METHODS,

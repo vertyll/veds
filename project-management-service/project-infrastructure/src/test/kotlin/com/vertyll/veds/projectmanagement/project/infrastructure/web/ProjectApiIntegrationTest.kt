@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPat
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.util.UUID
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 @AutoConfigureMockMvc
 internal class ProjectApiIntegrationTest(
@@ -207,7 +208,7 @@ internal class ProjectApiIntegrationTest(
     }
 
     @Test
-    fun `categories and statuses return their translations as language, name and description`() {
+    fun `a list has the names in one language, and the form of a project the texts in every language`() {
         val projectId = aProject()
         val described =
             """{"color":"#333333","stage":"TODO","translations":[""" +
@@ -220,10 +221,15 @@ internal class ProjectApiIntegrationTest(
 
         for (collection in listOf("categories", "statuses")) {
             val created = bodyOf(post("/projects/{id}/$collection", projectId).asOwner().json(described))
-            val listed = bodyOf(get("/projects/{id}/$collection", projectId).asOwner())
+            val listed =
+                bodyOf(get("/projects/{id}/$collection", projectId).signedInAsOwner().header(HttpHeaders.ACCEPT_LANGUAGE, "pl"))
+            val form = bodyOf(get("/projects/{id}/form", projectId).asOwner())
 
             assertEquals(expected, JsonPath.read<List<Map<String, Any?>>>(created, "$.translations").toSet())
-            assertEquals(expected, JsonPath.read<List<Map<String, Any?>>>(listed, "$[0].translations").toSet())
+            assertEquals("Etykieta", JsonPath.read(listed, "$[0].name"))
+            assertEquals("pl", JsonPath.read(listed, "$[0].language"))
+            assertFalse("translations" in JsonPath.read<Map<String, Any?>>(listed, "$[0]"))
+            assertEquals(expected, JsonPath.read<List<Map<String, Any?>>>(form, "$.$collection[0].translations").toSet())
         }
     }
 

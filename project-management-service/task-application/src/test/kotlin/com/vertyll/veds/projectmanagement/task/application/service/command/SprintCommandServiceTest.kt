@@ -7,13 +7,13 @@ import com.vertyll.veds.projectmanagement.task.application.InMemoryTaskRepositor
 import com.vertyll.veds.projectmanagement.task.application.command.CompleteSprintCommand
 import com.vertyll.veds.projectmanagement.task.application.command.DescribeSprintCommand
 import com.vertyll.veds.projectmanagement.task.application.command.StartSprintCommand
+import com.vertyll.veds.projectmanagement.task.application.dto.SprintOutcomeResponse
 import com.vertyll.veds.projectmanagement.task.application.membership
 import com.vertyll.veds.projectmanagement.task.application.projectRef
 import com.vertyll.veds.projectmanagement.task.application.service.TaskAuthorizationService
 import com.vertyll.veds.projectmanagement.task.application.service.TaskReferenceValidator
 import com.vertyll.veds.projectmanagement.task.application.task
 import com.vertyll.veds.projectmanagement.task.domain.error.TaskError
-import com.vertyll.veds.projectmanagement.task.domain.model.SprintOutcome
 import com.vertyll.veds.projectmanagement.task.domain.model.SprintState
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPlan
 import com.vertyll.veds.sharederror.ApiException
@@ -84,7 +84,7 @@ internal class SprintCommandServiceTest {
 
         val completed = service.completeSprint(sprint.id, CompleteSprintCommand(next.id), manager)
 
-        assertEquals(SprintOutcome(totalTasks = 2, completedTasks = 1, totalPoints = 8, completedPoints = 3), completed.outcome)
+        assertEquals(SprintOutcomeResponse(totalTasks = 2, completedTasks = 1, totalPoints = 8, completedPoints = 3), completed.outcome)
         assertEquals(sprint.id, tasks.findById(finished.id)!!.plan.sprintId)
         assertEquals(next.id, tasks.findById(unfinished.id)!!.plan.sprintId)
     }

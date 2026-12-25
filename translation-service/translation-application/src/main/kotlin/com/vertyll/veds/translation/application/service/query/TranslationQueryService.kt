@@ -94,15 +94,17 @@ class TranslationQueryService(
         values: List<TranslationValue>,
         allLanguages: List<LanguageTag>,
     ): TranslationKeyDetailsResponse {
-        val covered = values.filter { it.effectiveValue != null }.map { it.language }.toSet()
+        val valueIn = values.associateBy { it.language }
 
         return TranslationKeyDetailsResponse(
             key = key.key,
             sourceService = key.sourceService,
             description = key.description,
             locked = key.locked,
-            values = values.sortedBy { it.language.value }.map(TranslationValueMapper::toResponse),
-            missingLanguages = (allLanguages - covered).map { it.value }.sorted(),
+            translations =
+                allLanguages.sortedBy { it.value }.map { language ->
+                    valueIn[language]?.let(TranslationValueMapper::toResponse) ?: TranslationValueMapper.emptyIn(language)
+                },
             createdAt = key.createdAt,
             updatedAt = key.updatedAt,
         )

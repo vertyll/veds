@@ -37,14 +37,14 @@ internal class TranslationResponseTest {
     }
 
     @Test
-    fun `a category response carries every translation`() {
+    fun `the form of a category carries every translation`() {
         val category = ProjectCategory(projectId = projectId, color = "#ff0000", translations = translations)
 
-        assertEquals(expected, ProjectCategoryResponse.from(category, ENGLISH).translations)
+        assertEquals(expected, ProjectCategoryFormResponse.from(category, ENGLISH).translations)
     }
 
     @Test
-    fun `a status response carries every translation`() {
+    fun `the form of a status carries every translation`() {
         val status =
             ProjectStatus(
                 projectId = projectId,
@@ -54,6 +54,6 @@ internal class TranslationResponseTest {
                 translations = translations,
             )
 
-        assertEquals(expected, ProjectStatusResponse.from(status, POLISH).translations)
+        assertEquals(expected, ProjectStatusFormResponse.from(status, POLISH).translations)
     }
 }

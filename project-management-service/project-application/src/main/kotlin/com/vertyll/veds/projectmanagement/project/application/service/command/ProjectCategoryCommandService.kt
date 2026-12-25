@@ -2,7 +2,7 @@ package com.vertyll.veds.projectmanagement.project.application.service.command
 
 import com.vertyll.veds.projectmanagement.project.application.command.CreateCategoryCommand
 import com.vertyll.veds.projectmanagement.project.application.command.UpdateCategoryCommand
-import com.vertyll.veds.projectmanagement.project.application.dto.ProjectCategoryResponse
+import com.vertyll.veds.projectmanagement.project.application.dto.ProjectCategoryFormResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectCategoryCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectEventPublisherPort
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectModuleEventPort
@@ -31,7 +31,7 @@ class ProjectCategoryCommandService(
         command: CreateCategoryCommand,
         actorId: UUID,
         language: LanguageTag,
-    ): ProjectCategoryResponse {
+    ): ProjectCategoryFormResponse {
         authorization.requirePermission(projectId, actorId, ProjectPermission.EDIT_PROJECT)
         translationCompleteness.validate(command.translations)
 
@@ -52,7 +52,7 @@ class ProjectCategoryCommandService(
             removed = false,
         )
 
-        return ProjectCategoryResponse.from(category, language)
+        return ProjectCategoryFormResponse.from(category, language)
     }
 
     override fun updateCategory(
@@ -62,7 +62,7 @@ class ProjectCategoryCommandService(
         actorId: UUID,
         language: LanguageTag,
         version: Long?,
-    ): ProjectCategoryResponse {
+    ): ProjectCategoryFormResponse {
         authorization.requirePermission(projectId, actorId, ProjectPermission.EDIT_PROJECT)
         translationCompleteness.validate(command.translations)
 
@@ -88,7 +88,7 @@ class ProjectCategoryCommandService(
             removed = !updated.isActive,
         )
 
-        return ProjectCategoryResponse.from(updated, language)
+        return ProjectCategoryFormResponse.from(updated, language)
     }
 
     override fun deleteCategory(

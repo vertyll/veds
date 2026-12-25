@@ -148,7 +148,7 @@ internal class TaskQueryAdapterIntegrationTest(
                     readsHidden = false,
                     visibility = WorkLogVisibility.ALL,
                     pageRequest = PageRequest(page = 0, size = 25),
-                ).content
+                ).entries.items
                 .single()
 
         assertEquals(author.toString(), comment.author.displayName)
@@ -254,9 +254,14 @@ internal class TaskQueryAdapterIntegrationTest(
                 pageRequest = PageRequest(page = 0, size = 25),
             )
 
-        assertEquals(2, page.totalElements)
+        assertEquals(2, page.entries.pagination.total)
         assertEquals(75, page.totalMinutes)
-        assertEquals(setOf(30, 45), page.content.map { it.minutes }.toSet())
+        assertEquals(
+            setOf(30, 45),
+            page.entries.items
+                .map { it.minutes }
+                .toSet(),
+        )
     }
 
     @Test
@@ -275,9 +280,14 @@ internal class TaskQueryAdapterIntegrationTest(
                 pageRequest = PageRequest(page = 0, size = 25),
             )
 
-        assertEquals(1, page.totalElements)
+        assertEquals(1, page.entries.pagination.total)
         assertEquals(60, page.totalMinutes)
-        assertEquals(true, page.content.single().hidden)
+        assertEquals(
+            true,
+            page.entries.items
+                .single()
+                .hidden,
+        )
     }
 
     private fun planned(

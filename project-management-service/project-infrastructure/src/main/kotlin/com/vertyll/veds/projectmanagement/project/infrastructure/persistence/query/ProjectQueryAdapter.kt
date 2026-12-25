@@ -8,7 +8,6 @@ import com.vertyll.veds.projectmanagement.project.application.dto.ProjectMemberR
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectMemberUserResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusResponse
-import com.vertyll.veds.projectmanagement.project.application.dto.TranslationResponse
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectQueryPort
 import com.vertyll.veds.projectmanagement.project.domain.model.EstimationUnit
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
@@ -226,8 +225,7 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
 
         return rows.map { r ->
             val id = r[0] as UUID
-            val translations = all[id].orEmpty()
-            val resolved = translations.resolveFor(language)
+            val resolved = all[id].orEmpty().resolveFor(language)
             ProjectCategoryResponse(
                 id = id,
                 project = ObjectReference(r[1] as UUID),
@@ -235,7 +233,6 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
                 language = resolved.language.value,
                 color = r[2] as String,
                 isActive = r[3] as Boolean,
-                translations = translations.map(TranslationResponse::from).toSet(),
                 version = r[4] as Long?,
             )
         }
@@ -262,8 +259,7 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
 
         return rows.map { r ->
             val id = r[0] as UUID
-            val translations = all[id].orEmpty()
-            val resolved = translations.resolveFor(language)
+            val resolved = all[id].orEmpty().resolveFor(language)
             ProjectStatusResponse(
                 id = id,
                 project = ObjectReference(r[1] as UUID),
@@ -273,7 +269,6 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
                 stage = r[5] as StatusStage,
                 position = r[6] as Int,
                 isActive = r[3] as Boolean,
-                translations = translations.map(TranslationResponse::from).toSet(),
                 version = r[4] as Long?,
             )
         }

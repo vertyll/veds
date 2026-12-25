@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.web.controller
 
+import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusFormResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectStatusCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectStatusQueryUseCase
@@ -61,7 +62,7 @@ internal class ProjectStatusController(
         @Valid @RequestBody
         request: CreateProjectStatusRequest,
         locale: Locale,
-    ): ResponseEntity<ProjectStatusResponse> {
+    ): ResponseEntity<ProjectStatusFormResponse> {
         val status =
             statusServiceCommands.createStatus(
                 projectId = projectId,
@@ -84,7 +85,7 @@ internal class ProjectStatusController(
         request: UpdateProjectStatusRequest,
         locale: Locale,
         @RequestHeader(HttpHeaders.IF_MATCH, required = false) ifMatch: String?,
-    ): ResponseEntity<ProjectStatusResponse> {
+    ): ResponseEntity<ProjectStatusFormResponse> {
         val status =
             statusServiceCommands.updateStatus(
                 projectId = projectId,

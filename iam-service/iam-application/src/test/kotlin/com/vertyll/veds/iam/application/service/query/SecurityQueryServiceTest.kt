@@ -17,8 +17,8 @@ internal class SecurityQueryServiceTest {
     fun `without a one-time password the second factor is off and names no credential`() {
         val settings = service.getSecuritySettings(keycloakId)
 
-        assertFalse(settings.twoFactorEnabled)
-        assertNull(settings.twoFactorCredentialId)
+        assertFalse(settings.twoFactor.enabled)
+        assertNull(settings.twoFactor.credentialId)
     }
 
     @Test
@@ -27,8 +27,8 @@ internal class SecurityQueryServiceTest {
 
         val settings = service.getSecuritySettings(keycloakId)
 
-        assertTrue(settings.twoFactorEnabled)
-        assertEquals("otp-1", settings.twoFactorCredentialId)
-        assertEquals(listOf("otp", "password"), settings.configuredFactors)
+        assertTrue(settings.twoFactor.enabled)
+        assertEquals("otp-1", settings.twoFactor.credentialId)
+        assertEquals(listOf("otp", "password"), settings.twoFactor.factors)
     }
 }

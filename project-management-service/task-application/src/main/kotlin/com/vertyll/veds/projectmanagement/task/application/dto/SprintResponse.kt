@@ -1,7 +1,6 @@
 package com.vertyll.veds.projectmanagement.task.application.dto
 
 import com.vertyll.veds.projectmanagement.task.domain.model.Sprint
-import com.vertyll.veds.projectmanagement.task.domain.model.SprintOutcome
 import com.vertyll.veds.projectmanagement.task.domain.model.SprintState
 import java.time.Instant
 import java.time.LocalDate
@@ -16,7 +15,7 @@ data class SprintResponse(
     val endsOn: LocalDate?,
     val state: SprintState,
     val committedPoints: Int?,
-    val outcome: SprintOutcome?,
+    val outcome: SprintOutcomeResponse?,
     val completedAt: Instant?,
     val version: Long?,
 ) {
@@ -31,7 +30,7 @@ data class SprintResponse(
                 endsOn = sprint.endsOn,
                 state = sprint.state,
                 committedPoints = sprint.committedPoints,
-                outcome = sprint.outcome,
+                outcome = sprint.outcome?.let(SprintOutcomeResponse::from),
                 completedAt = sprint.completedAt,
                 version = sprint.version,
             )

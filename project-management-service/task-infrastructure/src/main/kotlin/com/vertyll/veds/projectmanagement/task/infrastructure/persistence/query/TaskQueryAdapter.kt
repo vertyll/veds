@@ -2,6 +2,8 @@ package com.vertyll.veds.projectmanagement.task.infrastructure.persistence.query
 
 import com.vertyll.veds.projectmanagement.task.application.dto.ObjectReference
 import com.vertyll.veds.projectmanagement.task.application.dto.OpenTask
+import com.vertyll.veds.projectmanagement.task.application.dto.PagedResponse
+import com.vertyll.veds.projectmanagement.task.application.dto.PaginationMeta
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskCategoryView
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskCommentResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskLinkView
@@ -343,11 +345,10 @@ internal class TaskQueryAdapter(
                 )
             }
 
+        val page = PageResult(content = content, page = pageRequest.page, size = pageRequest.size, totalElements = total)
+
         return WorkLogPageResponse(
-            content = content,
-            page = pageRequest.page,
-            size = pageRequest.size,
-            totalElements = total,
+            entries = PagedResponse(items = page.content, pagination = PaginationMeta.of(page)),
             totalMinutes = totalMinutes.toInt(),
         )
     }

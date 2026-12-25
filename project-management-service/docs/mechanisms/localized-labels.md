@@ -11,3 +11,5 @@ Category and status names are written by users, in whichever languages they need
 - **On the way out** `resolveFor` returns the requested language or whatever the author wrote,
   and the response reports which in `language`. There is no key to render here: a category
   is identified by a UUID, and an identifier on screen names nothing.
+- **Only a form gets every language**: `GET /projects/{projectId}/form`, for those who may edit the project, and the
+  answers to a create or an update carry `translations`; the lists and the details of a project do not.

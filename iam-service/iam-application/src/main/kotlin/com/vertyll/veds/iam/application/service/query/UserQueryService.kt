@@ -1,5 +1,6 @@
 package com.vertyll.veds.iam.application.service.query
 
+import com.vertyll.veds.iam.application.dto.PagedResponse
 import com.vertyll.veds.iam.application.dto.UserResponse
 import com.vertyll.veds.iam.application.mapper.UserResponseMapper
 import com.vertyll.veds.iam.application.port.inbound.query.UserQueryUseCase
@@ -16,12 +17,12 @@ class UserQueryService(
     private val userRepository: UserRepository,
     private val roleRepository: RoleRepository,
 ) : UserQueryUseCase {
-    override fun getAllUsers(pageRequest: PageRequest): PageResult<UserResponse> = toResponses(userRepository.findAll(pageRequest))
+    override fun getAllUsers(pageRequest: PageRequest): PagedResponse<UserResponse> = toResponses(userRepository.findAll(pageRequest))
 
     override fun searchUsers(
         term: String,
         pageRequest: PageRequest,
-    ): PageResult<UserResponse> =
+    ): PagedResponse<UserResponse> =
         if (term.isBlank()) {
             getAllUsers(pageRequest)
         } else {
@@ -45,8 +46,8 @@ class UserQueryService(
 
     private fun toResponse(user: User): UserResponse = UserResponseMapper.toResponse(user, roleRepository.findAllByNames(user.roles))
 
-    private fun toResponses(page: PageResult<User>): PageResult<UserResponse> {
+    private fun toResponses(page: PageResult<User>): PagedResponse<UserResponse> {
         val heldRoles = roleRepository.findAllByNames(page.content.flatMapTo(mutableSetOf()) { it.roles })
-        return page.map { user -> UserResponseMapper.toResponse(user, heldRoles) }
+        return PagedResponse.from(page) { user -> UserResponseMapper.toResponse(user, heldRoles) }
     }
 }

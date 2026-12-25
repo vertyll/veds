@@ -1,10 +1,10 @@
 package com.vertyll.veds.iam.infrastructure.web.controller
 
+import com.vertyll.veds.iam.application.dto.PagedResponse
 import com.vertyll.veds.iam.application.dto.UserResponse
 import com.vertyll.veds.iam.application.port.inbound.command.UserCommandUseCase
 import com.vertyll.veds.iam.application.port.inbound.query.UserQueryUseCase
 import com.vertyll.veds.iam.domain.model.PageRequest
-import com.vertyll.veds.iam.domain.model.PageResult
 import com.vertyll.veds.iam.infrastructure.web.dto.UpdateProfileRequest
 import com.vertyll.veds.iam.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
@@ -41,7 +41,7 @@ internal class UserController(
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "20") size: Int,
         @RequestParam(required = false) searchTerm: String?,
-    ): ResponseEntity<PageResult<UserResponse>> {
+    ): ResponseEntity<PagedResponse<UserResponse>> {
         val users = userServiceQueries.searchUsers(searchTerm.orEmpty(), PageRequest(page = page, size = size))
         return ResponseEntity.ok(users)
     }

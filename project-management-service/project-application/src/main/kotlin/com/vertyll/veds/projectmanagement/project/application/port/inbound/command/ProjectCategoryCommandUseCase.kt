@@ -2,7 +2,7 @@ package com.vertyll.veds.projectmanagement.project.application.port.inbound.comm
 
 import com.vertyll.veds.projectmanagement.project.application.command.CreateCategoryCommand
 import com.vertyll.veds.projectmanagement.project.application.command.UpdateCategoryCommand
-import com.vertyll.veds.projectmanagement.project.application.dto.ProjectCategoryResponse
+import com.vertyll.veds.projectmanagement.project.application.dto.ProjectCategoryFormResponse
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
 import java.util.UUID
 
@@ -12,7 +12,7 @@ interface ProjectCategoryCommandUseCase {
         command: CreateCategoryCommand,
         actorId: UUID,
         language: LanguageTag,
-    ): ProjectCategoryResponse
+    ): ProjectCategoryFormResponse
 
     fun updateCategory(
         projectId: UUID,
@@ -21,7 +21,7 @@ interface ProjectCategoryCommandUseCase {
         actorId: UUID,
         language: LanguageTag,
         version: Long? = null,
-    ): ProjectCategoryResponse
+    ): ProjectCategoryFormResponse
 
     fun deleteCategory(
         projectId: UUID,

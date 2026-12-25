@@ -1,6 +1,7 @@
 package com.vertyll.veds.iam.application.service.query
 
 import com.vertyll.veds.iam.application.dto.SecuritySettingsResponse
+import com.vertyll.veds.iam.application.dto.TwoFactorResponse
 import com.vertyll.veds.iam.application.port.inbound.query.SecurityQueryUseCase
 import com.vertyll.veds.iam.application.port.outbound.IdentityProviderPort
 import java.util.UUID
@@ -12,9 +13,12 @@ class SecurityQueryService(
         val factors = identityProvider.credentialTypes(keycloakId)
 
         return SecuritySettingsResponse(
-            twoFactorEnabled = OTP_CREDENTIAL in factors,
-            configuredFactors = factors.sorted(),
-            twoFactorCredentialId = identityProvider.credentialId(keycloakId, OTP_CREDENTIAL),
+            twoFactor =
+                TwoFactorResponse(
+                    enabled = OTP_CREDENTIAL in factors,
+                    factors = factors.sorted(),
+                    credentialId = identityProvider.credentialId(keycloakId, OTP_CREDENTIAL),
+                ),
         )
     }
 

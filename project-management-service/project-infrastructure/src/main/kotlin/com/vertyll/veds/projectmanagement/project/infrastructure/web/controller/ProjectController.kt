@@ -2,6 +2,7 @@ package com.vertyll.veds.projectmanagement.project.infrastructure.web.controller
 
 import com.vertyll.veds.projectmanagement.project.application.dto.PagedResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectDetailsResponse
+import com.vertyll.veds.projectmanagement.project.application.dto.ProjectFormResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectListItemResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectSearchParams
@@ -108,6 +109,22 @@ internal class ProjectController(
                 language = CurrentUser.languageOf(locale),
             )
         return ResponseEntity.ok(details)
+    }
+
+    @GetMapping("/{projectId}/form")
+    @Operation(summary = "Get what the settings of a project are filled from, with its labels in every language")
+    fun getProjectForm(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable projectId: UUID,
+        locale: Locale,
+    ): ResponseEntity<ProjectFormResponse> {
+        val form =
+            projectServiceQueries.getProjectForm(
+                projectId = projectId,
+                actorId = CurrentUser.idOf(jwt),
+                language = CurrentUser.languageOf(locale),
+            )
+        return ResponseEntity.ok(form)
     }
 
     @PutMapping("/{projectId}")

@@ -91,12 +91,12 @@ internal class EmailApiIntegrationTest(
         mockMvc
             .perform(get("/mail/logs").param("page", "0").param("size", "1").with(postman()))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.content.length()").value(1))
-            .andExpect(jsonPath("$.content[0].recipient").value("newer@example.com"))
+            .andExpect(jsonPath("$.items.length()").value(1))
+            .andExpect(jsonPath("$.items[0].recipient").value("newer@example.com"))
         mockMvc
             .perform(get("/mail/logs").param("page", "1").param("size", "1").with(postman()))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.content[0].recipient").value("older@example.com"))
+            .andExpect(jsonPath("$.items[0].recipient").value("older@example.com"))
     }
 
     @Test

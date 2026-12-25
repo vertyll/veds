@@ -3,7 +3,7 @@ package com.vertyll.veds.projectmanagement.project.application.service.command
 import com.vertyll.veds.projectmanagement.project.application.command.CreateStatusCommand
 import com.vertyll.veds.projectmanagement.project.application.command.ReorderStatusesCommand
 import com.vertyll.veds.projectmanagement.project.application.command.UpdateStatusCommand
-import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusResponse
+import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusFormResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectStatusCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectEventPublisherPort
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectModuleEventPort
@@ -33,7 +33,7 @@ class ProjectStatusCommandService(
         command: CreateStatusCommand,
         actorId: UUID,
         language: LanguageTag,
-    ): ProjectStatusResponse {
+    ): ProjectStatusFormResponse {
         authorization.requirePermission(projectId, actorId, ProjectPermission.EDIT_PROJECT)
         translationCompleteness.validate(command.translations)
 
@@ -56,7 +56,7 @@ class ProjectStatusCommandService(
             removed = false,
         )
 
-        return ProjectStatusResponse.from(status, language)
+        return ProjectStatusFormResponse.from(status, language)
     }
 
     override fun updateStatus(
@@ -66,7 +66,7 @@ class ProjectStatusCommandService(
         actorId: UUID,
         language: LanguageTag,
         version: Long?,
-    ): ProjectStatusResponse {
+    ): ProjectStatusFormResponse {
         authorization.requirePermission(projectId, actorId, ProjectPermission.EDIT_PROJECT)
         translationCompleteness.validate(command.translations)
 
@@ -98,7 +98,7 @@ class ProjectStatusCommandService(
             removed = !updated.isActive,
         )
 
-        return ProjectStatusResponse.from(updated, language)
+        return ProjectStatusFormResponse.from(updated, language)
     }
 
     override fun reorderStatuses(

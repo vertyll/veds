@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.web.controller
 
+import com.vertyll.veds.projectmanagement.project.application.dto.ProjectCategoryFormResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectCategoryResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectCategoryCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectCategoryQueryUseCase
@@ -60,7 +61,7 @@ internal class ProjectCategoryController(
         @Valid @RequestBody
         request: CreateProjectCategoryRequest,
         locale: Locale,
-    ): ResponseEntity<ProjectCategoryResponse> {
+    ): ResponseEntity<ProjectCategoryFormResponse> {
         val category =
             categoryServiceCommands.createCategory(
                 projectId = projectId,
@@ -83,7 +84,7 @@ internal class ProjectCategoryController(
         request: UpdateProjectCategoryRequest,
         locale: Locale,
         @RequestHeader(HttpHeaders.IF_MATCH, required = false) ifMatch: String?,
-    ): ResponseEntity<ProjectCategoryResponse> {
+    ): ResponseEntity<ProjectCategoryFormResponse> {
         val category =
             categoryServiceCommands.updateCategory(
                 projectId = projectId,

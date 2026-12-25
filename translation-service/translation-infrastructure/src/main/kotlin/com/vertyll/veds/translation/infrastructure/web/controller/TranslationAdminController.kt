@@ -69,7 +69,7 @@ internal class TranslationAdminController(
     ): ResponseEntity<TranslationValueResponse> {
         val value =
             commands.override(
-                command = OverrideTranslationCommand(key = key, language = language, value = request.value),
+                command = OverrideTranslationCommand(key = key, language = language, value = request.text),
                 editor = CurrentUser.idOf(jwt),
                 version = ETagUtils.parseIfMatchToVersion(ifMatch),
             )

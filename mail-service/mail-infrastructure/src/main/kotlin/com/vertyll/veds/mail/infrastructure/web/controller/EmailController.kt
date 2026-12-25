@@ -2,6 +2,7 @@ package com.vertyll.veds.mail.infrastructure.web.controller
 
 import com.vertyll.veds.mail.application.dto.EmailLogResponse
 import com.vertyll.veds.mail.application.dto.EmailResult
+import com.vertyll.veds.mail.application.dto.PagedResponse
 import com.vertyll.veds.mail.application.dto.SendBatchEmailResponse
 import com.vertyll.veds.mail.application.dto.SendEmailResponse
 import com.vertyll.veds.mail.application.port.inbound.EmailBatchUseCase
@@ -9,7 +10,6 @@ import com.vertyll.veds.mail.application.port.inbound.EmailUseCase
 import com.vertyll.veds.mail.domain.error.MailError
 import com.vertyll.veds.mail.domain.model.EmailTemplate
 import com.vertyll.veds.mail.domain.model.PageRequest
-import com.vertyll.veds.mail.domain.model.PageResult
 import com.vertyll.veds.mail.infrastructure.web.dto.SendBatchEmailRequest
 import com.vertyll.veds.mail.infrastructure.web.dto.SendEmailRequest
 import com.vertyll.veds.sharederror.ApiException
@@ -34,7 +34,7 @@ internal class EmailController(
     fun getEmailLogs(
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "20") size: Int,
-    ): ResponseEntity<PageResult<EmailLogResponse>> {
+    ): ResponseEntity<PagedResponse<EmailLogResponse>> {
         val logs = emailService.getEmailLogs(PageRequest(page = page, size = size))
         return ResponseEntity.ok(logs)
     }

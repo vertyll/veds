@@ -7,8 +7,8 @@ data class TranslationKeyDetailsResponse(
     val sourceService: String,
     val description: String?,
     val locked: Boolean,
-    val values: List<TranslationValueResponse>,
-    val missingLanguages: List<String>,
+    /** One for every language. */
+    val translations: List<TranslationValueResponse>,
     val createdAt: Instant,
     val updatedAt: Instant,
 )

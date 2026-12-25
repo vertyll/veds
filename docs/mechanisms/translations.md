@@ -32,6 +32,23 @@ resolves it against `Accept-Language` and returns an object with the `name`, alr
 The `language` stands for every translated text of its object, the name and the description, so it needs no prefix.
 Categories, statuses, roles and project types are all returned so.
 
+Who reads gets one language, who edits gets every one. A form is loaded from its own address, such as
+`GET /projects/{projectId}/form`, where each category and status also has its `translations`, a list of objects with
+their `language`; the answer to a create or an update has the same shape, and the request sends the same list:
+
+```json
+{
+  "id": "...",
+  "name": "In progress",
+  "language": "en",
+  "color": "#0000ff",
+  "translations": [
+    { "language": "pl", "name": "W toku" },
+    { "language": "en", "name": "In progress" }
+  ]
+}
+```
+
 > [!WARNING]
 >
 > A service that starts returning finished sentences for system messages breaks this. The client then has no key to
@@ -297,8 +314,11 @@ not read it — under ICU `{{count}}` renders as `{5}`, braces included.
 Editing translations is not something one can be permitted inside one project and not another, so the per-project model
 would be the wrong shape.
 
-- keys are listed with both columns and the languages they still lack, and `status` keeps those that are `MISSING`,
-  `OUTDATED` or `OVERRIDDEN` in any language; the database filters them, so the pages and their count hold
+- a key comes with its `translations`, one for each seeded language: the `text` readers get, the `defaultText`, whether
+  it is `customized`, and the `overriddenDefault` of an outdated one; a text there is none of is empty
+- `PUT /admin/translations/keys/{key}/languages/{language}` takes the new wording as `text`
+- `status` keeps the keys that are `MISSING`, `OUTDATED` or `OVERRIDDEN` in any language; the database filters them, so
+  the pages and their count hold
 - an override can be dropped, reverting to what the owning service ships, without the editor needing to know the
   original text
 - a locked key can be read, not changed

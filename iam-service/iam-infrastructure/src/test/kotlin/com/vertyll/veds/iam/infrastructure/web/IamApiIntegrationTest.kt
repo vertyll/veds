@@ -121,7 +121,11 @@ internal class IamApiIntegrationTest(
             .perform(get("/users/email/{email}", personEmail).asAdmin())
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.firstName").value("Ada"))
-        mockMvc.perform(get("/users").asAdmin()).andExpect(status().isOk)
+        mockMvc
+            .perform(get("/users").asAdmin())
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.items").isNotEmpty)
+            .andExpect(jsonPath("$.pagination.page").value(0))
     }
 
     @Test
