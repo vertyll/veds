@@ -71,6 +71,13 @@ a liability.
 
 ### One language is enough
 
+The contract between the code and an administrator:
+
+- the code owns the keys, and ships each with a text in at least one of the supported languages;
+- a locked text must be there in every supported language, as nobody could fill in a missing one;
+- an administrator gives the texts of the other supported languages, and may reword any that is not locked;
+- a key or a language is added only in the code, never through the page or an import.
+
 A key needs a default in one language only. A reader of the other sees the key until an administrator fills the text in,
 on the translations page, which marks it and can list only the missing ones, or by an import. Each language is a row of
 its own, so a text filled in or reworded in one does not stop the other from following its default.
