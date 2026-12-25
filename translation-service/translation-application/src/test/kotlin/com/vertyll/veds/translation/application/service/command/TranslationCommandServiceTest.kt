@@ -141,6 +141,22 @@ internal class TranslationCommandServiceTest {
         TranslationKey(key = key, sourceService = PROJECT_MANAGEMENT_SERVICE).also { keys.given(it) }
 
     @Test
+    fun `a key registered without a text, or with a blank one, is refused and nothing is stored`() {
+        listOf(emptyMap(), mapOf("en" to " "), mapOf("pl" to "Tak", "en" to "")).forEach { texts ->
+            val catalogue =
+                RegisterCatalogueCommand(
+                    sourceService = PROJECT_MANAGEMENT_SERVICE,
+                    entries = listOf(CatalogueEntryCommand(key = PROJECT_NOT_FOUND_KEY, description = null, defaultValues = texts)),
+                )
+
+            val error = assertFailsWith<ApiException> { service.registerCatalogue(catalogue) }
+
+            assertEquals(TranslationError.VALUE_REQUIRED, error.error)
+        }
+        assertTrue(values.stored.isEmpty())
+    }
+
+    @Test
     fun `a locked text is neither reworded nor restored`() {
         register(entries = arrayOf(entry(locked = true)))
 

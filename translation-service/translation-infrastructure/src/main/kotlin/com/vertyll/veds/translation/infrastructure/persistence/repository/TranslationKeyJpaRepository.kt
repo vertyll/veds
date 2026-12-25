@@ -19,12 +19,30 @@ internal interface TranslationKeyJpaRepository : JpaRepository<TranslationKeyJpa
             OR LOWER(k.key) LIKE LOWER(CONCAT('%', CAST(:searchTerm AS string), '%'))
             OR LOWER(COALESCE(k.description, '')) LIKE LOWER(CONCAT('%', CAST(:searchTerm AS string), '%'))
         )
+        AND (
+            :status IS NULL
+            OR (:status = 'MISSING' AND EXISTS (
+                SELECT l FROM LanguageJpaEntity l
+                WHERE NOT EXISTS (
+                    SELECT v FROM TranslationValueJpaEntity v
+                    WHERE v.key = k.key AND v.language = l.tag AND COALESCE(v.overrideValue, v.defaultValue) IS NOT NULL
+                )
+            ))
+            OR (:status = 'OVERRIDDEN' AND EXISTS (
+                SELECT v FROM TranslationValueJpaEntity v WHERE v.key = k.key AND v.overrideValue IS NOT NULL
+            ))
+            OR (:status = 'OUTDATED' AND EXISTS (
+                SELECT v FROM TranslationValueJpaEntity v
+                WHERE v.key = k.key AND v.overrideValue IS NOT NULL AND v.overriddenDefault IS DISTINCT FROM v.defaultValue
+            ))
+        )
         ORDER BY k.key
         """,
     )
     fun search(
         @Param("searchTerm") searchTerm: String?,
         @Param("sourceService") sourceService: String?,
+        @Param("status") status: String?,
         pageable: Pageable,
     ): Page<TranslationKeyJpaEntity>
 }

@@ -34,6 +34,7 @@ class TranslationCommandService(
         val known = languageRepository.findAll().map { it.tag }.toSet()
         var applied = 0
 
+        requireTexts(command.entries)
         requireValidPatterns(command.entries)
         command.entries.forEach { entry ->
             keyRepository.save(keyDeclaredBy(entry = entry, sourceService = command.sourceService))
@@ -60,6 +61,12 @@ class TranslationCommandService(
         logger.info("Registered {} keys from {}, {} values written", command.entries.size, command.sourceService, applied)
         return applied
     }
+
+    // A key nobody gave a text would show readers the key in every language.
+    private fun requireTexts(entries: List<CatalogueEntryCommand>) =
+        entries
+            .firstOrNull { (_, _, texts) -> texts.isEmpty() || texts.values.any(String::isBlank) }
+            ?.let { throw ApiException(TranslationError.VALUE_REQUIRED, mapOf("key" to it.key)) }
 
     // Checked before anything is stored: a service built with an older library would otherwise seed what no one may save.
     private fun requireValidPatterns(entries: List<CatalogueEntryCommand>) =

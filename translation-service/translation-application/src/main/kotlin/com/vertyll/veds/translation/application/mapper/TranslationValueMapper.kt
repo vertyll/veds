@@ -11,6 +11,8 @@ internal object TranslationValueMapper {
             overrideValue = value.overrideValue,
             effectiveValue = value.effectiveValue,
             isOverridden = value.isOverridden,
+            overriddenDefault = value.overriddenDefault,
+            isOutdated = value.isOutdated,
             updatedAt = value.updatedAt,
             version = value.version,
         )

@@ -3,6 +3,7 @@ package com.vertyll.veds.translation.application
 import com.vertyll.veds.translation.domain.model.PageRequest
 import com.vertyll.veds.translation.domain.model.PageResult
 import com.vertyll.veds.translation.domain.model.TranslationKey
+import com.vertyll.veds.translation.domain.model.TranslationStatus
 import com.vertyll.veds.translation.domain.repository.TranslationKeyRepository
 
 internal class InMemoryKeyRepository : TranslationKeyRepository {
@@ -19,6 +20,7 @@ internal class InMemoryKeyRepository : TranslationKeyRepository {
     override fun search(
         searchTerm: String?,
         sourceService: String?,
+        status: TranslationStatus?,
         pageRequest: PageRequest,
     ) = PageResult(content = stored.values.toList(), page = 0, size = stored.size, totalElements = stored.size.toLong())
 

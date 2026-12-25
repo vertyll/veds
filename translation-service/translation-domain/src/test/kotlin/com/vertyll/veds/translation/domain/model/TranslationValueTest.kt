@@ -46,6 +46,40 @@ class TranslationValueTest {
     }
 
     @Test
+    fun `an override is outdated once its default has changed until it is kept or given up`() {
+        val overridden = seeded().overriddenBy(editor, TAKI_PROJEKT_NIE_ISTNIEJE)
+        assertFalse(overridden.isOutdated)
+
+        val outdated = overridden.withSeededDefault("Nie ma projektu.")
+        assertTrue(outdated.isOutdated)
+        assertEquals(NIE_ZNALEZIONO_PROJEKTU, outdated.overriddenDefault)
+
+        val kept = outdated.overriddenBy(editor, TAKI_PROJEKT_NIE_ISTNIEJE)
+        assertFalse(kept.isOutdated)
+        assertTrue(kept.isOverridden)
+
+        val givenUp = outdated.overrideCleared(editor)
+        assertFalse(givenUp.isOutdated)
+        assertEquals("Nie ma projektu.", givenUp.effectiveValue)
+    }
+
+    @Test
+    fun `an override that says what the default says is none`() {
+        assertFalse(seeded().overriddenBy(editor, NIE_ZNALEZIONO_PROJEKTU).isOverridden)
+
+        val overridden = seeded().overriddenBy(editor, TAKI_PROJEKT_NIE_ISTNIEJE)
+        assertFalse(overridden.withSeededDefault(TAKI_PROJEKT_NIE_ISTNIEJE).isOverridden)
+    }
+
+    @Test
+    fun `a text filled in where there was no default is outdated once there is one`() {
+        val filledIn = TranslationValue(key = "project.not_found", language = pl).overriddenBy(editor, TAKI_PROJEKT_NIE_ISTNIEJE)
+
+        assertFalse(filledIn.isOutdated)
+        assertTrue(filledIn.withSeededDefault(NIE_ZNALEZIONO_PROJEKTU).isOutdated)
+    }
+
+    @Test
     fun `re-seeding the same value returns the same instance`() {
         val value = seeded()
 

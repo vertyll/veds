@@ -78,9 +78,24 @@ The contract between the code and an administrator:
 - an administrator gives the texts of the other supported languages, and may reword any that is not locked;
 - a key or a language is added only in the code, never through the page or an import.
 
-A key needs a default in one language only. A reader of the other sees the key until an administrator fills the text in,
-on the translations page, which marks it and can list only the missing ones, or by an import. Each language is a row of
-its own, so a text filled in or reworded in one does not stop the other from following its default.
+A key needs a default in one language only. A catalog with a key that has none, or a blank one, is refused whole. A
+reader of the other sees the key until an administrator fills the text in, on the translations page, which marks it and
+can list only the missing ones, or by an import. Each language is a row of its own, so a text filled in or reworded in
+one does not stop the other from following its default.
+
+### Outdated overrides
+
+An override keeps the default it was written against, in `overridden_default`. When the service ships another one, the
+override still wins, but it is outdated: it may say what is no longer true, such as "Delete the account" where the
+application now deactivates it. The translations page shows the old default and the new one, and the administrator
+decides:
+
+- to keep the override, by saving the same text again, which is then written against the new default;
+- to take the new default, by dropping the override.
+
+An override equal to its default is none, so a new default that says the same as the override ends it. A text filled in
+where the language had no default is outdated once the service ships one. Overrides made before the column existed count
+from the default they had then, so they become outdated only with the next change of it.
 
 There is no API to create or delete a key. Deleting one would leave the emitting code with nothing to render; creating
 one would produce a key nothing ever asks for.
@@ -270,7 +285,8 @@ not read it — under ICU `{{count}}` renders as `{5}`, braces included.
 Editing translations is not something one can be permitted inside one project and not another, so the per-project model
 would be the wrong shape.
 
-- keys are listed with both columns and the languages they still lack
+- keys are listed with both columns and the languages they still lack, and `status` keeps those that are `MISSING`,
+  `OUTDATED` or `OVERRIDDEN` in any language; the database filters them, so the pages and their count hold
 - an override can be dropped, reverting to what the owning service ships, without the editor needing to know the
   original text
 - a locked key can be read, not changed

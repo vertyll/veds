@@ -12,6 +12,7 @@ import com.vertyll.veds.translation.domain.error.TranslationError
 import com.vertyll.veds.translation.domain.model.LanguageTag
 import com.vertyll.veds.translation.domain.model.PageRequest
 import com.vertyll.veds.translation.domain.model.TranslationKey
+import com.vertyll.veds.translation.domain.model.TranslationStatus
 import com.vertyll.veds.translation.domain.model.TranslationValue
 import com.vertyll.veds.translation.domain.repository.LanguageRepository
 import com.vertyll.veds.translation.domain.repository.TranslationKeyRepository
@@ -46,18 +47,22 @@ class TranslationQueryService(
     override fun searchKeys(
         searchTerm: String?,
         sourceService: String?,
-        onlyMissing: Boolean,
+        status: TranslationStatus?,
         page: Int,
         size: Int,
     ): PagedResponse<TranslationKeyDetailsResponse> {
         val allLanguages = languageRepository.findAll().map { it.tag }
-        val result = keyRepository.search(searchTerm?.takeIf { it.isNotBlank() }, sourceService, PageRequest(page, size))
+        val result =
+            keyRepository.search(
+                searchTerm = searchTerm?.takeIf { it.isNotBlank() },
+                sourceService = sourceService,
+                status = status,
+                pageRequest = PageRequest(page, size),
+            )
         val valuesByKey = valueRepository.findAllForKeys(result.content.map { it.key }).groupBy { it.key }
 
         val items =
-            result.content
-                .map { key -> details(key, valuesByKey[key.key].orEmpty(), allLanguages) }
-                .filter { !onlyMissing || it.missingLanguages.isNotEmpty() }
+            result.content.map { key -> details(key, valuesByKey[key.key].orEmpty(), allLanguages) }
 
         return PagedResponse(
             items = items,

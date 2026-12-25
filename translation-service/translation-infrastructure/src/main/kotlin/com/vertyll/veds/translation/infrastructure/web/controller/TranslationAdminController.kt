@@ -8,6 +8,7 @@ import com.vertyll.veds.translation.application.dto.TranslationKeyDetailsRespons
 import com.vertyll.veds.translation.application.dto.TranslationValueResponse
 import com.vertyll.veds.translation.application.port.inbound.command.TranslationCommandUseCase
 import com.vertyll.veds.translation.application.port.inbound.query.TranslationQueryUseCase
+import com.vertyll.veds.translation.domain.model.TranslationStatus
 import com.vertyll.veds.translation.infrastructure.web.dto.OverrideTranslationRequest
 import com.vertyll.veds.translation.infrastructure.web.security.CurrentUser
 import io.swagger.v3.oas.annotations.Operation
@@ -37,15 +38,15 @@ internal class TranslationAdminController(
     private val queries: TranslationQueryUseCase,
 ) {
     @GetMapping("/keys")
-    @Operation(summary = "List keys with their values in every language")
+    @Operation(summary = "List keys with their values in every language, or those in a status in any of them")
     fun searchKeys(
         @RequestParam(required = false) searchTerm: String?,
         @RequestParam(required = false) sourceService: String?,
-        @RequestParam(defaultValue = "false") onlyMissing: Boolean,
+        @RequestParam(required = false) status: TranslationStatus?,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) size: Int,
     ): ResponseEntity<PagedResponse<TranslationKeyDetailsResponse>> {
-        val keys = queries.searchKeys(searchTerm, sourceService, onlyMissing, page, size)
+        val keys = queries.searchKeys(searchTerm, sourceService, status, page, size)
         return ResponseEntity.ok(keys)
     }
 

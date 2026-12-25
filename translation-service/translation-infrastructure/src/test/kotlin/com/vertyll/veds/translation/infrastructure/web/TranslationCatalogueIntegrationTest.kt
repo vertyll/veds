@@ -1,5 +1,11 @@
 package com.vertyll.veds.translation.infrastructure.web
 
+import com.vertyll.veds.translation.application.command.CatalogueEntryCommand
+import com.vertyll.veds.translation.application.command.OverrideTranslationCommand
+import com.vertyll.veds.translation.application.command.RegisterCatalogueCommand
+import com.vertyll.veds.translation.application.port.inbound.command.TranslationCommandUseCase
+import com.vertyll.veds.translation.application.port.inbound.query.TranslationQueryUseCase
+import com.vertyll.veds.translation.domain.model.TranslationStatus
 import com.vertyll.veds.translation.infrastructure.IntegrationTestBase
 import org.junit.jupiter.api.Test
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
@@ -11,11 +17,14 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.util.UUID
 import kotlin.test.assertEquals
 
 @AutoConfigureMockMvc
 internal class TranslationCatalogueIntegrationTest(
     private val mockMvc: MockMvc,
+    private val commands: TranslationCommandUseCase,
+    private val queries: TranslationQueryUseCase,
 ) : IntegrationTestBase() {
     @Test
     fun `the languages are seeded at start-up, Polish the default`() {
@@ -86,7 +95,43 @@ internal class TranslationCatalogueIntegrationTest(
     }
 
     @Test
+    fun `the keys in a status are found before they are split into pages`() {
+        ship("lookup.followed" to mapOf("pl" to "Tak", "en" to "Yes"))
+        ship("lookup.untranslated" to mapOf("en" to "New"))
+        ship("lookup.worded" to mapOf("pl" to "Nie", "en" to "No"))
+        ship("lookup.worded_before" to mapOf("pl" to "Usuń", "en" to "Delete"))
+        listOf("lookup.worded", "lookup.worded_before").forEach { key ->
+            commands.override(OverrideTranslationCommand(key, "pl", "Po swojemu"), EDITOR, null)
+        }
+        ship("lookup.worded_before" to mapOf("pl" to "Dezaktywuj", "en" to "Delete"))
+
+        assertEquals(listOf("lookup.untranslated"), keysIn(TranslationStatus.MISSING))
+        assertEquals(listOf("lookup.worded", "lookup.worded_before"), keysIn(TranslationStatus.OVERRIDDEN))
+        assertEquals(listOf("lookup.worded_before"), keysIn(TranslationStatus.OUTDATED))
+
+        val firstPage = queries.searchKeys(LOOKUP, null, TranslationStatus.OVERRIDDEN, 0, 1)
+        assertEquals(2, firstPage.pagination.total)
+        assertEquals(1, firstPage.items.size)
+        assertEquals(4, queries.searchKeys(LOOKUP, null, null, 0, 10).pagination.total)
+    }
+
+    private fun ship(entry: Pair<String, Map<String, String>>) =
+        commands.registerCatalogue(
+            RegisterCatalogueCommand(
+                sourceService = "lookup-service",
+                entries = listOf(CatalogueEntryCommand(key = entry.first, description = null, defaultValues = entry.second)),
+            ),
+        )
+
+    private fun keysIn(status: TranslationStatus) = queries.searchKeys(LOOKUP, null, status, 0, 10).items.map { it.key }
+
+    @Test
     fun `the administration needs a token`() {
         mockMvc.perform(get("/admin/translations/keys")).andExpect(status().isUnauthorized)
+    }
+
+    private companion object {
+        private const val LOOKUP = "lookup."
+        private val EDITOR = UUID.randomUUID()
     }
 }

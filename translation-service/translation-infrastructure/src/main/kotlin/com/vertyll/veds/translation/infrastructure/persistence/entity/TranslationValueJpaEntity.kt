@@ -33,6 +33,8 @@ internal class TranslationValueJpaEntity(
     var defaultValue: String? = null,
     @Column(name = "override_value", columnDefinition = "TEXT")
     var overrideValue: String? = null,
+    @Column(name = "overridden_default", columnDefinition = "TEXT")
+    var overriddenDefault: String? = null,
     @Column(name = "updated_by")
     var updatedBy: UUID? = null,
     @Column(name = "created_at", nullable = false, updatable = false)
