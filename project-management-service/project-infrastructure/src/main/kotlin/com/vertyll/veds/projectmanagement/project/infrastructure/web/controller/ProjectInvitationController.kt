@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.web.controller
 
+import com.vertyll.veds.projectmanagement.project.application.dto.ListResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectInvitationResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectInvitationCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectInvitationQueryUseCase
@@ -48,9 +49,9 @@ internal class ProjectInvitationController(
     @Operation(summary = "List the current user's pending invitations")
     fun getMyInvitations(
         @AuthenticationPrincipal jwt: Jwt,
-    ): ResponseEntity<List<ProjectInvitationResponse>> {
+    ): ResponseEntity<ListResponse<ProjectInvitationResponse>> {
         val invitations = invitationServiceQueries.getMyInvitations(CurrentUser.emailOf(jwt))
-        return ResponseEntity.ok(invitations)
+        return ResponseEntity.ok(ListResponse(invitations))
     }
 
     @PostMapping("/invitations/accept")

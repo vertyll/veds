@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.web.controller
 
+import com.vertyll.veds.projectmanagement.task.application.dto.ListResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskCommentResponse
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.command.TaskCommentCommandUseCase
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.query.TaskCommentQueryUseCase
@@ -40,9 +41,9 @@ internal class TaskCommentController(
     fun getComments(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable taskId: UUID,
-    ): ResponseEntity<List<TaskCommentResponse>> {
+    ): ResponseEntity<ListResponse<TaskCommentResponse>> {
         val comments = commentQueries.getComments(taskId, CurrentUser.idOf(jwt))
-        return ResponseEntity.ok(comments)
+        return ResponseEntity.ok(ListResponse(comments))
     }
 
     @PostMapping("/{taskId}/comments")

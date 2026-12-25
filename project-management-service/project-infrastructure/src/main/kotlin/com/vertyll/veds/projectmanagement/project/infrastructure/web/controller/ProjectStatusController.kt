@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.web.controller
 
+import com.vertyll.veds.projectmanagement.project.application.dto.ListResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusFormResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectStatusCommandUseCase
@@ -44,14 +45,14 @@ internal class ProjectStatusController(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
         locale: Locale,
-    ): ResponseEntity<List<ProjectStatusResponse>> {
+    ): ResponseEntity<ListResponse<ProjectStatusResponse>> {
         val statuses =
             statusServiceQueries.getStatuses(
                 projectId = projectId,
                 actorId = CurrentUser.idOf(jwt),
                 language = CurrentUser.languageOf(locale),
             )
-        return ResponseEntity.ok(statuses)
+        return ResponseEntity.ok(ListResponse(statuses))
     }
 
     @PostMapping

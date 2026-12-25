@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.web.controller
 
+import com.vertyll.veds.projectmanagement.project.application.dto.ListResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectCategoryFormResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectCategoryResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectCategoryCommandUseCase
@@ -43,14 +44,14 @@ internal class ProjectCategoryController(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
         locale: Locale,
-    ): ResponseEntity<List<ProjectCategoryResponse>> {
+    ): ResponseEntity<ListResponse<ProjectCategoryResponse>> {
         val categories =
             categoryServiceQueries.getCategories(
                 projectId = projectId,
                 actorId = CurrentUser.idOf(jwt),
                 language = CurrentUser.languageOf(locale),
             )
-        return ResponseEntity.ok(categories)
+        return ResponseEntity.ok(ListResponse(categories))
     }
 
     @PostMapping

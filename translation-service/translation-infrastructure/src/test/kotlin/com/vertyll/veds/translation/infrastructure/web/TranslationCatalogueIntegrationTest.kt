@@ -31,8 +31,8 @@ internal class TranslationCatalogueIntegrationTest(
         mockMvc
             .perform(get("/translations/languages"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$[?(@.tag == 'pl')].isDefault").value(true))
-            .andExpect(jsonPath("$[?(@.tag == 'en')].isDefault").value(false))
+            .andExpect(jsonPath("$.items[?(@.tag == 'pl')].isDefault").value(true))
+            .andExpect(jsonPath("$.items[?(@.tag == 'en')].isDefault").value(false))
     }
 
     @Test

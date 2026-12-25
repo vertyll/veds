@@ -105,7 +105,7 @@ internal class ProjectPlanningApiIntegrationTest(
             .andExpect(jsonPath("$.sprint").value(null))
         mockMvc
             .perform(get("/tasks/project/{projectId}/sprints", projectId).asOwner())
-            .andExpect(jsonPath("$[0].state").value("COMPLETED"))
+            .andExpect(jsonPath("$.items[0].state").value("COMPLETED"))
     }
 
     @Test

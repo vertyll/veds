@@ -2,6 +2,7 @@ package com.vertyll.veds.iam.infrastructure.web.controller
 
 import com.vertyll.veds.iam.application.command.CreateRoleCommand
 import com.vertyll.veds.iam.application.command.UpdateRoleCommand
+import com.vertyll.veds.iam.application.dto.ListResponse
 import com.vertyll.veds.iam.application.dto.RoleResponse
 import com.vertyll.veds.iam.application.port.inbound.command.RoleCommandUseCase
 import com.vertyll.veds.iam.application.port.inbound.query.RoleQueryUseCase
@@ -65,7 +66,7 @@ internal class RoleController(
     @Operation(summary = "Get all roles, optionally only those held in one scope")
     fun getAllRoles(
         @RequestParam(required = false) scope: String?,
-    ): ResponseEntity<List<RoleResponse>> {
+    ): ResponseEntity<ListResponse<RoleResponse>> {
         val roles =
             if (scope == null) {
                 roleServiceQueries.getAllRoles()
@@ -74,7 +75,7 @@ internal class RoleController(
                     RoleScope.fromString(scope.uppercase()) ?: throw ApiException(IamError.ROLE_NOT_FOUND),
                 )
             }
-        return ResponseEntity.ok(roles)
+        return ResponseEntity.ok(ListResponse(roles))
     }
 
     @PreAuthorize("@authz.has('ROLES_MANAGE')")
@@ -128,9 +129,9 @@ internal class RoleController(
     @Operation(summary = "Get roles for a user")
     fun getRolesForUser(
         @PathVariable userId: Long,
-    ): ResponseEntity<List<RoleResponse>> {
+    ): ResponseEntity<ListResponse<RoleResponse>> {
         val roles = roleServiceQueries.getRolesForUser(userId)
-        return ResponseEntity.ok(roles)
+        return ResponseEntity.ok(ListResponse(roles))
     }
 
     @PreAuthorize("@authz.has('USERS_MANAGE')")

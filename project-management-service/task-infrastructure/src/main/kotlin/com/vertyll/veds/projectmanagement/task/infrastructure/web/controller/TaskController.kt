@@ -1,6 +1,7 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.web.controller
 
 import com.vertyll.veds.projectmanagement.task.application.dto.AssignedTaskResponse
+import com.vertyll.veds.projectmanagement.task.application.dto.ListResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.PagedResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskDetailsResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskListItemResponse
@@ -251,9 +252,9 @@ internal class TaskController(
     fun getPermissions(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
-    ): ResponseEntity<Set<TaskPermission>> {
+    ): ResponseEntity<ListResponse<TaskPermission>> {
         val permissions = taskQueries.getEffectivePermissions(projectId, CurrentUser.idOf(jwt))
-        return ResponseEntity.ok(permissions)
+        return ResponseEntity.ok(ListResponse(permissions.toList()))
     }
 
     private fun <T : Any> withETag(

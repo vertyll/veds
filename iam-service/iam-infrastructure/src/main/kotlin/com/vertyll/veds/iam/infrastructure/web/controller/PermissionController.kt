@@ -1,5 +1,6 @@
 package com.vertyll.veds.iam.infrastructure.web.controller
 
+import com.vertyll.veds.iam.application.dto.ListResponse
 import com.vertyll.veds.iam.application.dto.PermissionModuleResponse
 import com.vertyll.veds.iam.application.dto.PermissionResponse
 import com.vertyll.veds.iam.application.port.inbound.query.PermissionQueryUseCase
@@ -20,10 +21,11 @@ internal class PermissionController(
 ) {
     @GetMapping
     @Operation(summary = "List every permission with the roles that grant it")
-    fun getPermissions(): ResponseEntity<List<PermissionResponse>> = ResponseEntity.ok(permissionQueries.getAllPermissions())
+    fun getPermissions(): ResponseEntity<ListResponse<PermissionResponse>> =
+        ResponseEntity.ok(ListResponse(permissionQueries.getAllPermissions()))
 
     @GetMapping("/modules")
     @Operation(summary = "List every permission grouped by the module that declares it")
-    fun getPermissionsByModule(): ResponseEntity<List<PermissionModuleResponse>> =
-        ResponseEntity.ok(permissionQueries.getPermissionsByModule())
+    fun getPermissionsByModule(): ResponseEntity<ListResponse<PermissionModuleResponse>> =
+        ResponseEntity.ok(ListResponse(permissionQueries.getPermissionsByModule()))
 }

@@ -2,6 +2,7 @@ package com.vertyll.veds.translation.infrastructure.web.controller
 
 import com.vertyll.veds.shared.web.security.PublicEndpoint
 import com.vertyll.veds.translation.application.dto.LanguageResponse
+import com.vertyll.veds.translation.application.dto.ListResponse
 import com.vertyll.veds.translation.application.dto.TranslationSnapshotResponse
 import com.vertyll.veds.translation.application.port.inbound.query.TranslationQueryUseCase
 import io.swagger.v3.oas.annotations.Operation
@@ -38,5 +39,5 @@ internal class TranslationController(
 
     @GetMapping("/languages")
     @Operation(summary = "List the languages the application offers")
-    fun languages(): ResponseEntity<List<LanguageResponse>> = ResponseEntity.ok(queries.languages())
+    fun languages(): ResponseEntity<ListResponse<LanguageResponse>> = ResponseEntity.ok(ListResponse(queries.languages()))
 }

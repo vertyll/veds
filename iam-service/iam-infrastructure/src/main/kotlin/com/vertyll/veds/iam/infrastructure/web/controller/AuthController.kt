@@ -1,5 +1,6 @@
 package com.vertyll.veds.iam.infrastructure.web.controller
 
+import com.vertyll.veds.iam.application.dto.ListResponse
 import com.vertyll.veds.iam.application.dto.UserResponse
 import com.vertyll.veds.iam.application.port.inbound.command.ProvisionCurrentUserUseCase
 import com.vertyll.veds.iam.application.port.inbound.query.AuthQueryUseCase
@@ -42,10 +43,10 @@ internal class AuthController(
     @Operation(summary = "Get current user permissions from local database")
     fun getCurrentUserPermissions(
         @AuthenticationPrincipal jwt: Jwt,
-    ): ResponseEntity<List<String>> {
+    ): ResponseEntity<ListResponse<String>> {
         val keycloakId = CurrentUser.keycloakIdOf(jwt)
         val permissions = authServiceQueries.getUserPermissions(keycloakId)
 
-        return ResponseEntity.ok(permissions)
+        return ResponseEntity.ok(ListResponse(permissions))
     }
 }

@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.web.controller
 
+import com.vertyll.veds.projectmanagement.project.application.dto.ListResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectRoleResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectRoleQueryUseCase
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.security.CurrentUser
@@ -23,9 +24,9 @@ internal class ProjectRoleController(
 ) {
     @GetMapping
     @Operation(summary = "List all active project roles")
-    fun getRoles(locale: Locale): ResponseEntity<List<ProjectRoleResponse>> {
+    fun getRoles(locale: Locale): ResponseEntity<ListResponse<ProjectRoleResponse>> {
         val roles = roleServiceQueries.getAllRoles(CurrentUser.languageOf(locale))
-        return ResponseEntity.ok(roles)
+        return ResponseEntity.ok(ListResponse(roles))
     }
 
     @GetMapping("/{id}")

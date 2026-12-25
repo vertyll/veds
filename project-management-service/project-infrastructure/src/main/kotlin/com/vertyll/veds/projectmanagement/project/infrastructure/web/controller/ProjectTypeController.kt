@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.web.controller
 
+import com.vertyll.veds.projectmanagement.project.application.dto.ListResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectTypeResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectTypeQueryUseCase
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.security.CurrentUser
@@ -23,9 +24,9 @@ internal class ProjectTypeController(
 ) {
     @GetMapping
     @Operation(summary = "List all active project types")
-    fun getTypes(locale: Locale): ResponseEntity<List<ProjectTypeResponse>> {
+    fun getTypes(locale: Locale): ResponseEntity<ListResponse<ProjectTypeResponse>> {
         val types = typeServiceQueries.getAllTypes(CurrentUser.languageOf(locale))
-        return ResponseEntity.ok(types)
+        return ResponseEntity.ok(ListResponse(types))
     }
 
     @GetMapping("/{id}")

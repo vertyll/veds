@@ -224,11 +224,11 @@ internal class TaskApiIntegrationTest(
         mockMvc
             .perform(get("/tasks/{id}/comments", taskId).with(owner()))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$[0].content").value("Looks great"))
-            .andExpect(jsonPath("$[0].visibility").value("TEAM"))
+            .andExpect(jsonPath("$.items[0].content").value("Looks great"))
+            .andExpect(jsonPath("$.items[0].visibility").value("TEAM"))
         mockMvc.perform(delete("/tasks/comments/{id}", comment).with(owner())).andExpect(status().is2xxSuccessful)
 
-        mockMvc.perform(get("/tasks/{id}/comments", taskId).with(owner())).andExpect(jsonPath("$").isEmpty)
+        mockMvc.perform(get("/tasks/{id}/comments", taskId).with(owner())).andExpect(jsonPath("$.items").isEmpty)
         assertTrue(TaskKafkaTopics.TASK_COMMENT_ADDED in outbox.findAll().map { it.topic })
     }
 
@@ -279,7 +279,7 @@ internal class TaskApiIntegrationTest(
         mockMvc
             .perform(get("/tasks/project/{projectId}/permissions", projectId).with(owner()))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$").isNotEmpty)
+            .andExpect(jsonPath("$.items").isNotEmpty)
     }
 
     @Test

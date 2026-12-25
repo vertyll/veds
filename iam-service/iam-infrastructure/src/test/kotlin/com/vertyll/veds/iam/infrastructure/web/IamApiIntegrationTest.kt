@@ -178,7 +178,7 @@ internal class IamApiIntegrationTest(
         mockMvc
             .perform(get("/roles/user/{userId}", id).asAdmin())
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$[?(@.name == '$name')]").isNotEmpty)
+            .andExpect(jsonPath("$.items[?(@.name == '$name')]").isNotEmpty)
         mockMvc
             .perform(delete("/roles/user/{userId}/role/{role}", id, name).asAdmin())
             .andExpect(status().is2xxSuccessful)

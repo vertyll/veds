@@ -142,14 +142,14 @@ internal class ProjectApiIntegrationTest(
         mockMvc
             .perform(get("/projects/{id}/categories", projectId).asOwner())
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$[?(@.color == '#00ff00')]").isNotEmpty)
+            .andExpect(jsonPath("$.items[?(@.color == '#00ff00')]").isNotEmpty)
         mockMvc
             .perform(delete("/projects/{id}/categories/{categoryId}", projectId, categoryId).asOwner())
             .andExpect(status().is2xxSuccessful)
 
         mockMvc
             .perform(get("/projects/{id}/categories", projectId).asOwner())
-            .andExpect(jsonPath("$[?(@.color == '#00ff00')]").isEmpty)
+            .andExpect(jsonPath("$.items[?(@.color == '#00ff00')]").isEmpty)
     }
 
     @Test
@@ -162,7 +162,7 @@ internal class ProjectApiIntegrationTest(
                 val request = get("/projects/{id}/categories", projectId).signedInAsOwner()
                 acceptLanguage?.let { request.header(HttpHeaders.ACCEPT_LANGUAGE, it) }
 
-                mockMvc.perform(request).andExpect(status().isOk).andExpect(jsonPath("$[0].name").value(name))
+                mockMvc.perform(request).andExpect(status().isOk).andExpect(jsonPath("$.items[0].name").value(name))
             }
     }
 
@@ -181,14 +181,14 @@ internal class ProjectApiIntegrationTest(
         mockMvc
             .perform(get("/projects/{id}/statuses", projectId).asOwner())
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$[?(@.color == '#222222')]").isNotEmpty)
+            .andExpect(jsonPath("$.items[?(@.color == '#222222')]").isNotEmpty)
         mockMvc
             .perform(delete("/projects/{id}/statuses/{statusId}", projectId, statusId).asOwner())
             .andExpect(status().is2xxSuccessful)
 
         mockMvc
             .perform(get("/projects/{id}/statuses", projectId).asOwner())
-            .andExpect(jsonPath("$[?(@.color == '#222222')]").isEmpty)
+            .andExpect(jsonPath("$.items[?(@.color == '#222222')]").isEmpty)
     }
 
     @Test
@@ -203,8 +203,8 @@ internal class ProjectApiIntegrationTest(
 
         mockMvc
             .perform(get("/projects/{id}/statuses", projectId).asOwner())
-            .andExpect(jsonPath("$[0].color").value("#222222"))
-            .andExpect(jsonPath("$[1].color").value("#111111"))
+            .andExpect(jsonPath("$.items[0].color").value("#222222"))
+            .andExpect(jsonPath("$.items[1].color").value("#111111"))
     }
 
     @Test
@@ -226,9 +226,9 @@ internal class ProjectApiIntegrationTest(
             val form = bodyOf(get("/projects/{id}/form", projectId).asOwner())
 
             assertEquals(expected, JsonPath.read<List<Map<String, Any?>>>(created, "$.translations").toSet())
-            assertEquals("Etykieta", JsonPath.read(listed, "$[0].name"))
-            assertEquals("pl", JsonPath.read(listed, "$[0].language"))
-            assertFalse("translations" in JsonPath.read<Map<String, Any?>>(listed, "$[0]"))
+            assertEquals("Etykieta", JsonPath.read(listed, "$.items[0].name"))
+            assertEquals("pl", JsonPath.read(listed, "$.items[0].language"))
+            assertFalse("translations" in JsonPath.read<Map<String, Any?>>(listed, "$.items[0]"))
             assertEquals(expected, JsonPath.read<List<Map<String, Any?>>>(form, "$.$collection[0].translations").toSet())
         }
     }
@@ -240,10 +240,10 @@ internal class ProjectApiIntegrationTest(
         mockMvc
             .perform(get("/projects/{id}/users", projectId).asOwner())
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$").isNotEmpty)
+            .andExpect(jsonPath("$.items").isNotEmpty)
         mockMvc
             .perform(get("/projects/{id}/users/me/permissions", projectId).asOwner())
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$").isNotEmpty)
+            .andExpect(jsonPath("$.items").isNotEmpty)
     }
 }

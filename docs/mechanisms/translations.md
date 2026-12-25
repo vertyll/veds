@@ -219,7 +219,7 @@ The ETag is `MAX(updated_at)` for the language — cheaper than hashing the set,
 any write moves it, so a client holding the current marker is holding the current translations.
 
 `GET /translations/languages` exists so that no other component has to compile its own list; it answers with the
-languages actually seeded.
+languages actually seeded, in `items`.
 
 ## The language header
 

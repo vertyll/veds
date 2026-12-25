@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.web.controller
 
+import com.vertyll.veds.projectmanagement.project.application.dto.ListResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectMemberResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectMembershipCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectMembershipQueryUseCase
@@ -39,14 +40,14 @@ internal class ProjectMemberController(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
         locale: Locale,
-    ): ResponseEntity<List<ProjectMemberResponse>> {
+    ): ResponseEntity<ListResponse<ProjectMemberResponse>> {
         val members =
             membershipServiceQueries.getMembers(
                 projectId = projectId,
                 actorId = CurrentUser.idOf(jwt),
                 language = CurrentUser.languageOf(locale),
             )
-        return ResponseEntity.ok(members)
+        return ResponseEntity.ok(ListResponse(members))
     }
 
     @GetMapping("/me/permissions")
@@ -54,9 +55,9 @@ internal class ProjectMemberController(
     fun getMyPermissions(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
-    ): ResponseEntity<Set<String>> {
+    ): ResponseEntity<ListResponse<String>> {
         val permissions = membershipServiceQueries.getEffectivePermissions(projectId, CurrentUser.idOf(jwt))
-        return ResponseEntity.ok(permissions)
+        return ResponseEntity.ok(ListResponse(permissions.toList()))
     }
 
     // Each request parameter is bound and documented on its own, as the endpoint's contract.

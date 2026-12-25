@@ -1,5 +1,6 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.web.controller
 
+import com.vertyll.veds.projectmanagement.task.application.dto.ListResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.SprintBurndownResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.SprintResponse
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.command.SprintCommandUseCase
@@ -42,7 +43,8 @@ internal class SprintController(
     fun getSprints(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
-    ): ResponseEntity<List<SprintResponse>> = ResponseEntity.ok(sprintQueries.getSprints(projectId, CurrentUser.idOf(jwt)))
+    ): ResponseEntity<ListResponse<SprintResponse>> =
+        ResponseEntity.ok(ListResponse(sprintQueries.getSprints(projectId, CurrentUser.idOf(jwt))))
 
     @PostMapping("/project/{projectId}/sprints")
     @Operation(summary = "Plan a sprint")
