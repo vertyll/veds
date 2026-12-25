@@ -7,59 +7,14 @@ meta:
   modified: 1772818888726
   description: ""
 collection:
-  - name: auth (gateway BFF)
+  - name: session (gateway BFF)
     meta:
       id: fld_155f354dd8e642a4a6a000cedf8f46e4
       created: 1772818888727
       modified: 1772900509832
       sortKey: 100
-      description: Authentication endpoints via API Gateway BFF proxy
+      description: The session the API gateway keeps for the browser
     children:
-      - url: "{{ _.gateway_url }}/auth/token"
-        name: login (get tokens)
-        meta:
-          id: req_bcacf843026943328e61e73c2ba0f468
-          created: 1772818888729
-          modified: 1772900156646
-          isPrivate: false
-          description: >-
-            Login via BFF. Returns accessToken in body, sets refreshToken as
-            HttpOnly cookie.
-
-
-            After success, copy access_token from response to environment
-            variable.
-          sortKey: 100
-        method: POST
-        body:
-          mimeType: application/json
-          text: |-
-            {
-              "email": "{{ _.test_email }}",
-              "password": "{{ _.test_password }}"
-            }
-        headers:
-          - name: Content-Type
-            value: application/json
-        scripts:
-          afterResponse: |
-            const jsonBody = insomnia.response.json();
-            const token = jsonBody?.data?.accessToken;
-
-            if (token) {
-              await insomnia.environment.set("access_token", token);
-              console.log("access_token saved");
-            } else {
-              console.warn("access_token not found in response");
-            }
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
       - url: "{{ _.gateway_url }}/auth/logout"
         name: logout
         meta:
@@ -79,264 +34,14 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.gateway_url }}/auth/refresh-token"
-        name: refresh token
-        meta:
-          id: req_7b6dcef62ce04e55ad8767d3c0decd66
-          created: 1772818888730
-          modified: 1772900162986
-          isPrivate: false
-          description: |-
-            Refresh tokens using HttpOnly cookie (KEYCLOAK_REFRESH_TOKEN).
-            Cookies are sent automatically from Insomnia's cookie jar.
-          sortKey: 200
-        method: POST
-        scripts:
-          afterResponse: |
-            const jsonBody = insomnia.response.json();
-            const token = jsonBody?.data?.accessToken;
-
-            if (token) {
-              await insomnia.environment.set("access_token", token);
-              console.log("access_token saved");
-            } else {
-              console.warn("access_token not found in response");
-            }
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-  - name: auth (registration & account)
+  - name: account
     meta:
       id: fld_1fe5a177156944f8bfa46e422b15ee26
       created: 1772818888728
       modified: 1772895872310
       sortKey: 200
-      description: Registration, activation, password/email management via IAM service
+      description: The signed-in user and what they may do
     children:
-      - url: "{{ _.gateway_url }}/auth/resend-activation?email={{ _.test_email }}"
-        name: resend activation email
-        meta:
-          id: req_1137369aed7a4c33a8fe52a81364a3cb
-          created: 1772818888731
-          modified: 1772895931608
-          isPrivate: false
-          description: ""
-          sortKey: 300
-        method: POST
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-      - url: "{{ _.gateway_url }}/auth/confirm-reset-password?token=PASTE_TOKEN_HERE"
-        name: confirm password reset
-        meta:
-          id: req_496995c8ef384210ba89f21c09ed578b
-          created: 1772818888731
-          modified: 1772895949497
-          isPrivate: false
-          description: ""
-          sortKey: 500
-        method: POST
-        body:
-          mimeType: application/json
-          text: |-
-            {
-              "newPassword": "NewPass1234!",
-              "confirmationCode": "PASTE_CODE_HERE"
-            }
-        headers:
-          - name: Content-Type
-            value: application/json
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-      - url: "{{ _.gateway_url
-          }}/auth/activate?token=443f5712-4f6f-4ad0-bda8-a5410faefd65"
-        name: activate account
-        meta:
-          id: req_49d98ebe1c564e8da158dedcca735961
-          created: 1772818888731
-          modified: 1772899800700
-          isPrivate: false
-          description: ""
-          sortKey: 200
-        method: POST
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-      - url: "{{ _.gateway_url }}/auth/reset-password-request?email={{ _.test_email }}"
-        name: request password reset
-        meta:
-          id: req_4ff54dbaab8445a694859a3d7471f447
-          created: 1772818888731
-          modified: 1772895939556
-          isPrivate: false
-          description: ""
-          sortKey: 400
-        method: POST
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-      - url: "{{ _.gateway_url }}/auth/register"
-        name: register
-        meta:
-          id: req_9396fd3a16784e42b664385fe94e5e98
-          created: 1772818888731
-          modified: 1772898337601
-          isPrivate: false
-          description: ""
-          sortKey: 100
-        method: POST
-        body:
-          mimeType: application/json
-          text: |-
-            {
-              "firstName": "John",
-              "lastName": "Doe",
-              "email": "{{ _.test_email }}",
-              "password": "{{ _.test_password }}"
-            }
-        headers:
-          - name: Content-Type
-            value: application/json
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-      - url: "{{ _.gateway_url }}/auth/confirm-password-change?token=PASTE_TOKEN_HERE"
-        name: confirm password change
-        meta:
-          id: req_4b3a9167a1cc4243a736bdb223a478e3
-          created: 1772818888732
-          modified: 1772895981600
-          isPrivate: false
-          description: ""
-          sortKey: 900
-        method: POST
-        body:
-          mimeType: application/json
-          text: |-
-            {
-              "newPassword": "NewSecure1234!"
-            }
-        headers:
-          - name: Content-Type
-            value: application/json
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-      - url: "{{ _.gateway_url }}/auth/change-password-request"
-        name: request password change
-        meta:
-          id: req_9f7244a68e194884a15b9827cc96c547
-          created: 1772818888732
-          modified: 1772895972647
-          isPrivate: false
-          description: ""
-          sortKey: 800
-        method: POST
-        body:
-          mimeType: application/json
-          text: |-
-            {
-              "currentPassword": "{{ _.test_password }}"
-            }
-        headers:
-          - name: Content-Type
-            value: application/json
-        authentication:
-          type: bearer
-          token: "{{ _.access_token }}"
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-      - url: "{{ _.gateway_url }}/auth/change-email-request"
-        name: request email change
-        meta:
-          id: req_ce6425a3d3e54077a93144e20e967ebb
-          created: 1772818888732
-          modified: 1772895957357
-          isPrivate: false
-          description: ""
-          sortKey: 600
-        method: POST
-        body:
-          mimeType: application/json
-          text: |-
-            {
-              "password": "{{ _.test_password }}",
-              "newEmail": "newemail@example.com"
-            }
-        headers:
-          - name: Content-Type
-            value: application/json
-        authentication:
-          type: bearer
-          token: "{{ _.access_token }}"
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-      - url: "{{ _.gateway_url }}/auth/confirm-email-change?token=PASTE_TOKEN_HERE"
-        name: confirm email change
-        meta:
-          id: req_e125e3adae1a4b9c86838a76094b6f1b
-          created: 1772818888732
-          modified: 1772895964389
-          isPrivate: false
-          description: ""
-          sortKey: 700
-        method: POST
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
       - url: "{{ _.gateway_url }}/auth/me"
         name: get current user (/me)
         meta:
@@ -371,34 +76,6 @@ collection:
         authentication:
           type: bearer
           token: "{{ _.access_token }}"
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-      - url: "{{ _.gateway_url }}/auth/set-new-password?tokenId=1"
-        name: set new password (by tokenId)
-        meta:
-          id: req_dec167d364384c43a2d02eef007e9cd3
-          created: 1772818888733
-          modified: 1772895989381
-          isPrivate: false
-          description: ""
-          sortKey: 1000
-        method: POST
-        body:
-          mimeType: application/json
-          text: |-
-            {
-              "newPassword": "NewSecure1234!",
-              "confirmationCode": "PASTE_CODE_HERE"
-            }
-        headers:
-          - name: Content-Type
-            value: application/json
         settings:
           renderRequestBody: true
           encodeUrl: true
@@ -869,14 +546,12 @@ environments:
     isPrivate: false
   data:
     gateway_url: http://localhost:8080
-    iam_url: http://localhost:8082
-    mail_url: http://localhost:8083
     keycloak_url: http://localhost:9000
     realm: veds
     client_id: veds-api-gateway
     client_secret: hEOyM8Ckwom5LTdUUMaqwanVn1vltT0U
     test_email: test@example.com
     test_password: Test1234!
-    access_token: eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJiMHdPZFNHYnRDSkZ0VXd4cUVWS3psbUgtYks3YWN6QVJBZmVDQko2XzBRIn0.eyJleHAiOjE3NzI5MDE0MDksImlhdCI6MTc3MjkwMDUwOSwianRpIjoib25ydHJ0OmJkN2ZjMTg3LTQ3YjQtNGQxMi03NDE5LTUyNTM3OTlkZjJjZCIsImlzcyI6Imh0dHA6Ly9sb2NhbGhvc3Q6OTAwMC9yZWFsbXMvdmVkcyIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiI2ZWIxYWFmMC1iZWQwLTQ2YzgtODU5Yy1jNGFjZDA3OWExZTkiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJ2ZWRzLWFwaS1nYXRld2F5Iiwic2lkIjoiV2hYd2tGeFBERDFOTFc0NXAxQmpPS1REIiwiYWNyIjoiMSIsImFsbG93ZWQtb3JpZ2lucyI6WyJodHRwOi8vbG9jYWxob3N0OjgwODAiLCJodHRwOi8vbG9jYWxob3N0OjQyMDAiXSwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtdmVkcyIsIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iLCJVU0VSIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImRlZmF1bHQtcm9sZXMtdmVkcyIsIm9mZmxpbmVfYWNjZXNzIiwidW1hX2F1dGhvcml6YXRpb24iLCJVU0VSIl0sIm5hbWUiOiJKb2huIERvZSIsInByZWZlcnJlZF91c2VybmFtZSI6InRlc3RAZXhhbXBsZS5jb20iLCJnaXZlbl9uYW1lIjoiSm9obiIsImZhbWlseV9uYW1lIjoiRG9lIiwiZW1haWwiOiJ0ZXN0QGV4YW1wbGUuY29tIn0.cB9O5d2Fhf-Ond6x7oF52kIB1a79QZBmY7NgQ1BJLj5I8OYEUwL3oFhwRIbwy549aOnlLM7uWj1CR8zzk8Ec-KmYx1hWHfP7HnawGrj25l27Py3ECt9sEbFJNSprQvr8HeA3Ug8FkLd4l3BAJ1Ri5P6BI8h85yjOgolD9JRAkKCN9KI5YxSiFCc5LZLri_P4y6zESg1sb2J9ukrnOr2MHK1PPX0qb6KPJoqs0t1w6YLI52pwrTsUML5-7La1KdIkUMS31cqbjfnpQZjshDfY8oed84IbSQqzbouwrSAfPz9Nu5mXVDhtxJrsB2p4tvM1O-viRzLGgVNUDe1TNcXIZA
+    access_token: ""
     user_id: "1"
     role_name: USER
