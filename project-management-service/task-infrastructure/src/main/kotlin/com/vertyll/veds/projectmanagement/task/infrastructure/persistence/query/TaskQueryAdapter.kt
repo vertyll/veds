@@ -124,6 +124,7 @@ internal class TaskQueryAdapter(
                     val id = r[0] as UUID
                     val statusId = r[5] as UUID?
                     val status = statusId?.let { statuses[it] }
+                    val statusLabel = status?.resolve(language)
                     TaskListItemResponse(
                         id = id,
                         projectId = r[1] as UUID,
@@ -137,7 +138,8 @@ internal class TaskQueryAdapter(
                         estimateMinutes = r[15] as Int?,
                         dueDate = r[16] as LocalDate?,
                         statusId = statusId,
-                        statusName = status?.resolve(language)?.name,
+                        statusName = statusLabel?.name,
+                        statusNameLanguage = statusLabel?.language,
                         statusColor = status?.color,
                         categories = categoriesByTask[id].orEmpty(),
                         assignees = assigneesByTask[id].orEmpty(),

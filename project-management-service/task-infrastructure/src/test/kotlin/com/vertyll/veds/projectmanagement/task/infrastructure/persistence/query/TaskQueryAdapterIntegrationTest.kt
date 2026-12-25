@@ -117,6 +117,7 @@ internal class TaskQueryAdapterIntegrationTest(
                 .single()
 
         assertEquals("Doing", card.statusName)
+        assertEquals("en", card.statusNameLanguage)
         assertEquals("#0000ff", card.statusColor)
         assertEquals(
             listOf(TaskCategoryView(id = categoryId, name = "Bug", nameLanguage = "en", color = "#ff0000")),

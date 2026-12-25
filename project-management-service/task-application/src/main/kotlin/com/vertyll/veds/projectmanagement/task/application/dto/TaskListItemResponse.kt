@@ -20,6 +20,7 @@ data class TaskListItemResponse(
     val dueDate: LocalDate?,
     val statusId: UUID?,
     val statusName: String?,
+    val statusNameLanguage: String?,
     val statusColor: String?,
     val categories: List<TaskCategoryView>,
     val assignees: List<TaskUserView>,

@@ -12,5 +12,6 @@ data class AssignedTaskResponse(
     val priority: TaskPriority,
     val dueDate: LocalDate?,
     val statusName: String?,
+    val statusNameLanguage: String?,
     val statusColor: String?,
 )

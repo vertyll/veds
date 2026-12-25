@@ -142,13 +142,15 @@ class TaskQueryService(
             items =
                 found.content.map { (projectId, task) ->
                     val status = statuses[task.statusId]
+                    val statusLabel = status?.resolve(language)
                     AssignedTaskResponse(
                         task = task.reference,
                         projectId = projectId,
                         projectName = projects.getValue(projectId).name,
                         priority = task.priority,
                         dueDate = task.dueDate,
-                        statusName = status?.resolve(language)?.name,
+                        statusName = statusLabel?.name,
+                        statusNameLanguage = statusLabel?.language,
                         statusColor = status?.color,
                     )
                 },
