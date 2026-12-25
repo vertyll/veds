@@ -92,6 +92,7 @@ internal class ProjectQueryAdapterIntegrationTest(
         assertEquals(owner.email, member.email)
         assertEquals("Ada Lovelace", member.displayName)
         assertEquals(created.id, member.projectId)
+        assertEquals("pl", member.role.language)
     }
 
     @Test

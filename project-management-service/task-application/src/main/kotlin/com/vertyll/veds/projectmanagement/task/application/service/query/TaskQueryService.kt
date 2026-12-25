@@ -7,8 +7,10 @@ import com.vertyll.veds.projectmanagement.task.application.dto.SprintResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskCategoryView
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskDetailsResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskListItemResponse
+import com.vertyll.veds.projectmanagement.task.application.dto.TaskProjectView
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskSearchParams
+import com.vertyll.veds.projectmanagement.task.application.dto.TaskStatusView
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskUserView
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.query.TaskQueryUseCase
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.TaskQueryPort
@@ -78,15 +80,7 @@ class TaskQueryService(
             projectDirectory
                 .findCategories(task.projectId)
                 .filter { it.categoryId in task.categoryIds }
-                .map { ref ->
-                    val resolved = ref.resolve(language)
-                    TaskCategoryView(
-                        id = ref.categoryId,
-                        name = resolved.name,
-                        nameLanguage = resolved.language,
-                        color = ref.color,
-                    )
-                }
+                .map { TaskCategoryView.from(it, language) }
 
         val status =
             task.statusId?.let { statusId ->
@@ -102,8 +96,7 @@ class TaskQueryService(
 
         return TaskDetailsResponse(
             task = TaskResponse.from(task),
-            statusName = status?.resolve(language)?.name,
-            statusColor = status?.color,
+            status = status?.let { TaskStatusView.from(it, language) },
             epic = task.plan.epicId?.let { queryPort.findReferences(setOf(it), reader).firstOrNull() },
             sprint =
                 task.plan.sprintId
@@ -141,17 +134,12 @@ class TaskQueryService(
         return PagedResponse(
             items =
                 found.content.map { (projectId, task) ->
-                    val status = statuses[task.statusId]
-                    val statusLabel = status?.resolve(language)
                     AssignedTaskResponse(
                         task = task.reference,
-                        projectId = projectId,
-                        projectName = projects.getValue(projectId).name,
+                        project = TaskProjectView(id = projectId, name = projects.getValue(projectId).name),
                         priority = task.priority,
                         dueDate = task.dueDate,
-                        statusName = statusLabel?.name,
-                        statusNameLanguage = statusLabel?.language,
-                        statusColor = status?.color,
+                        status = statuses[task.statusId]?.let { TaskStatusView.from(it, language) },
                     )
                 },
             pagination = PaginationMeta.of(found),

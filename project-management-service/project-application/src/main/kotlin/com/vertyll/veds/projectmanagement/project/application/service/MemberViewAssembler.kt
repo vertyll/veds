@@ -1,7 +1,7 @@
 package com.vertyll.veds.projectmanagement.project.application.service
 
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectMemberResponse
-import com.vertyll.veds.projectmanagement.project.application.dto.ProjectRoleResponse
+import com.vertyll.veds.projectmanagement.project.application.dto.ProjectMemberRoleResponse
 import com.vertyll.veds.projectmanagement.project.domain.error.ProjectError
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectMember
@@ -39,7 +39,7 @@ class MemberViewAssembler(
             ProjectMemberResponse.from(
                 member = member,
                 user = user,
-                role = ProjectRoleResponse.from(role, language),
+                role = ProjectMemberRoleResponse.from(role, language),
             )
         }
     }

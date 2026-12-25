@@ -3,6 +3,7 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.persistence.query
 
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskCategoryView
+import com.vertyll.veds.projectmanagement.task.application.dto.TaskStatusView
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.TaskQueryPort
 import com.vertyll.veds.projectmanagement.task.domain.model.CommentVisibility
 import com.vertyll.veds.projectmanagement.task.domain.model.LanguageTag
@@ -116,11 +117,9 @@ internal class TaskQueryAdapterIntegrationTest(
                 ).content
                 .single()
 
-        assertEquals("Doing", card.statusName)
-        assertEquals("en", card.statusNameLanguage)
-        assertEquals("#0000ff", card.statusColor)
+        assertEquals(TaskStatusView(id = statusId, name = "Doing", language = "en", color = "#0000ff"), card.status)
         assertEquals(
-            listOf(TaskCategoryView(id = categoryId, name = "Bug", nameLanguage = "en", color = "#ff0000")),
+            listOf(TaskCategoryView(id = categoryId, name = "Bug", language = "en", color = "#ff0000")),
             card.categories,
         )
     }

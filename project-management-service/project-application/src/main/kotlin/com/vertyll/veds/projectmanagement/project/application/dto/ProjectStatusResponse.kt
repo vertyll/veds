@@ -10,7 +10,7 @@ data class ProjectStatusResponse(
     val id: UUID,
     val projectId: UUID,
     val name: String,
-    val nameLanguage: String,
+    val language: String,
     val color: String,
     val stage: StatusStage,
     val position: Int,
@@ -22,15 +22,13 @@ data class ProjectStatusResponse(
         fun from(
             status: ProjectStatus,
             language: LanguageTag,
-        ): ProjectStatusResponse =
-            ProjectStatusResponse(
+        ): ProjectStatusResponse {
+            val translation = status.translations.resolveFor(language)
+            return ProjectStatusResponse(
                 id = status.id,
                 projectId = status.projectId,
-                name = status.translations.resolveFor(language).name,
-                nameLanguage =
-                    status.translations
-                        .resolveFor(language)
-                        .language.value,
+                name = translation.name,
+                language = translation.language.value,
                 color = status.color,
                 stage = status.stage,
                 position = status.position,
@@ -38,5 +36,6 @@ data class ProjectStatusResponse(
                 translations = status.translations.map(TranslationResponse::from).toSet(),
                 version = status.version,
             )
+        }
     }
 }

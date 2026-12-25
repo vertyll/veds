@@ -180,7 +180,7 @@ internal class ProjectPlanningApiIntegrationTest(
             .perform(get("/tasks/assigned-to-me").asOwner())
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.items[0].task.name").value("Work"))
-            .andExpect(jsonPath("$.items[0].projectName").value("Apollo"))
+            .andExpect(jsonPath("$.items[0].project.name").value("Apollo"))
             .andExpect(jsonPath("$.pagination.total").value(1))
     }
 

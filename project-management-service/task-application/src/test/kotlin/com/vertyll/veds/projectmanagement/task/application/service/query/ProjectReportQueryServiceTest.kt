@@ -95,7 +95,7 @@ internal class ProjectReportQueryServiceTest {
         assertEquals(1, summary.completed)
         assertEquals(1, summary.overdue)
         assertEquals(8, summary.totalPoints)
-        assertEquals(listOf(null to 2, "Doing" to 1), summary.byStatus.map { it.name to it.tasks })
+        assertEquals(listOf(null to 2, "Doing" to 1), summary.byStatus.map { it.status?.name to it.tasks })
         assertEquals(1, summary.byType[TaskType.BUG])
         assertEquals(listOf(ada to 1, null to 1), summary.byAssignee.map { it.user to it.openTasks })
         assertEquals(listOf(2 to 1), summary.epics.map { it.tasks to it.completedTasks })

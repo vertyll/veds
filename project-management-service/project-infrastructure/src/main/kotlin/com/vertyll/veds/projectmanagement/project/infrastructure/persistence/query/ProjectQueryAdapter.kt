@@ -3,6 +3,7 @@ package com.vertyll.veds.projectmanagement.project.infrastructure.persistence.qu
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectCategoryResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectListItemResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectMemberResponse
+import com.vertyll.veds.projectmanagement.project.application.dto.ProjectMemberRoleResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.TranslationResponse
@@ -157,11 +158,12 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
                 ).setParameter(PROJECT_ID_PARAM, projectId)
                 .resultList
 
-        val roleNames = translationsOf(table = "project_role_translation", ownerColumn = "project_role_id", language = language)
+        val roleTranslations = allTranslationsOf(table = "project_role_translation", ownerColumn = "project_role_id")
         val rolePermissions = permissionsByRole(rows.mapTo(mutableSetOf()) { it[MEMBER_ROLE_ID] as UUID })
 
         return rows.map { r ->
             val roleId = r[MEMBER_ROLE_ID] as UUID
+            val roleName = roleTranslations.getValue(roleId).resolveFor(language)
             ProjectMemberResponse(
                 id = r[MEMBER_ID] as UUID,
                 projectId = r[MEMBER_PROJECT_ID] as UUID,
@@ -172,10 +174,14 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
                         .joinToString(" ")
                         .ifBlank { r[MEMBER_EMAIL] as String },
                 avatarFileId = r[MEMBER_AVATAR_FILE_ID] as UUID?,
-                roleId = roleId,
-                roleCode = r[MEMBER_ROLE_CODE] as String,
-                rolePermissions = rolePermissions[roleId].orEmpty(),
-                roleName = roleNames[roleId]?.name ?: error("missing $language translation for role $roleId"),
+                role =
+                    ProjectMemberRoleResponse(
+                        id = roleId,
+                        code = r[MEMBER_ROLE_CODE] as String,
+                        name = roleName.name,
+                        language = roleName.language.value,
+                        permissions = rolePermissions[roleId].orEmpty(),
+                    ),
                 assignedAt = r[MEMBER_ASSIGNED_AT] as Instant,
                 version = r[MEMBER_VERSION] as Long?,
             )
@@ -221,7 +227,7 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
                 id = id,
                 projectId = r[1] as UUID,
                 name = resolved.name,
-                nameLanguage = resolved.language.value,
+                language = resolved.language.value,
                 color = r[2] as String,
                 isActive = r[3] as Boolean,
                 translations = translations.map(TranslationResponse::from).toSet(),
@@ -257,7 +263,7 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
                 id = id,
                 projectId = r[1] as UUID,
                 name = resolved.name,
-                nameLanguage = resolved.language.value,
+                language = resolved.language.value,
                 color = r[2] as String,
                 stage = r[5] as StatusStage,
                 position = r[6] as Int,
@@ -291,15 +297,6 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
                     }.toSet()
             }
     }
-
-    private fun translationsOf(
-        table: String,
-        ownerColumn: String,
-        language: LanguageTag,
-    ): Map<UUID, Translation> =
-        allTranslationsOf(table, ownerColumn)
-            .mapNotNull { (id, translations) -> translations.firstOrNull { it.language == language }?.let { id to it } }
-            .toMap()
 
     private fun <T> TypedQuery<T>.applyCriteria(criteria: ProjectSearchCriteria) =
         setParameter("requesterId", criteria.requesterId)

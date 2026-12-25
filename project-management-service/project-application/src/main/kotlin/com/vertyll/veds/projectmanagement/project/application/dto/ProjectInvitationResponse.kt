@@ -7,8 +7,7 @@ import java.util.UUID
 
 data class ProjectInvitationResponse(
     val id: UUID,
-    val projectId: UUID,
-    val projectName: String?,
+    val project: ProjectReferenceResponse,
     val inviteeEmail: String,
     val inviterId: UUID,
     val roleId: UUID,
@@ -24,8 +23,7 @@ data class ProjectInvitationResponse(
         ): ProjectInvitationResponse =
             ProjectInvitationResponse(
                 id = invitation.id,
-                projectId = invitation.projectId,
-                projectName = projectName,
+                project = ProjectReferenceResponse(id = invitation.projectId, name = projectName),
                 inviteeEmail = invitation.inviteeEmail,
                 inviterId = invitation.inviterId,
                 roleId = invitation.roleId,

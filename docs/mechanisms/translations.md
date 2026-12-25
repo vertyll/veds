@@ -22,8 +22,15 @@ condition is the same in every language. Rendering it at the edge means one cata
 mobile client and a support tool alike, and a corrected wording reaches all of them without a redeployment.
 
 A data label has no key — a category is a UUID somebody named — so there is nothing for a client to look up. The server
-resolves it against `Accept-Language` and returns `statusName`, already readable, with the language it is in,
-`statusNameLanguage`, as a name missing in the language asked for comes in another one.
+resolves it against `Accept-Language` and returns an object with the `name`, already readable, and the
+`language` it is in, as a name missing in the language asked for comes in another one:
+
+```json
+{ "status": { "id": "...", "name": "In progress", "language": "en", "color": "#0000ff" } }
+```
+
+The `language` stands for every translated text of its object, the name and the description, so it needs no prefix.
+Categories, statuses, roles and project types are all returned so.
 
 > [!WARNING]
 >

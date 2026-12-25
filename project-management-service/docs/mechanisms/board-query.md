@@ -14,4 +14,4 @@ together in memory. The project module loads the translations of its labels in b
 per label.
 
 A label missing in the requested language falls back to whatever the author wrote, reported in
-`nameLanguage`. Dropping the row instead would make the chip vanish and look like a deletion.
+`language`. Dropping the row instead would make the chip vanish and look like a deletion.

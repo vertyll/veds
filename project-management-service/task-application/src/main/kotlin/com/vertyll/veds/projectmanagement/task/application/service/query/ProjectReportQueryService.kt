@@ -9,6 +9,7 @@ import com.vertyll.veds.projectmanagement.task.application.dto.ProjectTimeFilter
 import com.vertyll.veds.projectmanagement.task.application.dto.ProjectWorkLogResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.ReportedTask
 import com.vertyll.veds.projectmanagement.task.application.dto.StatusCount
+import com.vertyll.veds.projectmanagement.task.application.dto.TaskStatusView
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskUserView
 import com.vertyll.veds.projectmanagement.task.application.dto.WeekFlow
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.query.ProjectReportQueryUseCase
@@ -91,14 +92,12 @@ class ProjectReportQueryService(
         val named =
             statuses.map { status ->
                 StatusCount(
-                    statusId = status.statusId,
-                    name = status.resolve(language).name,
-                    color = status.color,
+                    status = TaskStatusView.from(status, language),
                     tasks = counts[status.statusId] ?: 0,
                 )
             }
         val without = counts[null] ?: return named
-        return listOf(StatusCount(statusId = null, name = null, color = null, tasks = without)) + named
+        return listOf(StatusCount(status = null, tasks = without)) + named
     }
 
     private fun byAssignee(open: List<ReportedTask>): List<AssigneeLoad> {

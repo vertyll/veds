@@ -9,5 +9,5 @@ Category and status names are written by users, in whichever languages they need
   reconstitution would mean the day a language is added, every stored row becomes invalid and
   the next write to it throws.
 - **On the way out** `resolveFor` returns the requested language or whatever the author wrote,
-  and the response reports which in `nameLanguage`. There is no key to render here: a category
+  and the response reports which in `language`. There is no key to render here: a category
   is identified by a UUID, and an identifier on screen names nothing.

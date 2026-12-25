@@ -9,7 +9,7 @@ data class ProjectCategoryResponse(
     val id: UUID,
     val projectId: UUID,
     val name: String,
-    val nameLanguage: String,
+    val language: String,
     val color: String,
     val isActive: Boolean,
     val translations: Set<TranslationResponse>,
@@ -19,19 +19,18 @@ data class ProjectCategoryResponse(
         fun from(
             category: ProjectCategory,
             language: LanguageTag,
-        ): ProjectCategoryResponse =
-            ProjectCategoryResponse(
+        ): ProjectCategoryResponse {
+            val translation = category.translations.resolveFor(language)
+            return ProjectCategoryResponse(
                 id = category.id,
                 projectId = category.projectId,
-                name = category.translations.resolveFor(language).name,
-                nameLanguage =
-                    category.translations
-                        .resolveFor(language)
-                        .language.value,
+                name = translation.name,
+                language = translation.language.value,
                 color = category.color,
                 isActive = category.isActive,
                 translations = category.translations.map(TranslationResponse::from).toSet(),
                 version = category.version,
             )
+        }
     }
 }

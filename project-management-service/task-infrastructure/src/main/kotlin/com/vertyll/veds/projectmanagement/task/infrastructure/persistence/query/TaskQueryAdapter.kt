@@ -6,6 +6,7 @@ import com.vertyll.veds.projectmanagement.task.application.dto.TaskCommentRespon
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskLinkView
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskListItemResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskReferenceView
+import com.vertyll.veds.projectmanagement.task.application.dto.TaskStatusView
 import com.vertyll.veds.projectmanagement.task.application.dto.WorkLogEntryResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.WorkLogPageResponse
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.TaskQueryPort
@@ -122,9 +123,6 @@ internal class TaskQueryAdapter(
             content =
                 rows.map { r ->
                     val id = r[0] as UUID
-                    val statusId = r[5] as UUID?
-                    val status = statusId?.let { statuses[it] }
-                    val statusLabel = status?.resolve(language)
                     TaskListItemResponse(
                         id = id,
                         projectId = r[1] as UUID,
@@ -137,10 +135,7 @@ internal class TaskQueryAdapter(
                         storyPoints = r[14] as Int?,
                         estimateMinutes = r[15] as Int?,
                         dueDate = r[16] as LocalDate?,
-                        statusId = statusId,
-                        statusName = statusLabel?.name,
-                        statusNameLanguage = statusLabel?.language,
-                        statusColor = status?.color,
+                        status = (r[5] as UUID?)?.let { statuses[it] }?.let { TaskStatusView.from(it, language) },
                         categories = categoriesByTask[id].orEmpty(),
                         assignees = assigneesByTask[id].orEmpty(),
                         completedAt = r[17] as Instant?,
@@ -376,16 +371,7 @@ internal class TaskQueryAdapter(
             .groupBy { it[0] as UUID }
             .mapValues { (_, rows) ->
                 rows.mapNotNull { row ->
-                    val categoryId = row[1] as UUID
-                    categories[categoryId]?.let { category ->
-                        val label = category.resolve(language)
-                        TaskCategoryView(
-                            id = categoryId,
-                            name = label.name,
-                            nameLanguage = label.language,
-                            color = category.color,
-                        )
-                    }
+                    categories[row[1] as UUID]?.let { TaskCategoryView.from(it, language) }
                 }
             }
     }

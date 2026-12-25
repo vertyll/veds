@@ -12,10 +12,7 @@ data class ProjectMemberResponse(
     val email: String,
     val displayName: String,
     val avatarFileId: UUID?,
-    val roleId: UUID,
-    val roleCode: String,
-    val rolePermissions: Set<String>,
-    val roleName: String,
+    val role: ProjectMemberRoleResponse,
     val assignedAt: Instant,
     val version: Long?,
 ) {
@@ -23,7 +20,7 @@ data class ProjectMemberResponse(
         fun from(
             member: ProjectMember,
             user: UserRef,
-            role: ProjectRoleResponse,
+            role: ProjectMemberRoleResponse,
         ): ProjectMemberResponse =
             ProjectMemberResponse(
                 id = member.id,
@@ -32,10 +29,7 @@ data class ProjectMemberResponse(
                 email = user.email,
                 displayName = user.displayName,
                 avatarFileId = user.avatarFileId,
-                roleId = member.roleId,
-                roleCode = role.code,
-                rolePermissions = role.permissions,
-                roleName = role.name,
+                role = role,
                 assignedAt = member.assignedAt,
                 version = member.version,
             )

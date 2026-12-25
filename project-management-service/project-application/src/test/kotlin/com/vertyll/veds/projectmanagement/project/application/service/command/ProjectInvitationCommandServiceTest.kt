@@ -232,7 +232,7 @@ internal class ProjectInvitationCommandServiceTest {
         val stored = invitations.findById(invitation.id)!!
         assertEquals(InvitationStatus.ACCEPTED, stored.status)
         assertEquals(invitee.id, stored.inviteeId)
-        assertEquals(existing.name, response.projectName)
+        assertEquals(existing.name, response.project.name)
     }
 
     @Test

@@ -9,6 +9,7 @@ data class ProjectTypeResponse(
     val id: UUID,
     val code: ProjectTypeCode,
     val name: String,
+    val language: String,
     val description: String?,
     val isActive: Boolean,
     val version: Long?,
@@ -17,14 +18,17 @@ data class ProjectTypeResponse(
         fun from(
             type: ProjectType,
             language: LanguageTag,
-        ): ProjectTypeResponse =
-            ProjectTypeResponse(
+        ): ProjectTypeResponse {
+            val translation = type.translationFor(language)
+            return ProjectTypeResponse(
                 id = type.id,
                 code = type.code,
-                name = type.translationFor(language).name,
-                description = type.translationFor(language).description,
+                name = translation.name,
+                language = translation.language.value,
+                description = translation.description,
                 isActive = type.isActive,
                 version = type.version,
             )
+        }
     }
 }
