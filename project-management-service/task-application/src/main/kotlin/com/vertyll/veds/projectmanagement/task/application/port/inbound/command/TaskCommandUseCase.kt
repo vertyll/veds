@@ -1,6 +1,6 @@
 package com.vertyll.veds.projectmanagement.task.application.port.inbound.command
 
-import com.vertyll.veds.projectmanagement.task.application.command.BatchDeleteTasksCommand
+import com.vertyll.veds.projectmanagement.task.application.command.ArchiveTasksCommand
 import com.vertyll.veds.projectmanagement.task.application.command.ChangeTaskAssigneesCommand
 import com.vertyll.veds.projectmanagement.task.application.command.ChangeTaskStatusCommand
 import com.vertyll.veds.projectmanagement.task.application.command.CreateTaskCommand
@@ -52,7 +52,7 @@ interface TaskCommandUseCase {
     )
 
     fun archiveTasks(
-        command: BatchDeleteTasksCommand,
+        command: ArchiveTasksCommand,
         actor: Actor,
     ): Int
 }

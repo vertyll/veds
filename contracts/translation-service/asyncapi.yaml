@@ -1,0 +1,38 @@
+asyncapi: 3.0.0
+info:
+  title: translation-service
+  version: 1.0.0
+  description: "The catalogs of texts, and who may change them."
+defaultContentType: application/avro
+
+channels:
+  rolePermissionsChanged:
+    address: role-permissions-changed
+    messages:
+      rolePermissionsChanged:
+        $ref: '#/components/messages/rolePermissionsChanged'
+
+operations:
+  receiveRolePermissionsChanged:
+    action: receive
+    channel:
+      $ref: '#/channels/rolePermissionsChanged'
+
+components:
+  messages:
+    rolePermissionsChanged:
+      name: com.vertyll.veds.role.permissions_changed
+      title: RolePermissionsChangedEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ../iam-service/role-permissions-changed/v1/role-permissions-changed.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The name of the role."

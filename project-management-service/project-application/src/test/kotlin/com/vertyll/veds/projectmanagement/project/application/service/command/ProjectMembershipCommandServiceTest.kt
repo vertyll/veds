@@ -170,13 +170,12 @@ internal class ProjectMembershipCommandServiceTest {
     }
 
     @Test
-    fun `a member can be removed and their departure announced`() {
+    fun `a member can be removed`() {
         val member = givenMember()
 
         service.removeMember(existing.id, member.id, owner)
 
         assertNull(members.findById(member.id))
-        assertEquals(listOf("MemberRemoved(${existing.id},${member.userId})"), events.published)
     }
 
     @Test

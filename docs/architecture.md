@@ -123,6 +123,39 @@ use `GenerationType.IDENTITY`, because nothing outside those tables ever names t
 A UUID is identity, not a label. `task.number` is the human-facing one — unique per project, `max + 1` inside the
 creating transaction, guarded by `UNIQUE (project_id, number)`.
 
+### The endpoints keep to one shape
+
+- The paths stand at the root of the API's own host, without a version or an `/api` prefix.
+- Fields, query parameters and the fields a problem document names are in `snake_case`, set once in
+  `shared-web-config.yml`; the constants of an enumeration are in `UPPER_SNAKE_CASE`.
+- An identifier is a string in JSON, whatever the database keeps. A path whose identifier is none answers `404`, the
+  same identifier in a query or a body `400`.
+- `PUT` takes a whole resource. What a request does to a resource is a resource of its own, a noun, and `PUT` where
+  repeating it changes nothing more: `PUT /files/{id}/confirmation`, `PUT /sprints/{id}/completion`,
+  `PUT /project-invitations/{id}/acceptance`, `POST /tasks/archivals`.
+- A request for many is taken whole or not at all, and answers as one for a single resource would. Only where some may
+  fail while others succeed, `POST /mail/message-batches`, is the answer `207`, with an `id`, a `status` and a
+  `description` for each.
+- A new resource with an address of its own is named in `Location`, relative to the request. An answer without a body is
+  `204`.
+
+### Collections are paged
+
+A list that grows with use takes `offset`, how many entries to skip, and `limit`, how many to give, 1 to 100 and 20 by
+default, and answers a part of it with the total:
+
+```json
+{
+  "items": [{ "id": "0197a3c4-5b1e-7c1a-9d0e-2f4b6a8c0e12", "due_date": null }],
+  "pagination": { "total": 57, "offset": 0, "limit": 20 }
+}
+```
+
+`q` searches, and `sort` names the fields to sort by, separated by commas, with `-` before one to go from the last to
+the first, such as `sort=-priority,due_date`. An unknown field is a validation problem. Every order ends with the
+identifier, so no entry is given twice or left out between two parts. `PageQuery` and `SortQuery` in `shared-web` read
+the parameters; a list that stays short comes whole, as `{ "items": [...] }`.
+
 ## Components
 
 ### Kafka KRaft Mode
@@ -194,7 +227,7 @@ A baseline skeleton for spinning up a new microservice.
 | **Saga Scaffolding**      | Provides local saga model, `SagaProcessPort`, and an adapter delegating to the shared `SagaEngine`.                                |
 | **Compensation Pipeline** | Features a typed compensation pipeline mirroring IAM, including an Anti-Corruption Layer and serializers.                          |
 | **Kafka Integration**     | Contains a Kafka skeleton with an outbound publisher adapter and an inbound consumer.                                              |
-| **Web Skeleton**          | Provides a REST controller (`/template`) and corresponding DTOs.                                                                   |
+| **Web Skeleton**          | Provides a REST controller (`/templates`) and corresponding DTOs.                                                                  |
 | **Cloning Instructions**  | Requires copying service and contracts, renaming packages, moving Avro schemas to the shared directory, and updating Gradle paths. |
 
 ## Design Principles

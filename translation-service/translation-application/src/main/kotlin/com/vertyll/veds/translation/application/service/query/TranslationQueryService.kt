@@ -48,8 +48,7 @@ class TranslationQueryService(
         searchTerm: String?,
         sourceService: String?,
         status: TranslationStatus?,
-        page: Int,
-        size: Int,
+        pageRequest: PageRequest,
     ): PagedResponse<TranslationKeyDetailsResponse> {
         val allLanguages = languageRepository.findAll().map { it.tag }
         val result =
@@ -57,7 +56,7 @@ class TranslationQueryService(
                 searchTerm = searchTerm?.takeIf { it.isNotBlank() },
                 sourceService = sourceService,
                 status = status,
-                pageRequest = PageRequest(page, size),
+                pageRequest = pageRequest,
             )
         val valuesByKey = valueRepository.findAllForKeys(result.content.map { it.key }).groupBy { it.key }
 
@@ -69,10 +68,8 @@ class TranslationQueryService(
             pagination =
                 PaginationMeta(
                     total = result.totalElements,
-                    page = result.page,
-                    pageSize = result.size,
-                    totalPages = result.totalPages,
-                    hasMore = result.page + 1 < result.totalPages,
+                    offset = result.offset,
+                    limit = result.limit,
                 ),
         )
     }

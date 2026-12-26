@@ -7,10 +7,10 @@ import com.vertyll.veds.iam.infrastructure.persistence.entity.RoleJpaEntity
 import com.vertyll.veds.iam.infrastructure.persistence.entity.UserJpaEntity
 import com.vertyll.veds.iam.infrastructure.persistence.repository.RoleJpaRepository
 import com.vertyll.veds.iam.infrastructure.persistence.repository.UserJpaRepository
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Component
 import java.util.UUID
 import com.vertyll.veds.iam.domain.model.PageRequest as DomainPageRequest
-import org.springframework.data.domain.PageRequest as SpringPageRequest
 
 @Component
 internal class UserPersistenceAdapter(
@@ -36,7 +36,7 @@ internal class UserPersistenceAdapter(
                 updatedAt = user.updatedAt,
                 version = user.version,
             )
-        return repository.save(entity).toDomain()
+        return repository.saveAndFlush(entity).toDomain()
     }
 
     override fun findById(id: Long): User? = repository.findById(id).orElse(null)?.toDomain()
@@ -49,11 +49,11 @@ internal class UserPersistenceAdapter(
 
     override fun findAll(pageRequest: DomainPageRequest): PageResult<User> {
         val springPage =
-            repository.findAll(SpringPageRequest.of(pageRequest.page, pageRequest.size))
+            repository.findAll(OffsetPageRequest(offset = pageRequest.offset, limit = pageRequest.limit, sort = BY_ID))
         return PageResult(
             content = springPage.content.map { it.toDomain() },
-            page = pageRequest.page,
-            size = pageRequest.size,
+            offset = pageRequest.offset,
+            limit = pageRequest.limit,
             totalElements = springPage.totalElements,
         )
     }
@@ -67,12 +67,12 @@ internal class UserPersistenceAdapter(
                 email = term,
                 firstName = term,
                 lastName = term,
-                pageable = SpringPageRequest.of(pageRequest.page, pageRequest.size),
+                pageable = OffsetPageRequest(offset = pageRequest.offset, limit = pageRequest.limit, sort = BY_ID),
             )
         return PageResult(
             content = springPage.content.map { it.toDomain() },
-            page = pageRequest.page,
-            size = pageRequest.size,
+            offset = pageRequest.offset,
+            limit = pageRequest.limit,
             totalElements = springPage.totalElements,
         )
     }
@@ -81,6 +81,11 @@ internal class UserPersistenceAdapter(
 
     override fun deleteById(id: Long) {
         repository.deleteById(id)
+    }
+
+    private companion object {
+        // Without an order, two parts of a list may repeat an account or leave one out.
+        val BY_ID: Sort = Sort.by("id")
     }
 }
 

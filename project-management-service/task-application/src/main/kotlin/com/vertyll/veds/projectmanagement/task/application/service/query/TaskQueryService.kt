@@ -58,11 +58,10 @@ class TaskQueryService(
                 unplanned = params.unplanned,
                 completedSince = params.completedSince,
                 onlyActive = params.onlyActive,
-                sortBy = params.sortBy,
-                sortDescending = params.sortDescending,
+                sort = params.sort,
             )
 
-        val page = queryPort.searchTasks(criteria, PageRequest(page = params.page, size = params.size), language)
+        val page = queryPort.searchTasks(criteria, PageRequest(offset = params.offset, limit = params.limit), language)
 
         return PagedResponse(
             items = page.content,
@@ -117,8 +116,7 @@ class TaskQueryService(
 
     override fun getAssignedTasks(
         actorId: UUID,
-        page: Int,
-        size: Int,
+        pageRequest: PageRequest,
         language: LanguageTag,
     ): PagedResponse<AssignedTaskResponse> {
         val projects =
@@ -127,7 +125,7 @@ class TaskQueryService(
                 .mapNotNull(projectDirectory::findProject)
                 .filter { it.isActive && TaskPermission.VIEW_TASKS in authorization.effectivePermissions(it.projectId, actorId) }
                 .associateBy { it.projectId }
-        val found = queryPort.findOpenTasksOf(actorId, projects.keys, PageRequest(page = page, size = size))
+        val found = queryPort.findOpenTasksOf(actorId, projects.keys, pageRequest)
         val statuses =
             found.content
                 .mapTo(mutableSetOf()) { it.projectId }

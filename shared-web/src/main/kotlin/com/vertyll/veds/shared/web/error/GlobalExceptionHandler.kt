@@ -12,6 +12,7 @@ import org.springframework.security.authorization.AuthorizationDeniedException
 import org.springframework.web.ErrorResponse
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.context.request.WebRequest
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
@@ -79,13 +80,17 @@ class GlobalExceptionHandler {
         ex: MethodArgumentNotValidException,
         request: WebRequest,
     ): ProblemDetail {
-        val fields = ex.bindingResult.fieldErrors.associate { it.field to (it.defaultMessage ?: INVALID_VALUE) }
+        val fields =
+            ex.bindingResult.fieldErrors.associate { error ->
+                // A value of the wrong type carries Spring's own sentence, not a key of the catalogue.
+                FieldNames.inApi(error.field) to (error.defaultMessage?.takeUnless { error.isBindingFailure } ?: INVALID_VALUE)
+            }
         log.debug("Validation rejected: {}", fields)
 
         return validationProblem(fields, request)
     }
 
-    /** Answers a parameter of the wrong type with `400`. */
+    /** Answers a parameter of the wrong type with `400`, and an identifier in the path that is none with `404`. */
     @ExceptionHandler(MethodArgumentTypeMismatchException::class)
     fun handleTypeMismatch(
         ex: MethodArgumentTypeMismatchException,
@@ -93,7 +98,19 @@ class GlobalExceptionHandler {
     ): ProblemDetail {
         log.debug("Unparseable request parameter '{}': {}", ex.name, ex.value)
 
+        if (ex.parameter.hasParameterAnnotation(PathVariable::class.java)) return problem(HttpStatus.NOT_FOUND, NOT_FOUND, request)
         return validationProblem(mapOf(ex.name to INVALID_VALUE), request)
+    }
+
+    /** Answers a parameter whose value means nothing with `400`. */
+    @ExceptionHandler(RejectedParameterException::class)
+    fun handleRejectedParameter(
+        ex: RejectedParameterException,
+        request: WebRequest,
+    ): ProblemDetail {
+        log.debug("Rejected request parameter '{}'", ex.parameter)
+
+        return validationProblem(mapOf(ex.parameter to INVALID_VALUE), request)
     }
 
     /** Answers a body that cannot be read with `400`. */
@@ -168,6 +185,7 @@ class GlobalExceptionHandler {
         const val ADVICE_ORDER: Int = Ordered.HIGHEST_PRECEDENCE + 10
 
         private const val ACCESS_DENIED = "common.accessDenied"
+        private const val NOT_FOUND = "common.notFound"
         private const val VALIDATION_FAILED = "common.validationFailed"
         private const val UNEXPECTED_ERROR = "common.unexpectedError"
         private const val INVALID_VALUE = "common.invalidValue"

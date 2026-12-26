@@ -106,6 +106,6 @@ internal class ProjectCategoryController(
         @PathVariable categoryId: UUID,
     ): ResponseEntity<Any> {
         categoryServiceCommands.deleteCategory(projectId, categoryId, CurrentUser.idOf(jwt))
-        return ResponseEntity.ok().build()
+        return ResponseEntity.noContent().build()
     }
 }

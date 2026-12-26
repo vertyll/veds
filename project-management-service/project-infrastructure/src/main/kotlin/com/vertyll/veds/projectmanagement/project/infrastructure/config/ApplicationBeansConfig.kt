@@ -88,7 +88,6 @@ internal class ApplicationBeansConfig {
         transactions: TransactionalUseCaseFactory,
         categoryRepository: ProjectCategoryRepository,
         authorization: ProjectAuthorizationService,
-        eventPublisher: ProjectEventPublisherPort,
         moduleEvents: ProjectModuleEventPort,
         translationCompleteness: TranslationCompletenessValidator,
     ): ProjectCategoryCommandUseCase =
@@ -97,7 +96,6 @@ internal class ApplicationBeansConfig {
             ProjectCategoryCommandService(
                 categoryRepository,
                 authorization,
-                eventPublisher,
                 moduleEvents,
                 translationCompleteness,
             ),
@@ -183,7 +181,6 @@ internal class ApplicationBeansConfig {
         transactions: TransactionalUseCaseFactory,
         statusRepository: ProjectStatusRepository,
         authorization: ProjectAuthorizationService,
-        eventPublisher: ProjectEventPublisherPort,
         moduleEvents: ProjectModuleEventPort,
         translationCompleteness: TranslationCompletenessValidator,
     ): ProjectStatusCommandUseCase =
@@ -192,7 +189,6 @@ internal class ApplicationBeansConfig {
             ProjectStatusCommandService(
                 statusRepository,
                 authorization,
-                eventPublisher,
                 moduleEvents,
                 translationCompleteness,
             ),

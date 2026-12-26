@@ -1,0 +1,33 @@
+# The CloudEvents 1.0 attributes every message carries, as Kafka headers in binary content mode.
+type: object
+required: [ce_specversion, ce_id, ce_source, ce_type, ce_time, ce_subject, content-type]
+properties:
+  ce_specversion:
+    type: string
+    const: "1.0"
+  ce_id:
+    type: string
+    format: uuid
+    description: The message's own id. A message sent again keeps it, so a consumer knows the repeat.
+  ce_source:
+    type: string
+    format: uri-reference
+    description: The service that published the message.
+    examples: [/iam-service]
+  ce_type:
+    type: string
+    description: What the message is; the name of each message in the AsyncAPI documents.
+    examples: [com.vertyll.veds.task.created]
+  ce_time:
+    type: string
+    format: date-time
+    description: When it happened, in UTC.
+  ce_subject:
+    type: string
+    description: The id of the aggregate the message is about.
+  ce_correlationid:
+    type: string
+    description: The saga the message belongs to; absent outside a saga.
+  content-type:
+    type: string
+    const: application/avro

@@ -1,7 +1,7 @@
 package com.vertyll.veds.iam.application
 
 import com.vertyll.veds.iam.application.port.outbound.AuthEventPublisherPort
-import java.util.UUID
+import com.vertyll.veds.iam.domain.model.User
 
 internal class RecordingAuthEventPublisher : AuthEventPublisherPort {
     val published = mutableListOf<String>()
@@ -17,22 +17,11 @@ internal class RecordingAuthEventPublisher : AuthEventPublisherPort {
         published += "MailRequested($to,$templateName)"
     }
 
-    override fun publishUserRegistered(
-        userId: UUID,
-        email: String,
-        firstName: String?,
-        lastName: String?,
-    ) {
-        published += "UserRegistered($email)"
+    override fun publishUserRegistered(user: User) {
+        published += "UserRegistered(${user.email})"
     }
 
-    override fun publishUserProfileUpdated(
-        userId: UUID,
-        email: String,
-        firstName: String?,
-        lastName: String?,
-        avatarFileId: UUID?,
-    ) {
-        published += "UserProfileUpdated($email)"
+    override fun publishUserProfileUpdated(user: User) {
+        published += "UserProfileUpdated(${user.email})"
     }
 }

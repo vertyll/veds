@@ -16,10 +16,8 @@ data class PagedResponse<T>(
                 pagination =
                     PaginationMeta(
                         total = result.totalElements,
-                        page = result.page,
-                        pageSize = result.size,
-                        totalPages = result.totalPages,
-                        hasMore = result.page + 1 < result.totalPages,
+                        offset = result.offset,
+                        limit = result.limit,
                     ),
             )
     }

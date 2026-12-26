@@ -5,37 +5,37 @@
   "doc": "Published whenever what a role grants changes. Every service that enforces its own permissions keeps a projection built from this, so an authorization decision costs no call to iam-service and survives its absence.",
   "fields": [
     {
-      "name": "eventId",
-      "type": "string"
-    },
-    {
-      "name": "timestamp",
-      "type": {
-        "type": "long",
-        "logicalType": "timestamp-millis"
-      }
-    },
-    {
       "name": "role",
       "type": "string",
       "doc": "Role name, matching the realm role in Keycloak that lands in the token."
     },
     {
+      "name": "generation",
+      "type": "long",
+      "doc": "Tells a role from an earlier one of the same name: a role created after a removal has a higher generation, and its version starts again."
+    },
+    {
       "name": "scope",
-      "type": "string",
-      "default": "PROJECT",
+      "type": {
+        "type": "enum",
+        "name": "RoleScope",
+        "symbols": [
+          "UNSPECIFIED",
+          "GLOBAL",
+          "PROJECT"
+        ],
+        "default": "UNSPECIFIED"
+      },
       "doc": "GLOBAL for a role held across the platform, PROJECT for one held inside a project. A consumer keeps only the scope its own policy can act on."
     },
     {
       "name": "removed",
       "type": "boolean",
-      "default": false,
       "doc": "True when the role itself is gone; consumers drop their projection of it and grant nothing."
     },
     {
       "name": "unrestricted",
       "type": "boolean",
-      "default": false,
       "doc": "True for the administrator role, which grants every permission including ones declared after it was created."
     },
     {
@@ -44,8 +44,12 @@
         "type": "array",
         "items": "string"
       },
-      "default": [],
       "doc": "Every permission the role grants, across all modules. A consumer keeps only the names its own catalogue declares."
+    },
+    {
+      "name": "version",
+      "type": "long",
+      "doc": "The role's version within its generation, which grows with every change and once more when the role is removed."
     }
   ]
 }

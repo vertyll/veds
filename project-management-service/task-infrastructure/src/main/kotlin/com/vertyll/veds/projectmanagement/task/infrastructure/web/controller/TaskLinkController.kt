@@ -15,18 +15,16 @@ import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
 @RestController
-@RequestMapping("/tasks")
 @Tag(name = "Task links", description = "How tasks relate to each other")
 @AuthorizedInUseCase("TaskAuthorizationService — a link is reachable only through a task the caller may see")
 internal class TaskLinkController(
     private val linkCommands: TaskLinkCommandUseCase,
 ) {
-    @PostMapping("/{taskId}/links")
+    @PostMapping("/tasks/{taskId}/links")
     @Operation(summary = "Link a task to another of its project")
     fun linkTasks(
         @AuthenticationPrincipal jwt: Jwt,
@@ -38,13 +36,13 @@ internal class TaskLinkController(
         return ResponseEntity.status(HttpStatus.CREATED).build()
     }
 
-    @DeleteMapping("/links/{linkId}")
+    @DeleteMapping("/task-links/{linkId}")
     @Operation(summary = "Remove a link between two tasks")
     fun unlinkTasks(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable linkId: UUID,
     ): ResponseEntity<Any> {
         linkCommands.unlinkTasks(linkId, CurrentUser.idOf(jwt))
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).build()
+        return ResponseEntity.noContent().build()
     }
 }

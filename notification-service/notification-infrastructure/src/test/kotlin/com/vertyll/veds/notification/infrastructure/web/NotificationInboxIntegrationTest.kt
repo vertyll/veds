@@ -53,7 +53,7 @@ internal class NotificationInboxIntegrationTest(
         mockMvc
             .perform(
                 get("/notifications")
-                    .param("projectId", project.toString())
+                    .param("project_id", project.toString())
                     .param("type", NotificationType.TASK_CREATED.name)
                     .with(caller(reader)),
             ).andExpect(status().isOk)
@@ -68,7 +68,7 @@ internal class NotificationInboxIntegrationTest(
         notifications.save(Notification.create(reader, NotificationType.TASK_ASSIGNED).markRead())
 
         mockMvc
-            .perform(get("/notifications").param("onlyUnread", "true").with(caller(reader)))
+            .perform(get("/notifications").param("only_unread", "true").with(caller(reader)))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.pagination.total").value(1))
             .andExpect(jsonPath("$.items[0].id").value(unread.id.toString()))

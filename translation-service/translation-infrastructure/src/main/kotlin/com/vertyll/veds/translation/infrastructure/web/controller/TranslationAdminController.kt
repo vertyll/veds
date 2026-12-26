@@ -1,6 +1,7 @@
 package com.vertyll.veds.translation.infrastructure.web.controller
 
 import com.vertyll.veds.shared.web.http.ETagUtils
+import com.vertyll.veds.shared.web.http.PageQuery
 import com.vertyll.veds.translation.application.command.ClearOverrideCommand
 import com.vertyll.veds.translation.application.command.OverrideTranslationCommand
 import com.vertyll.veds.translation.application.dto.PagedResponse
@@ -8,12 +9,14 @@ import com.vertyll.veds.translation.application.dto.TranslationKeyDetailsRespons
 import com.vertyll.veds.translation.application.dto.TranslationValueResponse
 import com.vertyll.veds.translation.application.port.inbound.command.TranslationCommandUseCase
 import com.vertyll.veds.translation.application.port.inbound.query.TranslationQueryUseCase
+import com.vertyll.veds.translation.domain.model.PageRequest
 import com.vertyll.veds.translation.domain.model.TranslationStatus
 import com.vertyll.veds.translation.infrastructure.web.dto.OverrideTranslationRequest
 import com.vertyll.veds.translation.infrastructure.web.security.CurrentUser
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import org.springdoc.core.annotations.ParameterObject
 import org.springframework.http.HttpHeaders
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
@@ -40,13 +43,12 @@ internal class TranslationAdminController(
     @GetMapping("/keys")
     @Operation(summary = "List keys with their values in every language, or those in a status in any of them")
     fun searchKeys(
-        @RequestParam(required = false) searchTerm: String?,
-        @RequestParam(required = false) sourceService: String?,
+        @RequestParam(required = false) q: String?,
+        @RequestParam("source_service", required = false) sourceService: String?,
         @RequestParam(required = false) status: TranslationStatus?,
-        @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) size: Int,
+        @Valid @ParameterObject page: PageQuery,
     ): ResponseEntity<PagedResponse<TranslationKeyDetailsResponse>> {
-        val keys = queries.searchKeys(searchTerm, sourceService, status, page, size)
+        val keys = queries.searchKeys(q, sourceService, status, PageRequest(offset = page.offset, limit = page.limit))
         return ResponseEntity.ok(keys)
     }
 
@@ -90,9 +92,5 @@ internal class TranslationAdminController(
                 editor = CurrentUser.idOf(jwt),
             )
         return ResponseEntity.ok(value)
-    }
-
-    private companion object {
-        private const val DEFAULT_PAGE_SIZE = "50"
     }
 }

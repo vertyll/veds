@@ -1,7 +1,6 @@
-@file:OptIn(ExperimentalUuidApi::class)
-
 package com.vertyll.veds.shared.messaging.kafka.persistence.outbox
 
+import com.vertyll.veds.shared.messaging.kafka.contract.MessageContext
 import com.vertyll.veds.shared.messaging.kafka.contract.OutboxMessage
 import com.vertyll.veds.shared.messaging.kafka.contract.OutboxMessageFactory
 import com.vertyll.veds.shared.messaging.kafka.contract.OutboxRepositoryPort
@@ -9,8 +8,6 @@ import com.vertyll.veds.shared.messaging.kafka.contract.OutboxStatus
 import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Component
 import java.time.Instant
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 
 /**
  * Binds the persistence-agnostic outbox ports to JPA.
@@ -52,21 +49,24 @@ class OutboxJpaAdapter(
         topic: String,
         key: String,
         payload: ByteArray,
-        sagaId: String?,
-        eventId: String?,
+        context: MessageContext,
     ): OutboxMessage =
         OutboxEntity(
             topic = topic,
             key = key,
             payload = payload,
-            sagaId = sagaId,
-            eventId = eventId ?: Uuid.generateV7().toString(),
+            type = context.type,
+            subject = context.subject,
+            sagaId = context.sagaId,
+            eventId = context.eventId,
         )
 
     private fun copyToEntity(message: OutboxMessage): OutboxEntity =
         OutboxEntity(
             id = message.id,
             eventId = message.eventId,
+            type = message.type,
+            subject = message.subject,
             topic = message.topic,
             key = message.key,
             payload = message.payload,

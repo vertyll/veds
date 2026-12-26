@@ -108,7 +108,7 @@ internal class ProjectStatusController(
         request: ReorderStatusesRequest,
     ): ResponseEntity<Any> {
         statusServiceCommands.reorderStatuses(projectId, request.toCommand(), CurrentUser.idOf(jwt))
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).build()
+        return ResponseEntity.noContent().build()
     }
 
     @DeleteMapping("/{statusId}")
@@ -119,6 +119,6 @@ internal class ProjectStatusController(
         @PathVariable statusId: UUID,
     ): ResponseEntity<Any> {
         statusServiceCommands.deleteStatus(projectId, statusId, CurrentUser.idOf(jwt))
-        return ResponseEntity.ok().build()
+        return ResponseEntity.noContent().build()
     }
 }

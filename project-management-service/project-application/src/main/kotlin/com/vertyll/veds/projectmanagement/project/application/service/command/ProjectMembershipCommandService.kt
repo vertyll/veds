@@ -49,12 +49,7 @@ class ProjectMembershipCommandService(
 
         val updated = memberRepository.save(member.reassignTo(role.id))
 
-        eventPublisher.publishMemberJoined(
-            projectId = projectId,
-            memberId = updated.id,
-            userId = updated.userId,
-            roleCode = role.code.value,
-        )
+        eventPublisher.publishMemberJoined(member = updated, roleCode = role.code.value)
 
         return memberViewAssembler.assemble(listOf(updated), language).single()
     }
@@ -73,7 +68,6 @@ class ProjectMembershipCommandService(
         }
 
         memberRepository.delete(member.id)
-        eventPublisher.publishMemberRemoved(projectId, member.userId)
     }
 
     private fun loadOwnedMember(

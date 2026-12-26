@@ -9,7 +9,9 @@ internal class InMemoryUserDirectory : UserDirectoryRepository {
 
     fun given(vararg users: UserRef) = users.forEach { stored[it.userId] = it }
 
-    override fun save(user: UserRef) = user.also { stored[it.userId] = it }
+    override fun save(user: UserRef) {
+        stored[user.userId] = user
+    }
 
     override fun findById(userId: UUID) = stored[userId]
 

@@ -72,8 +72,10 @@ internal class ProjectQueryAdapterIntegrationTest(
         val created = project()
         val search = { requesterId: UUID, ownedOnly: Boolean ->
             projectQueries
-                .searchProjects(ProjectSearchCriteria(requesterId = requesterId, ownedOnly = ownedOnly), PageRequest(page = 0, size = 10))
-                .content
+                .searchProjects(
+                    ProjectSearchCriteria(requesterId = requesterId, ownedOnly = ownedOnly),
+                    PageRequest(offset = 0, limit = 10),
+                ).content
                 .map { it.id }
         }
 

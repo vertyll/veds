@@ -1,16 +1,17 @@
 package com.vertyll.veds.file.infrastructure.kafka.producer
 
-import com.vertyll.veds.file.FileConfirmedEvent
 import com.vertyll.veds.file.FileDeletedEvent
 import com.vertyll.veds.file.application.port.outbound.FileEventPublisherPort
 import com.vertyll.veds.file.domain.model.FileScope
+import com.vertyll.veds.file.domain.model.StoredFile
+import com.vertyll.veds.file.infrastructure.kafka.FileEventTypes
 import com.vertyll.veds.file.infrastructure.kafka.FileKafkaTopics
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadSerializer
-import com.vertyll.veds.shared.messaging.event.Events
 import com.vertyll.veds.shared.messaging.kafka.KafkaOutboxProcessor
+import com.vertyll.veds.shared.messaging.kafka.contract.MessageContext
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
-import java.util.UUID
+import com.vertyll.veds.file.FileScope as EventFileScope
 
 @Component
 internal class KafkaFileEventPublisherAdapter(
@@ -19,57 +20,28 @@ internal class KafkaFileEventPublisherAdapter(
 ) : FileEventPublisherPort {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    override fun publishFileConfirmed(
-        fileId: UUID,
-        scope: FileScope,
-        scopeId: UUID?,
-        ownerId: UUID,
-    ) {
-        val eventId = Events.newId()
-        val event =
-            FileConfirmedEvent
-                .newBuilder()
-                .setEventId(eventId)
-                .setTimestamp(Events.now())
-                .setFileId(fileId.toString())
-                .setScope(scope.name)
-                .setScopeId(scopeId?.toString())
-                .setOwnerId(ownerId.toString())
-                .build()
-        enqueue(FileKafkaTopics.FILE_CONFIRMED, fileId, eventId, event)
-    }
-
-    override fun publishFileDeleted(
-        fileId: UUID,
-        scope: FileScope,
-        scopeId: UUID?,
-    ) {
-        val eventId = Events.newId()
+    override fun publishFileDeleted(file: StoredFile) {
         val event =
             FileDeletedEvent
                 .newBuilder()
-                .setEventId(eventId)
-                .setTimestamp(Events.now())
-                .setFileId(fileId.toString())
-                .setScope(scope.name)
-                .setScopeId(scopeId?.toString())
+                .setFileId(file.id.toString())
+                .setScope(file.scope.toEventScope())
+                .setScopeId(file.scopeId?.toString())
+                .setVersion(checkNotNull(file.version) { "an event is published about what is already stored" })
                 .build()
-        enqueue(FileKafkaTopics.FILE_DELETED, fileId, eventId, event)
+        kafkaOutboxProcessor.saveOutboxMessage(
+            topic = FileKafkaTopics.FILE_DELETED,
+            key = file.id.toString(),
+            payload = avroPayloadSerializer.serialize(FileKafkaTopics.FILE_DELETED, event),
+            context = MessageContext(type = FileEventTypes.FILE_DELETED, subject = file.id.toString()),
+        )
+        logger.debug("Saved {} to outbox for file {}", FileKafkaTopics.FILE_DELETED, file.id)
     }
 
-    private fun enqueue(
-        topic: String,
-        fileId: UUID,
-        eventId: String,
-        event: Any,
-    ) {
-        kafkaOutboxProcessor.saveOutboxMessage(
-            topic = topic,
-            key = fileId.toString(),
-            payload = avroPayloadSerializer.serialize(topic, event),
-            sagaId = null,
-            eventId = eventId,
-        )
-        logger.debug("Saved {} to outbox for file {}", topic, fileId)
-    }
+    private fun FileScope.toEventScope(): EventFileScope =
+        when (this) {
+            FileScope.USER_AVATAR -> EventFileScope.USER_AVATAR
+            FileScope.PROJECT_ICON -> EventFileScope.PROJECT_ICON
+            FileScope.TASK_ATTACHMENT -> EventFileScope.TASK_ATTACHMENT
+        }
 }

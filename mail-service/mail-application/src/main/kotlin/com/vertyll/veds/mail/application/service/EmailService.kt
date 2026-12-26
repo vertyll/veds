@@ -111,7 +111,7 @@ class EmailService(
     override fun getEmailLogs(pageRequest: PageRequest): PagedResponse<EmailLogResponse> =
         PagedResponse.from(emailLogRepository.findAll(pageRequest)) { log ->
             EmailLogResponse(
-                id = requireNotNull(log.id) { "a stored email log has an id" },
+                id = requireNotNull(log.id) { "a stored email log has an id" }.toString(),
                 recipient = log.recipient,
                 subject = log.subject,
                 templateName = log.templateName,

@@ -40,7 +40,7 @@ internal class EmailApiIntegrationTest(
     private fun send(
         to: String,
         templateName: String = "PROJECT_MEMBER_JOINED",
-    ) = """{"to":"$to","templateName":"$templateName","variables":{"projectName":"Apollo"}}"""
+    ) = """{"to":"$to","template_name":"$templateName","variables":{"projectName":"Apollo"}}"""
 
     @BeforeEach
     fun grantTheRole() {
@@ -58,7 +58,7 @@ internal class EmailApiIntegrationTest(
     fun `a caller without the permission sends nothing`() {
         mockMvc
             .perform(
-                post("/mail/send")
+                post("/mail/messages")
                     .with(jwt())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(send("stranger@example.com")),
@@ -71,7 +71,7 @@ internal class EmailApiIntegrationTest(
     fun `an email goes out and is logged as sent`() {
         mockMvc
             .perform(
-                post("/mail/send")
+                post("/mail/messages")
                     .with(postman())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(send("reader@example.com")),
@@ -89,12 +89,12 @@ internal class EmailApiIntegrationTest(
         logs.save(log(recipient = "newer@example.com", createdAt = later.plusSeconds(60)))
 
         mockMvc
-            .perform(get("/mail/logs").param("page", "0").param("size", "1").with(postman()))
+            .perform(get("/mail/logs").param("offset", "0").param("limit", "1").with(postman()))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.items.length()").value(1))
             .andExpect(jsonPath("$.items[0].recipient").value("newer@example.com"))
         mockMvc
-            .perform(get("/mail/logs").param("page", "1").param("size", "1").with(postman()))
+            .perform(get("/mail/logs").param("offset", "1").param("limit", "1").with(postman()))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.items[0].recipient").value("older@example.com"))
     }
@@ -105,7 +105,7 @@ internal class EmailApiIntegrationTest(
 
         mockMvc
             .perform(
-                post("/mail/send")
+                post("/mail/messages")
                     .with(postman())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(send("bounces@example.com")),
@@ -117,7 +117,7 @@ internal class EmailApiIntegrationTest(
     fun `an unknown template is refused before anything is sent`() {
         mockMvc
             .perform(
-                post("/mail/send")
+                post("/mail/messages")
                     .with(postman())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(send("unknown@example.com", templateName = "NO_SUCH_TEMPLATE")),
@@ -131,7 +131,7 @@ internal class EmailApiIntegrationTest(
     fun `an address that is no address is refused`() {
         mockMvc
             .perform(
-                post("/mail/send")
+                post("/mail/messages")
                     .with(postman())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(send("not-an-address")),
@@ -144,30 +144,31 @@ internal class EmailApiIntegrationTest(
 
         mockMvc
             .perform(
-                post("/mail/send-batch")
+                post("/mail/message-batches")
                     .with(postman())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(
                         """
                         {"recipients":["batch-reader@example.com","batch-bounces@example.com"],
-                         "templateName":"PROJECT_MEMBER_JOINED",
-                         "commonVariables":{"projectName":"Apollo"}}
+                         "template_name":"PROJECT_MEMBER_JOINED",
+                         "common_variables":{"projectName":"Apollo"}}
                         """.trimIndent(),
                     ),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.totalRecipients").value(2))
-            .andExpect(jsonPath("$.successCount").value(1))
-            .andExpect(jsonPath("$.failureCount").value(1))
+            ).andExpect(status().isMultiStatus)
+            .andExpect(jsonPath("$.items[0].id").value("batch-reader@example.com"))
+            .andExpect(jsonPath("$.items[0].status").value(200))
+            .andExpect(jsonPath("$.items[1].status").value(502))
+            .andExpect(jsonPath("$.items[1].description").value("mail.delivery.failed"))
     }
 
     @Test
     fun `a batch with an unknown template is refused`() {
         mockMvc
             .perform(
-                post("/mail/send-batch")
+                post("/mail/message-batches")
                     .with(postman())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"recipients":["someone@example.com"],"templateName":"NO_SUCH_TEMPLATE"}"""),
+                    .content("""{"recipients":["someone@example.com"],"template_name":"NO_SUCH_TEMPLATE"}"""),
             ).andExpect(status().is4xxClientError)
     }
 

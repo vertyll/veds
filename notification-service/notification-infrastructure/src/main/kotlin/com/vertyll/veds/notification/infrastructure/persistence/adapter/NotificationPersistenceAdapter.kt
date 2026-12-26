@@ -10,7 +10,6 @@ import com.vertyll.veds.notification.infrastructure.persistence.repository.Notif
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
 import java.util.UUID
-import org.springframework.data.domain.PageRequest as SpringPageRequest
 
 @Component
 internal class NotificationPersistenceAdapter(
@@ -33,12 +32,12 @@ internal class NotificationPersistenceAdapter(
                 onlyUnread = criteria.onlyUnread,
                 projectId = criteria.projectId,
                 type = criteria.type,
-                pageable = SpringPageRequest.of(pageRequest.page, pageRequest.size),
+                pageable = OffsetPageRequest(offset = pageRequest.offset, limit = pageRequest.limit),
             )
         return PageResult(
             content = page.content.map { it.toDomain() },
-            page = pageRequest.page,
-            size = pageRequest.size,
+            offset = pageRequest.offset,
+            limit = pageRequest.limit,
             totalElements = page.totalElements,
         )
     }

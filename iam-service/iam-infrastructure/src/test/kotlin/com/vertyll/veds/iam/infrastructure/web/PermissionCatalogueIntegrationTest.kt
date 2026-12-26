@@ -30,7 +30,7 @@ internal class PermissionCatalogueIntegrationTest(
                 {"name": "SAMPLE_READ", "description": "Read samples", "scope": "PROJECT"},
                 {"name": "SAMPLE_WRITE", "scope": "PROJECT"}
               ],
-              "stockRoles": [
+              "stock_roles": [
                 {"name": "SAMPLE_REVIEWER", "scope": "PROJECT", "permissions": ["SAMPLE_READ"]},
                 {"name": "SAMPLE_AUTHOR", "scope": "PROJECT", "permissions": ["SAMPLE_READ", "SAMPLE_WRITE"]}
               ]
@@ -47,7 +47,7 @@ internal class PermissionCatalogueIntegrationTest(
 
     @Test
     fun `a catalogue without its module is refused`() {
-        register("""{"module": "", "permissions": [], "stockRoles": []}""")
+        register("""{"module": "", "permissions": [], "stock_roles": []}""")
             .andExpect(status().isBadRequest)
     }
 }

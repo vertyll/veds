@@ -32,9 +32,7 @@ internal class ProjectSagaCompensator : SagaCompensator<SagaJpaEntity, SagaStepJ
                     )
                 }
 
-                SagaStepNames.REQUEST_INVITATION_MAIL.value,
-                SagaStepNames.PUBLISH_PROJECT_ARCHIVED.value,
-                -> {
+                SagaStepNames.REQUEST_INVITATION_MAIL.value -> {
                     logger.info(
                         "No compensation needed for step '{}' on saga '{}' (effect not externally reversible)",
                         step.stepName,

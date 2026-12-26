@@ -5,6 +5,7 @@ import com.vertyll.veds.translation.application.command.OverrideTranslationComma
 import com.vertyll.veds.translation.application.command.RegisterCatalogueCommand
 import com.vertyll.veds.translation.application.port.inbound.command.TranslationCommandUseCase
 import com.vertyll.veds.translation.application.port.inbound.query.TranslationQueryUseCase
+import com.vertyll.veds.translation.domain.model.PageRequest
 import com.vertyll.veds.translation.domain.model.TranslationStatus
 import com.vertyll.veds.translation.infrastructure.IntegrationTestBase
 import org.junit.jupiter.api.Test
@@ -31,8 +32,8 @@ internal class TranslationCatalogueIntegrationTest(
         mockMvc
             .perform(get("/translations/languages"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.items[?(@.tag == 'pl')].isDefault").value(true))
-            .andExpect(jsonPath("$.items[?(@.tag == 'en')].isDefault").value(false))
+            .andExpect(jsonPath("$.items[?(@.tag == 'pl')].is_default").value(true))
+            .andExpect(jsonPath("$.items[?(@.tag == 'en')].is_default").value(false))
     }
 
     @Test
@@ -77,9 +78,9 @@ internal class TranslationCatalogueIntegrationTest(
         val catalogue =
             """
             {
-              "sourceService": "sample-service",
+              "source_service": "sample-service",
               "entries": [
-                {"key": "sample.greeting", "description": "A greeting", "defaultValues": {"pl": "Cześć", "en": "Hello"}}
+                {"key": "sample.greeting", "description": "A greeting", "default_values": {"pl": "Cześć", "en": "Hello"}}
               ]
             }
             """.trimIndent()
@@ -109,10 +110,10 @@ internal class TranslationCatalogueIntegrationTest(
         assertEquals(listOf("lookup.worded", "lookup.wordedBefore"), keysIn(TranslationStatus.OVERRIDDEN))
         assertEquals(listOf("lookup.wordedBefore"), keysIn(TranslationStatus.OUTDATED))
 
-        val firstPage = queries.searchKeys(LOOKUP, null, TranslationStatus.OVERRIDDEN, 0, 1)
+        val firstPage = queries.searchKeys(LOOKUP, null, TranslationStatus.OVERRIDDEN, PageRequest(offset = 0, limit = 1))
         assertEquals(2, firstPage.pagination.total)
         assertEquals(1, firstPage.items.size)
-        assertEquals(4, queries.searchKeys(LOOKUP, null, null, 0, 10).pagination.total)
+        assertEquals(4, queries.searchKeys(LOOKUP, null, null, PageRequest(offset = 0, limit = 10)).pagination.total)
     }
 
     private fun ship(entry: Pair<String, Map<String, String>>) =
@@ -123,7 +124,8 @@ internal class TranslationCatalogueIntegrationTest(
             ),
         )
 
-    private fun keysIn(status: TranslationStatus) = queries.searchKeys(LOOKUP, null, status, 0, 10).items.map { it.key }
+    private fun keysIn(status: TranslationStatus) =
+        queries.searchKeys(LOOKUP, null, status, PageRequest(offset = 0, limit = 10)).items.map { it.key }
 
     @Test
     fun `the administration needs a token`() {

@@ -7,7 +7,7 @@ import com.vertyll.veds.iam.domain.model.RoleType
 internal object RoleResponseMapper {
     fun toResponse(role: Role): RoleResponse =
         RoleResponse(
-            id = role.storedId,
+            id = role.storedId.toString(),
             name = role.name,
             description = role.description,
             permissions = role.permissions.sorted(),

@@ -6,9 +6,12 @@ import com.vertyll.veds.projectmanagement.task.application.dto.ProjectWorkLogRes
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.query.ProjectReportQueryUseCase
 import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.security.CurrentUser
+import com.vertyll.veds.shared.web.http.PageQuery
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
+import jakarta.validation.Valid
+import org.springdoc.core.annotations.ParameterObject
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
@@ -22,7 +25,7 @@ import java.util.Locale
 import java.util.UUID
 
 @RestController
-@RequestMapping("/tasks/project/{projectId}")
+@RequestMapping("/projects/{projectId}")
 @Tag(name = "Project reports", description = "How a project stands and where its time went")
 @AuthorizedInUseCase("TaskAuthorizationService — a report counts only the tasks the caller may see")
 internal class ProjectReportController(
@@ -38,7 +41,7 @@ internal class ProjectReportController(
         ResponseEntity.ok(reportQueries.getSummary(projectId, CurrentUser.idOf(jwt), CurrentUser.languageOf(locale)))
 
     // Each request parameter is bound and documented on its own, as the endpoint's contract.
-    @GetMapping("/worklog")
+    @GetMapping("/work-log-entries")
     @Operation(summary = "List the work logged in a project over a period")
     @Suppress("LongParameterList")
     fun getWorkLog(
@@ -46,16 +49,15 @@ internal class ProjectReportController(
         @PathVariable projectId: UUID,
         @RequestParam from: LocalDate,
         @RequestParam to: LocalDate,
-        @RequestParam(required = false) authorId: UUID?,
-        @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = "25") size: Int,
+        @RequestParam("author_id", required = false) authorId: UUID?,
+        @Valid @ParameterObject page: PageQuery,
     ): ResponseEntity<ProjectWorkLogResponse> {
         val workLog =
             reportQueries.getWorkLog(
                 projectId = projectId,
                 actorId = CurrentUser.idOf(jwt),
                 filter = ProjectTimeFilter(from = from, to = to, authorId = authorId),
-                pageRequest = PageRequest(page = page, size = size),
+                pageRequest = PageRequest(offset = page.offset, limit = page.limit),
             )
         return ResponseEntity.ok(workLog)
     }

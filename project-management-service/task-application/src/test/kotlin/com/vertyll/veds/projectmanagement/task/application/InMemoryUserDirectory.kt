@@ -7,7 +7,9 @@ import java.util.UUID
 internal class InMemoryUserDirectory : UserDirectoryRepository {
     val stored = linkedMapOf<UUID, UserRef>()
 
-    override fun save(user: UserRef) = user.also { stored[it.userId] = it }
+    override fun save(user: UserRef) {
+        stored[user.userId] = user
+    }
 
     fun findById(userId: UUID) = stored[userId]
 

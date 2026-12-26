@@ -315,8 +315,8 @@ not read it — under ICU `{{count}}` renders as `{5}`, braces included.
 Editing translations is not something one can be permitted inside one project and not another, so the per-project model
 would be the wrong shape.
 
-- a key comes with its `translations`, one for each seeded language: the `text` readers get, the `defaultText`, whether
-  it is `customized`, and the `overriddenDefault` of an outdated one; a text there is none of is empty
+- a key comes with its `translations`, one for each seeded language: the `text` readers get, the `default_text`, whether
+  it is `customized`, and the `overridden_default` of an outdated one; a text there is none of is empty
 - `PUT /admin/translations/keys/{key}/languages/{language}` takes the new wording as `text`
 - `status` keeps the keys that are `MISSING`, `OUTDATED` or `OVERRIDDEN` in any language; the database filters them, so
   the pages and their count hold

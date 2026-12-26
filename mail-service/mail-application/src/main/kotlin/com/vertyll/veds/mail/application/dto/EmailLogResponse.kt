@@ -1,7 +1,7 @@
 package com.vertyll.veds.mail.application.dto
 
 data class EmailLogResponse(
-    val id: Long,
+    val id: String,
     val recipient: String,
     val subject: String,
     val templateName: String,

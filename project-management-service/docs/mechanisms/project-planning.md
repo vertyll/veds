@@ -51,13 +51,13 @@ guarantees when two people start one at once.
 
 ## Reports
 
-| Report                             | Read from                                                                       |
-|------------------------------------|---------------------------------------------------------------------------------|
-| `GET /tasks/project/{id}/summary`  | the active tasks: by status, priority, type and person, epics, and twelve weeks |
-| `GET /tasks/project/{id}/sprints`  | each sprint's commitment and outcome: the velocity                              |
-| `GET /tasks/sprints/{id}/burndown` | what the sprint holds, less what was finished by the end of each day            |
-| `GET /tasks/project/{id}/worklog`  | the work logged in a period, with its totals by person and day                  |
-| `GET /tasks/assigned-to-me`        | the caller's unfinished tasks in every project they may read, a page at a time  |
+| Report                                | Read from                                                                       |
+|---------------------------------------|---------------------------------------------------------------------------------|
+| `GET /projects/{id}/summary`          | the active tasks: by status, priority, type and person, epics, and twelve weeks |
+| `GET /projects/{id}/sprints`          | each sprint's commitment and outcome: the velocity                              |
+| `GET /sprints/{id}/burndown`          | what the sprint holds, less what was finished by the end of each day            |
+| `GET /projects/{id}/work-log-entries` | the work logged in a period, with its totals by person and day                  |
+| `GET /tasks/assigned-to-me`           | the caller's unfinished tasks in every project they may read, a page at a time  |
 
 - **A report counts only what its reader may see:** a task restricted to a role, and a hidden entry of the work log, are
   left out of the numbers as they are of the lists.

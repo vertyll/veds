@@ -1,6 +1,6 @@
 package com.vertyll.veds.iam.application.port.outbound
 
-import java.util.UUID
+import com.vertyll.veds.iam.domain.model.User
 
 @Suppress("kotlin:S6517")
 interface AuthEventPublisherPort {
@@ -13,18 +13,9 @@ interface AuthEventPublisherPort {
         sagaId: String? = null,
     )
 
-    fun publishUserRegistered(
-        userId: UUID,
-        email: String,
-        firstName: String?,
-        lastName: String?,
-    )
+    /** Announces [user], who has an account in Keycloak and is already stored. */
+    fun publishUserRegistered(user: User)
 
-    fun publishUserProfileUpdated(
-        userId: UUID,
-        email: String,
-        firstName: String?,
-        lastName: String?,
-        avatarFileId: UUID?,
-    )
+    /** Announces the state [user] was last stored with. */
+    fun publishUserProfileUpdated(user: User)
 }

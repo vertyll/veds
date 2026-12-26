@@ -1,55 +1,42 @@
 package com.vertyll.veds.projectmanagement.task.application
 
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.TaskEventPublisherPort
+import com.vertyll.veds.projectmanagement.task.domain.model.Task
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskComment
 import java.util.UUID
 
 internal class RecordingTaskEventPublisher : TaskEventPublisherPort {
     val published = mutableListOf<String>()
     val excerpts = mutableListOf<String>()
 
-    override fun publishTaskCreated(
-        taskId: UUID,
-        projectId: UUID,
-        name: String,
-        createdBy: UUID,
-        assigneeIds: Set<UUID>,
-    ) {
-        published += "TaskCreated($taskId)"
+    override fun publishTaskCreated(task: Task) {
+        published += "TaskCreated(${task.id})"
     }
 
     override fun publishTaskAssigned(
-        taskId: UUID,
-        projectId: UUID,
-        assigneeIds: Set<UUID>,
+        task: Task,
         assignedBy: UUID,
     ) {
-        published += "TaskAssigned($taskId,${assigneeIds.size})"
+        published += "TaskAssigned(${task.id},${task.assigneeIds.size})"
     }
 
     override fun publishTaskStatusChanged(
-        taskId: UUID,
-        projectId: UUID,
-        statusId: UUID?,
+        task: Task,
         changedBy: UUID,
     ) {
-        published += "TaskStatusChanged($taskId,$statusId)"
+        published += "TaskStatusChanged(${task.id},${task.statusId})"
     }
 
-    override fun publishTaskArchived(
-        taskId: UUID,
-        projectId: UUID,
-    ) {
-        published += "TaskArchived($taskId)"
+    override fun publishTaskArchived(task: Task) {
+        published += "TaskArchived(${task.id})"
     }
 
     override fun publishCommentAdded(
-        taskId: UUID,
+        comment: TaskComment,
         projectId: UUID,
-        commentId: UUID,
-        authorId: UUID,
         excerpt: String,
     ) {
-        published += "CommentAdded($taskId,$commentId)"
+        published += "CommentAdded(${comment.taskId},${comment.id})"
         excerpts += excerpt
     }
 }

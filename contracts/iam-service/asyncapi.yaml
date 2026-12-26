@@ -1,0 +1,113 @@
+asyncapi: 3.0.0
+info:
+  title: iam-service
+  version: 1.0.0
+  description: "Users, roles and the permissions they grant."
+defaultContentType: application/avro
+
+channels:
+  userRegistered:
+    address: user-registered
+    messages:
+      userRegistered:
+        $ref: '#/components/messages/userRegistered'
+  userProfileUpdated:
+    address: user-profile-updated
+    messages:
+      userProfileUpdated:
+        $ref: '#/components/messages/userProfileUpdated'
+  rolePermissionsChanged:
+    address: role-permissions-changed
+    messages:
+      rolePermissionsChanged:
+        $ref: '#/components/messages/rolePermissionsChanged'
+  mailRequested:
+    address: mail-requested
+    messages:
+      mailRequested:
+        $ref: '#/components/messages/mailRequested'
+
+operations:
+  sendUserRegistered:
+    action: send
+    channel:
+      $ref: '#/channels/userRegistered'
+  sendUserProfileUpdated:
+    action: send
+    channel:
+      $ref: '#/channels/userProfileUpdated'
+  sendRolePermissionsChanged:
+    action: send
+    channel:
+      $ref: '#/channels/rolePermissionsChanged'
+  sendMailRequested:
+    action: send
+    channel:
+      $ref: '#/channels/mailRequested'
+
+components:
+  messages:
+    userRegistered:
+      name: com.vertyll.veds.user.registered
+      title: UserRegisteredEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ./user-registered/v1/user-registered.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the user."
+    userProfileUpdated:
+      name: com.vertyll.veds.user.profile_updated
+      title: UserProfileUpdatedEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ./user-profile-updated/v1/user-profile-updated.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the user."
+    rolePermissionsChanged:
+      name: com.vertyll.veds.role.permissions_changed
+      title: RolePermissionsChangedEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ./role-permissions-changed/v1/role-permissions-changed.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The name of the role."
+    mailRequested:
+      name: com.vertyll.veds.mail.requested
+      title: MailRequestedCommand
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ../mail-service/mail-requested/v1/mail-requested.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the request."

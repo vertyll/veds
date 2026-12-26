@@ -27,7 +27,7 @@ internal class InMemoryUserRepository : UserRepository {
     override fun existsByEmail(email: String) = findByEmail(email) != null
 
     override fun findAll(pageRequest: PageRequest) =
-        PageResult(content = stored.values.toList(), page = 0, size = stored.size, totalElements = stored.size.toLong())
+        PageResult(content = stored.values.toList(), offset = 0, limit = stored.size, totalElements = stored.size.toLong())
 
     override fun search(
         term: String,
@@ -39,7 +39,7 @@ internal class InMemoryUserRepository : UserRepository {
                     user.firstName.contains(term, ignoreCase = true) ||
                     user.lastName.contains(term, ignoreCase = true)
             }
-        return PageResult(content = matching, page = 0, size = matching.size, totalElements = matching.size.toLong())
+        return PageResult(content = matching, offset = 0, limit = matching.size, totalElements = matching.size.toLong())
     }
 
     override fun countByRole(roleName: String) = stored.values.count { user -> roleName in user.roles }.toLong()

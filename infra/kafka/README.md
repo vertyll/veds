@@ -3,6 +3,9 @@
 This module automates the provisioning of Kafka topics (both Business and DLT) using the
 [Mongey/kafka](https://search.opentofu.org/provider/mongey/kafka/latest) provider.
 
+Each topic declares its cleanup policy and retention in `topics.tf`; what is kept and why is in the
+[Event Catalog](../../docs/events.md#how-long-messages-stay).
+
 ## Requirements
 
 | Prerequisite      | Version / Details                                                 |

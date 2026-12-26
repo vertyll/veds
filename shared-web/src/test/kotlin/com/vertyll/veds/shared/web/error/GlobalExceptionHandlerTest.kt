@@ -14,6 +14,7 @@ import org.springframework.security.authorization.AuthorizationDeniedException
 import org.springframework.validation.BeanPropertyBindingResult
 import org.springframework.validation.FieldError
 import org.springframework.web.bind.MethodArgumentNotValidException
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.context.request.ServletWebRequest
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import org.springframework.web.server.ResponseStatusException
@@ -28,6 +29,13 @@ class GlobalExceptionHandlerTest {
     ) : DomainError {
         NOT_FOUND("task.notFound", ErrorKind.NOT_FOUND),
         MISCONFIGURED("task.misconfigured", ErrorKind.MISCONFIGURED),
+    }
+
+    private class Addressed {
+        @Suppress("unused")
+        fun find(
+            @PathVariable id: Int,
+        ) = id
     }
 
     private val handler = GlobalExceptionHandler()
@@ -87,6 +95,25 @@ class GlobalExceptionHandlerTest {
 
         assertEquals(400, problem.status)
         assertEquals(mapOf("page" to "common.invalidValue"), problem.properties?.get("fields"))
+    }
+
+    @Test
+    fun `an identifier in the path that is none leads to nothing`() {
+        val identifier = MethodParameter(Addressed::class.java.getMethod("find", Int::class.java), 0)
+        val mismatch = MethodArgumentTypeMismatchException("abc", Int::class.java, "id", identifier, null)
+
+        val problem = handler.handleTypeMismatch(mismatch, request)
+
+        assertEquals(404, problem.status)
+        assertEquals("common.notFound", problem.code())
+    }
+
+    @Test
+    fun `a parameter that means nothing is named as invalid`() {
+        val problem = handler.handleRejectedParameter(RejectedParameterException("sort"), request)
+
+        assertEquals(400, problem.status)
+        assertEquals(mapOf("sort" to "common.invalidValue"), problem.properties?.get("fields"))
     }
 
     @Test

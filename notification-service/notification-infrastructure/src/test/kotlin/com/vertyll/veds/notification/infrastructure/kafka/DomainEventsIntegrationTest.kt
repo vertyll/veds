@@ -9,6 +9,7 @@ import com.vertyll.veds.project.ProjectMemberInvitedEvent
 import com.vertyll.veds.project.ProjectMemberJoinedEvent
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadSerializer
 import com.vertyll.veds.shared.messaging.event.Events
+import com.vertyll.veds.shared.messaging.kafka.CloudEventHeaders
 import com.vertyll.veds.shared.messaging.kafka.persistence.outbox.OutboxRepository
 import com.vertyll.veds.task.TaskArchivedEvent
 import com.vertyll.veds.task.TaskAssignedEvent
@@ -38,10 +39,12 @@ internal class DomainEventsIntegrationTest(
     private fun publish(
         topic: String,
         event: Any,
+        sagaId: String? = null,
     ) {
         val eventId = Events.newId()
         val record = ProducerRecord<String, ByteArray>(topic, eventId, serializer.serialize(topic, event))
-        record.headers().add("eventId", eventId.toByteArray(StandardCharsets.UTF_8))
+        record.headers().add(CloudEventHeaders.ID, eventId.toByteArray(StandardCharsets.UTF_8))
+        sagaId?.let { record.headers().add(CloudEventHeaders.CORRELATION_ID, it.toByteArray(StandardCharsets.UTF_8)) }
         kafka.send(record).get()
     }
 
@@ -50,24 +53,22 @@ internal class DomainEventsIntegrationTest(
     private fun taskAssigned(vararg assignees: UUID) =
         TaskAssignedEvent
             .newBuilder()
-            .setEventId(Events.newId())
-            .setTimestamp(Events.now())
             .setTaskId(taskId.toString())
             .setProjectId(projectId.toString())
             .setAssigneeIds(assignees.map { it.toString() })
             .setAssignedBy(actor.toString())
+            .setVersion(0)
             .build()
 
     private fun taskCreated(vararg assignees: UUID) =
         TaskCreatedEvent
             .newBuilder()
-            .setEventId(Events.newId())
-            .setTimestamp(Events.now())
             .setTaskId(taskId.toString())
             .setProjectId(projectId.toString())
             .setName("Ship it")
             .setCreatedBy(actor.toString())
             .setAssigneeIds(assignees.map { it.toString() })
+            .setVersion(0)
             .build()
 
     @Test
@@ -96,12 +97,11 @@ internal class DomainEventsIntegrationTest(
             NotificationKafkaTopics.Consumed.PROJECT_MEMBER_JOINED,
             ProjectMemberJoinedEvent
                 .newBuilder()
-                .setEventId(Events.newId())
-                .setTimestamp(Events.now())
                 .setProjectId(projectId.toString())
                 .setMemberId(UUID.randomUUID().toString())
                 .setUserId(reader.toString())
                 .setRoleCode("MEMBER")
+                .setVersion(0)
                 .build(),
         )
 
@@ -116,15 +116,14 @@ internal class DomainEventsIntegrationTest(
             NotificationKafkaTopics.Consumed.PROJECT_MEMBER_INVITED,
             ProjectMemberInvitedEvent
                 .newBuilder()
-                .setEventId(Events.newId())
-                .setTimestamp(Events.now())
                 .setProjectId(projectId.toString())
                 .setProjectName("Apollo")
                 .setInvitationId(UUID.randomUUID().toString())
                 .setInviteeEmail("guest@example.com")
                 .setInviterId(actor.toString())
-                .setSagaId(sagaId)
+                .setVersion(0)
                 .build(),
+            sagaId,
         )
 
         await().atMost(TIMEOUT).until {
@@ -141,33 +140,46 @@ internal class DomainEventsIntegrationTest(
             NotificationKafkaTopics.Consumed.TASK_ARCHIVED,
             TaskArchivedEvent
                 .newBuilder()
-                .setEventId(Events.newId())
-                .setTimestamp(Events.now())
                 .setTaskId(taskId.toString())
                 .setProjectId(projectId.toString())
+                .setVersion(0)
                 .build(),
         )
 
         await().atMost(TIMEOUT).until { typesRaisedFor(reader).isEmpty() }
     }
 
+    private fun registered(
+        email: String,
+        version: Long,
+    ) = UserRegisteredEvent
+        .newBuilder()
+        .setUserId(reader.toString())
+        .setEmail(email)
+        .setFirstName("Ada")
+        .setLastName("Lovelace")
+        .setVersion(version)
+        .build()
+
     @Test
     fun `a registered user becomes a known recipient`() {
-        publish(
-            USER_REGISTERED,
-            UserRegisteredEvent
-                .newBuilder()
-                .setEventId(Events.newId())
-                .setTimestamp(Events.now())
-                .setUserId(reader.toString())
-                .setEmail("reader@example.com")
-                .setFirstName("Ada")
-                .setLastName("Lovelace")
-                .build(),
-        )
+        publish(USER_REGISTERED, registered("reader@example.com", version = 0))
 
         await().atMost(TIMEOUT).until { recipients.findById(reader) != null }
         assertTrue(recipients.findByEmail("reader@example.com") != null)
+    }
+
+    /** The two topics of a user have no order between them, so only the version says which state is newer. */
+    @Test
+    fun `an older state of a user that arrives late changes nothing`() {
+        publish(USER_REGISTERED, registered("newer@example.com", version = 5))
+        await().atMost(TIMEOUT).until { recipients.findById(reader) != null }
+
+        publish(USER_REGISTERED, registered("older@example.com", version = 4))
+        publish(USER_REGISTERED, registered("newest@example.com", version = 6))
+        await().atMost(TIMEOUT).until { recipients.findById(reader)?.version == 6L }
+
+        assertEquals("newest@example.com", recipients.findById(reader)?.email)
     }
 
     private companion object {

@@ -15,6 +15,7 @@ import com.vertyll.veds.projectmanagement.project.domain.model.PageRequest
 import com.vertyll.veds.projectmanagement.project.domain.model.PageResult
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSearchCriteria
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSortField
+import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSortOrder
 import com.vertyll.veds.projectmanagement.project.domain.model.StatusStage
 import com.vertyll.veds.projectmanagement.project.domain.model.Translation
 import com.vertyll.veds.projectmanagement.project.domain.model.resolveFor
@@ -88,12 +89,7 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
             )
             """.trimIndent()
 
-        val order =
-            when (criteria.sortBy) {
-                ProjectSortField.NAME -> "p.name"
-                ProjectSortField.CREATED_AT -> "p.createdAt"
-                ProjectSortField.UPDATED_AT -> "p.updatedAt"
-            } + if (criteria.sortDescending) " DESC" else " ASC"
+        val order = criteria.sort.ifEmpty { NEWEST_FIRST }.joinToString { it.toJpql() }
 
         val rows =
             entityManager
@@ -104,12 +100,12 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
                            (SELECT COUNT(m) FROM ProjectMemberJpaEntity m WHERE m.projectId = p.id)
                     FROM ProjectJpaEntity p
                     $where
-                    ORDER BY $order
+                    ORDER BY $order, p.id
                     """.trimIndent(),
                     Array<Any>::class.java,
                 ).applyCriteria(criteria)
-                .setFirstResult(pageRequest.offset.toInt())
-                .setMaxResults(pageRequest.size)
+                .setFirstResult(pageRequest.offset)
+                .setMaxResults(pageRequest.limit)
                 .resultList
 
         val total =
@@ -133,8 +129,8 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
                         version = r[7] as Long?,
                     )
                 },
-            page = pageRequest.page,
-            size = pageRequest.size,
+            offset = pageRequest.offset,
+            limit = pageRequest.limit,
             totalElements = total,
         )
     }
@@ -305,7 +301,18 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
             .setParameter("typeId", criteria.typeId)
             .setParameter("searchTerm", criteria.searchTerm)
 
+    private fun ProjectSortOrder.toJpql(): String {
+        val column =
+            when (field) {
+                ProjectSortField.NAME -> "p.name"
+                ProjectSortField.CREATED_AT -> "p.createdAt"
+                ProjectSortField.UPDATED_AT -> "p.updatedAt"
+            }
+        return if (descending) "$column DESC" else "$column ASC"
+    }
+
     private companion object {
+        private val NEWEST_FIRST = listOf(ProjectSortOrder(ProjectSortField.CREATED_AT, descending = true))
         private const val PROJECT_TYPE_ID = 4
         private const val PROJECT_ICON_FILE_ID = 5
         private const val PROJECT_OWNER_ID = 6

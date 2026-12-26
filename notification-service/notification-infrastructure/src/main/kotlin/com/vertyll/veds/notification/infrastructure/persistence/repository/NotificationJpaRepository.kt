@@ -20,7 +20,7 @@ internal interface NotificationJpaRepository : JpaRepository<NotificationJpaEnti
         AND (:onlyUnread = FALSE OR n.isRead = FALSE)
         AND (:projectId IS NULL OR n.projectId = :projectId)
         AND (:type IS NULL OR n.type = :type)
-        ORDER BY n.createdAt DESC
+        ORDER BY n.createdAt DESC, n.id
         """,
     )
     fun search(

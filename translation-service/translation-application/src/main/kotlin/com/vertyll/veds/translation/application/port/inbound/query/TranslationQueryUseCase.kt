@@ -4,6 +4,7 @@ import com.vertyll.veds.translation.application.dto.LanguageResponse
 import com.vertyll.veds.translation.application.dto.PagedResponse
 import com.vertyll.veds.translation.application.dto.TranslationKeyDetailsResponse
 import com.vertyll.veds.translation.application.dto.TranslationSnapshotResponse
+import com.vertyll.veds.translation.domain.model.PageRequest
 import com.vertyll.veds.translation.domain.model.TranslationStatus
 
 interface TranslationQueryUseCase {
@@ -15,8 +16,7 @@ interface TranslationQueryUseCase {
         searchTerm: String?,
         sourceService: String?,
         status: TranslationStatus?,
-        page: Int,
-        size: Int,
+        pageRequest: PageRequest,
     ): PagedResponse<TranslationKeyDetailsResponse>
 
     fun keyDetails(key: String): TranslationKeyDetailsResponse

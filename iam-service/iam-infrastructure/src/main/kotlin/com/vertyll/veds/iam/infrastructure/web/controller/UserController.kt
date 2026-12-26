@@ -8,10 +8,12 @@ import com.vertyll.veds.iam.domain.model.PageRequest
 import com.vertyll.veds.iam.infrastructure.web.dto.UpdateProfileRequest
 import com.vertyll.veds.iam.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
+import com.vertyll.veds.shared.web.http.PageQuery
 import com.vertyll.veds.shared.web.security.ScopedToCaller
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import org.springdoc.core.annotations.ParameterObject
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -38,11 +40,10 @@ internal class UserController(
     @PreAuthorize("@authz.has('USERS_VIEW')")
     @Operation(summary = "Get all users")
     fun getAllUsers(
-        @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = "20") size: Int,
-        @RequestParam(required = false) searchTerm: String?,
+        @Valid @ParameterObject page: PageQuery,
+        @RequestParam(required = false) q: String?,
     ): ResponseEntity<PagedResponse<UserResponse>> {
-        val users = userServiceQueries.searchUsers(searchTerm.orEmpty(), PageRequest(page = page, size = size))
+        val users = userServiceQueries.searchUsers(q.orEmpty(), PageRequest(offset = page.offset, limit = page.limit))
         return ResponseEntity.ok(users)
     }
 
@@ -58,18 +59,6 @@ internal class UserController(
         return if (etag != null) ResponseEntity.status(HttpStatus.OK).eTag(etag).body(response.body) else response
     }
 
-    @PreAuthorize("@authz.has('USERS_VIEW')")
-    @GetMapping("/email/{email}")
-    @Operation(summary = "Get user by email")
-    fun getUserByEmail(
-        @PathVariable email: String,
-    ): ResponseEntity<UserResponse> {
-        val user = userServiceQueries.getUserByEmail(email)
-        val etag = ETagUtils.buildWeakETag(user.version)
-        val response = ResponseEntity.ok(user)
-        return if (etag != null) ResponseEntity.status(HttpStatus.OK).eTag(etag).body(response.body) else response
-    }
-
     @PutMapping("/me")
     @ScopedToCaller("the Keycloak subject in the token names the profile being changed")
     @Operation(summary = "Update your own profile")
@@ -80,7 +69,7 @@ internal class UserController(
     ): ResponseEntity<UserResponse> {
         val version = ETagUtils.parseIfMatchToVersion(ifMatch)
         val me = userServiceQueries.getUserByKeycloakId(CurrentUser.keycloakIdOf(jwt))
-        val user = userServiceCommands.updateProfile(me.id, request.toCommand(), version)
+        val user = userServiceCommands.updateProfile(me.id.toLong(), request.toCommand(), version)
         val etag = ETagUtils.buildWeakETag(user.version)
         val response = ResponseEntity.ok(user)
         return if (etag != null) ResponseEntity.status(HttpStatus.OK).eTag(etag).body(response.body) else response

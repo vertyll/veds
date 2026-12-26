@@ -27,3 +27,9 @@ variable "replication_factor" {
   description = "Default replication factor for topics"
   default     = 1
 }
+
+variable "min_insync_replicas" {
+  type        = number
+  description = "Replicas that must have a write before it is acknowledged; 2 with a replication factor of 3"
+  default     = 1
+}

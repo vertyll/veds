@@ -12,23 +12,22 @@ import java.util.UUID
 internal class UserDirectoryPersistenceAdapter(
     private val repository: UserRefJpaRepository,
 ) : UserDirectoryRepository {
-    override fun save(user: UserRef): UserRef = repository.save(user.toJpaEntity()).toDomain()
+    override fun save(user: UserRef) =
+        repository.saveUnlessNewerIsKnown(
+            userId = user.userId,
+            email = user.email,
+            firstName = user.firstName,
+            lastName = user.lastName,
+            avatarFileId = user.avatarFileId,
+            version = user.version,
+            updatedAt = user.updatedAt,
+        )
 
     override fun findById(userId: UUID): UserRef? = repository.findByIdOrNull(userId)?.toDomain()
 
     override fun findAllByIds(userIds: Collection<UUID>): List<UserRef> =
         if (userIds.isEmpty()) emptyList() else repository.findAllById(userIds).map { it.toDomain() }
 }
-
-private fun UserRef.toJpaEntity() =
-    UserRefJpaEntity(
-        userId = this.userId,
-        email = this.email,
-        firstName = this.firstName,
-        lastName = this.lastName,
-        avatarFileId = this.avatarFileId,
-        updatedAt = this.updatedAt,
-    )
 
 internal fun UserRefJpaEntity.toDomain() =
     UserRef(
@@ -37,5 +36,6 @@ internal fun UserRefJpaEntity.toDomain() =
         firstName = this.firstName,
         lastName = this.lastName,
         avatarFileId = this.avatarFileId,
+        version = this.version,
         updatedAt = this.updatedAt,
     )

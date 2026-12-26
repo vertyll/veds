@@ -21,7 +21,7 @@ internal class TemplateApiIntegrationTest(
         mockMvc.perform(get("/actuator/health")).andExpect(status().isOk)
 
         mockMvc
-            .perform(post("/template").contentType(MediaType.APPLICATION_JSON).content(VALID_REQUEST))
+            .perform(post("/templates").contentType(MediaType.APPLICATION_JSON).content(VALID_REQUEST))
             .andExpect(status().isUnauthorized)
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
     }
@@ -29,7 +29,7 @@ internal class TemplateApiIntegrationTest(
     @Test
     fun `a signed-in caller creates a template that comes back processed`() {
         mockMvc
-            .perform(post("/template").with(jwt()).contentType(MediaType.APPLICATION_JSON).content(VALID_REQUEST))
+            .perform(post("/templates").with(jwt()).contentType(MediaType.APPLICATION_JSON).content(VALID_REQUEST))
             .andExpect(status().isCreated)
             .andExpect(jsonPath("$.name").value("Welcome"))
             .andExpect(jsonPath("$.status").value("PROCESSED"))
@@ -40,7 +40,7 @@ internal class TemplateApiIntegrationTest(
     fun `a template without a name is refused`() {
         mockMvc
             .perform(
-                post("/template")
+                post("/templates")
                     .with(jwt())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"name":"","payload":"body"}"""),

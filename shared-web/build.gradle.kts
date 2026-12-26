@@ -61,6 +61,7 @@ dependencies {
     api(libs.springframework.tx)
 
     // OpenAPI: only contributes a bean when the service already brings springdoc
+    compileOnly(libs.swagger.core)
     compileOnly(libs.swagger.core.models)
     // Reactor: only ReactiveKeycloakJwtAuthenticationConverter needs it, and the gateway brings it
     compileOnly("io.projectreactor:reactor-core")
@@ -73,6 +74,7 @@ dependencies {
     kapt(libs.spring.boot.configuration.processor)
 
     testImplementation(libs.bundles.test.common)
+    testImplementation(libs.swagger.core)
     testImplementation(libs.swagger.core.models)
     testImplementation(libs.jackson.databind)
     testImplementation(libs.jakarta.servlet.api)

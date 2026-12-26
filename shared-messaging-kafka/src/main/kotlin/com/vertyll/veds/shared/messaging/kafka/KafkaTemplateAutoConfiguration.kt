@@ -42,6 +42,9 @@ internal class KafkaTemplateAutoConfiguration {
      * A send is bounded: at most [MAX_BLOCK_MS] waiting for metadata or buffer space,
      * then at most [DELIVERY_TIMEOUT_MS] until the broker acknowledges. Together they stay
      * below the outbox's `send-timeout`, so the producer reports its own error first.
+     *
+     * `acks` and `enable.idempotence` are Kafka's defaults, written out so that a setting that
+     * conflicts with them fails at startup instead of turning idempotence off in silence.
      */
     @Bean
     fun producerFactory(properties: KafkaInfraProperties): ProducerFactory<String, ByteArray> {
@@ -50,6 +53,8 @@ internal class KafkaTemplateAutoConfiguration {
                 ProducerConfig.BOOTSTRAP_SERVERS_CONFIG to properties.bootstrapServers,
                 ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG to StringSerializer::class.java,
                 ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG to ByteArraySerializer::class.java,
+                ProducerConfig.ACKS_CONFIG to "all",
+                ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG to true,
                 ProducerConfig.MAX_BLOCK_MS_CONFIG to MAX_BLOCK_MS,
                 ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG to REQUEST_TIMEOUT_MS,
                 ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG to DELIVERY_TIMEOUT_MS,
@@ -87,7 +92,8 @@ internal class KafkaTemplateAutoConfiguration {
 
     /**
      * Byte-array consumer factory. Decoding (Avro/JSON) is performed by
-     * the application-level listener, not by Kafka.
+     * the application-level listener, not by Kafka. The offset is committed by the listener
+     * container, after the message is handled.
      */
     @Bean
     fun consumerFactory(properties: KafkaInfraProperties): ConsumerFactory<String, ByteArray> {
@@ -97,6 +103,7 @@ internal class KafkaTemplateAutoConfiguration {
                 ConsumerConfig.GROUP_ID_CONFIG to properties.consumer.groupId,
                 ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG to StringDeserializer::class.java,
                 ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG to ByteArrayDeserializer::class.java,
+                ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG to false,
                 ConsumerConfig.AUTO_OFFSET_RESET_CONFIG to properties.consumer.autoOffsetReset,
             ) + securityProps(properties)
         return DefaultKafkaConsumerFactory(configProps)

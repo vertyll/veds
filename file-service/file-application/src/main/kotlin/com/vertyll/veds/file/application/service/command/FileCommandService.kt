@@ -100,13 +100,6 @@ class FileCommandService(
         }
 
         val confirmed = fileRepository.save(file.confirmed(actualSize))
-        eventPublisher.publishFileConfirmed(
-            fileId = confirmed.id,
-            scope = confirmed.scope,
-            scopeId = confirmed.scopeId,
-            ownerId = confirmed.ownerId,
-        )
-
         return FileResponse.from(confirmed)
     }
 
@@ -130,8 +123,7 @@ class FileCommandService(
         val file = requireOwnedFile(fileId, actor)
         if (file.status == UploadStatus.DELETED) return
 
-        val deleted = fileRepository.save(file.deleted())
-        eventPublisher.publishFileDeleted(deleted.id, deleted.scope, deleted.scopeId)
+        eventPublisher.publishFileDeleted(fileRepository.save(file.deleted()))
     }
 
     override fun purgeAbandonedUploads(): Int {

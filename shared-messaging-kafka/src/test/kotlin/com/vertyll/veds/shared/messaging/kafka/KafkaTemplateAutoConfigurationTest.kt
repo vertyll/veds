@@ -25,7 +25,6 @@ class KafkaTemplateAutoConfigurationTest {
             mapOf(
                 "schema.registry.url" to "mock://registry",
                 "auto.register.schemas" to "true",
-                "use.latest.version" to "false",
             ),
         security = KafkaInfraProperties.Security(protocol),
         ssl = KafkaInfraProperties.Ssl(trustStore, "PKCS12", "secret"),
@@ -50,6 +49,14 @@ class KafkaTemplateAutoConfigurationTest {
         assertEquals(10_000, config[ProducerConfig.MAX_BLOCK_MS_CONFIG])
         assertEquals(15_000, config[ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG])
         assertEquals(30_000, config[ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG])
+    }
+
+    @Test
+    fun `the producer states its guarantees, so a conflicting setting cannot weaken them`() {
+        val config = producerConfig(properties())
+
+        assertEquals("all", config[ProducerConfig.ACKS_CONFIG])
+        assertEquals(true, config[ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG])
     }
 
     @Test
@@ -83,6 +90,7 @@ class KafkaTemplateAutoConfigurationTest {
 
         assertEquals("group", config[ConsumerConfig.GROUP_ID_CONFIG])
         assertEquals("earliest", config[ConsumerConfig.AUTO_OFFSET_RESET_CONFIG])
+        assertEquals(false, config[ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG])
     }
 
     @Test

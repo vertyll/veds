@@ -1,7 +1,7 @@
 package com.vertyll.veds.iam.application.dto
 
 data class PermissionResponse(
-    val id: Long,
+    val id: String,
     val name: String,
     val module: String,
     val scope: String,

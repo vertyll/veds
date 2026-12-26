@@ -1,13 +1,12 @@
 package com.vertyll.veds.translation.domain.model
 
+/** Which part of a list to read: how many entries to skip, and how many to give. */
 data class PageRequest(
-    val page: Int,
-    val size: Int,
+    val offset: Int,
+    val limit: Int,
 ) {
     init {
-        require(page >= 0) { "page must be >= 0" }
-        require(size > 0) { "size must be > 0" }
+        require(offset >= 0) { "offset must be >= 0" }
+        require(limit > 0) { "limit must be > 0" }
     }
-
-    val offset: Long get() = page.toLong() * size.toLong()
 }

@@ -5,18 +5,7 @@
   "doc": "Published when a user account is created. Every context that displays user names keeps a local projection built from this and user-profile-updated, so a member list does not fail when iam-service is unavailable and costs no call per row.",
   "fields": [
     {
-      "name": "eventId",
-      "type": "string"
-    },
-    {
-      "name": "timestamp",
-      "type": {
-        "type": "long",
-        "logicalType": "timestamp-millis"
-      }
-    },
-    {
-      "name": "userId",
+      "name": "user_id",
       "type": "string",
       "doc": "Keycloak subject - the identity that crosses service boundaries."
     },
@@ -25,7 +14,7 @@
       "type": "string"
     },
     {
-      "name": "firstName",
+      "name": "first_name",
       "type": [
         "null",
         "string"
@@ -33,12 +22,17 @@
       "default": null
     },
     {
-      "name": "lastName",
+      "name": "last_name",
       "type": [
         "null",
         "string"
       ],
       "default": null
+    },
+    {
+      "name": "version",
+      "type": "long",
+      "doc": "The user's version, which grows with every change: of two events about one user, the one with the higher version is newer."
     }
   ]
 }

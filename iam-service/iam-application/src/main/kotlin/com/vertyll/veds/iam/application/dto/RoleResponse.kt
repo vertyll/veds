@@ -1,7 +1,7 @@
 package com.vertyll.veds.iam.application.dto
 
 data class RoleResponse(
-    val id: Long,
+    val id: String,
     val name: String,
     val description: String?,
     val permissions: List<String> = emptyList(),

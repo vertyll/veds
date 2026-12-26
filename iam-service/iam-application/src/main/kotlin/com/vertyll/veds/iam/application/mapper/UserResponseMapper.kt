@@ -11,7 +11,7 @@ internal object UserResponseMapper {
         heldRoles: Collection<Role>,
     ): UserResponse =
         UserResponse(
-            id = user.storedId,
+            id = user.storedId.toString(),
             keycloakId = user.keycloakId?.toString(),
             firstName = user.firstName,
             lastName = user.lastName,

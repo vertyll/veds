@@ -8,7 +8,6 @@ import com.vertyll.veds.projectmanagement.project.application.InMemoryMemberRepo
 import com.vertyll.veds.projectmanagement.project.application.InMemoryProjectRepository
 import com.vertyll.veds.projectmanagement.project.application.InMemoryRoleRepository
 import com.vertyll.veds.projectmanagement.project.application.POLISH
-import com.vertyll.veds.projectmanagement.project.application.RecordingEventPublisher
 import com.vertyll.veds.projectmanagement.project.application.RecordingModuleEvents
 import com.vertyll.veds.projectmanagement.project.application.command.CreateCategoryCommand
 import com.vertyll.veds.projectmanagement.project.application.command.UpdateCategoryCommand
@@ -40,14 +39,12 @@ internal class ProjectCategoryCommandServiceTest {
     private val projects = InMemoryProjectRepository()
     private val members = InMemoryMemberRepository()
     private val roles = InMemoryRoleRepository()
-    private val events = RecordingEventPublisher()
     private val moduleEvents = RecordingModuleEvents()
 
     private val service =
         ProjectCategoryCommandService(
             categoryRepository = categories,
             authorization = ProjectAuthorizationService(projects, members, roles),
-            eventPublisher = events,
             moduleEvents = moduleEvents,
             translationCompleteness = TranslationCompletenessValidator { setOf(ENGLISH, POLISH) },
         )
@@ -80,13 +77,6 @@ internal class ProjectCategoryCommandServiceTest {
     }
 
     @Test
-    fun `creating announces the category to other services`() {
-        val response = service.createCategory(existing.id, CreateCategoryCommand(FF0000, complete), owner, ENGLISH)
-
-        assertEquals(listOf("CategoryChanged(${existing.id},${response.id},removed=false)"), events.published)
-    }
-
-    @Test
     fun `a category missing a language is refused`() {
         val error =
             assertFailsWith<ApiException> {
@@ -108,7 +98,6 @@ internal class ProjectCategoryCommandServiceTest {
         }
 
         assertTrue(categories.stored.isEmpty())
-        assertTrue(events.published.isEmpty())
     }
 
     @Test
@@ -124,22 +113,21 @@ internal class ProjectCategoryCommandServiceTest {
     }
 
     @Test
-    fun `deactivating a category is announced as a removal`() {
+    fun `a deactivated category stays, inactive`() {
         val category = givenCategory()
 
         service.updateCategory(existing.id, category.id, UpdateCategoryCommand(FF0000, complete, isActive = false), owner, ENGLISH, 0L)
 
         assertTrue(!categories.findById(category.id)!!.isActive)
-        assertEquals(listOf("CategoryChanged(${existing.id},${category.id},removed=true)"), events.published)
     }
 
     @Test
-    fun `reactivating a category is announced as a change`() {
+    fun `a category can be active again`() {
         val category = givenCategory(isActive = false)
 
         service.updateCategory(existing.id, category.id, UpdateCategoryCommand(FF0000, complete, isActive = true), owner, ENGLISH, 0L)
 
-        assertEquals(listOf("CategoryChanged(${existing.id},${category.id},removed=false)"), events.published)
+        assertTrue(categories.findById(category.id)!!.isActive)
     }
 
     @Test
@@ -185,13 +173,12 @@ internal class ProjectCategoryCommandServiceTest {
     }
 
     @Test
-    fun `deleting removes the category and tells the task module and other services it is gone`() {
+    fun `deleting removes the category and tells the task module it is gone`() {
         val category = givenCategory()
 
         service.deleteCategory(existing.id, category.id, owner)
 
         assertNull(categories.findById(category.id))
-        assertEquals(listOf("CategoryChanged(${existing.id},${category.id},removed=true)"), events.published)
         assertEquals(listOf<ProjectModuleEvent>(ProjectModuleEvent.CategoryRemoved(category.id)), moduleEvents.published)
     }
 

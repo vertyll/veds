@@ -86,7 +86,7 @@ internal class ProjectApiIntegrationTest(
             .andExpect(jsonPath("$.name").value("Findable"))
         mockMvc.perform(get("/projects/{id}/details", projectId).asOwner()).andExpect(status().isOk)
         mockMvc
-            .perform(get("/projects").asOwner().param("searchTerm", "Findable"))
+            .perform(get("/projects").asOwner().param("q", "Findable"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.items[0].name").value("Findable"))
     }
@@ -122,7 +122,7 @@ internal class ProjectApiIntegrationTest(
         mockMvc.perform(delete("/projects/{id}", projectId).asOwner()).andExpect(status().is2xxSuccessful)
 
         mockMvc
-            .perform(get("/projects").asOwner().param("searchTerm", "Finished"))
+            .perform(get("/projects").asOwner().param("q", "Finished"))
             .andExpect(jsonPath("$.items").isEmpty)
     }
 
@@ -198,7 +198,7 @@ internal class ProjectApiIntegrationTest(
         val second = createdId(post("/projects/{id}/statuses", projectId).asOwner().json(inProgress("#222222")))
 
         mockMvc
-            .perform(put("/projects/{id}/statuses/order", projectId).asOwner().json("""{"statusIds":["$second","$first"]}"""))
+            .perform(put("/projects/{id}/statuses/order", projectId).asOwner().json("""{"status_ids":["$second","$first"]}"""))
             .andExpect(status().isNoContent)
 
         mockMvc

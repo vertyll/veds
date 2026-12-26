@@ -63,7 +63,7 @@ internal class ProjectPlanningApiIntegrationTest(
             .andReturn()
             .id()
 
-    private fun aTask(body: String): String = created("/tasks/project/{projectId}", body)
+    private fun aTask(body: String): String = created("/projects/{projectId}/tasks", body)
 
     @BeforeEach
     fun seedTheProject() {
@@ -76,35 +76,35 @@ internal class ProjectPlanningApiIntegrationTest(
 
     @Test
     fun `a sprint is planned, filled, started, burned down and completed`() {
-        val sprint = created("/tasks/project/{projectId}/sprints", """{"name":"Sprint 1","goal":"Ship"}""")
-        val finished = aTask("""{"name":"Finished","type":"STORY","storyPoints":3,"sprint":{"id":"$sprint"},"status":{"id":"$todo"}}""")
-        val unfinished = aTask("""{"name":"Unfinished","storyPoints":5,"sprint":{"id":"$sprint"},"status":{"id":"$todo"}}""")
+        val sprint = created("/projects/{projectId}/sprints", """{"name":"Sprint 1","goal":"Ship"}""")
+        val finished = aTask("""{"name":"Finished","type":"STORY","story_points":3,"sprint":{"id":"$sprint"},"status":{"id":"$todo"}}""")
+        val unfinished = aTask("""{"name":"Unfinished","story_points":5,"sprint":{"id":"$sprint"},"status":{"id":"$todo"}}""")
         val today = LocalDate.now(ZoneOffset.UTC)
 
         mockMvc
             .perform(
-                post("/tasks/sprints/{id}/start", sprint).asOwner().json("""{"startsOn":"$today","endsOn":"${today.plusDays(13)}"}"""),
+                put("/sprints/{id}/start", sprint).asOwner().json("""{"starts_on":"$today","ends_on":"${today.plusDays(13)}"}"""),
             ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.committedPoints").value(8))
+            .andExpect(jsonPath("$.committed_points").value(8))
         mockMvc
             .perform(
                 put("/tasks/{id}/placement", finished).asOwner().json("""{"status":{"id":"$done"},"sprint":{"id":"$sprint"}}"""),
             ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.completedAt").isNotEmpty)
+            .andExpect(jsonPath("$.completed_at").isNotEmpty)
         mockMvc
-            .perform(get("/tasks/sprints/{id}/burndown", sprint).asOwner())
+            .perform(get("/sprints/{id}/burndown", sprint).asOwner())
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.days.length()").value(14))
-            .andExpect(jsonPath("$.days[0].remainingPoints").value(5))
+            .andExpect(jsonPath("$.days[0].remaining_points").value(5))
         mockMvc
-            .perform(post("/tasks/sprints/{id}/complete", sprint).asOwner().json("{}"))
+            .perform(put("/sprints/{id}/completion", sprint).asOwner().json("{}"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.outcome.completedPoints").value(3))
+            .andExpect(jsonPath("$.outcome.completed_points").value(3))
         mockMvc
             .perform(get("/tasks/{id}", unfinished).asOwner())
             .andExpect(jsonPath("$.sprint").value(null))
         mockMvc
-            .perform(get("/tasks/project/{projectId}/sprints", projectId).asOwner())
+            .perform(get("/projects/{projectId}/sprints", projectId).asOwner())
             .andExpect(jsonPath("$.items[0].state").value("COMPLETED"))
     }
 
@@ -112,9 +112,9 @@ internal class ProjectPlanningApiIntegrationTest(
     fun `a sprint that ends before it starts is refused`() {
         mockMvc
             .perform(
-                post("/tasks/project/{projectId}/sprints", projectId)
+                post("/projects/{projectId}/sprints", projectId)
                     .asOwner()
-                    .json("""{"name":"Backwards","startsOn":"2026-02-01","endsOn":"2026-01-01"}"""),
+                    .json("""{"name":"Backwards","starts_on":"2026-02-01","ends_on":"2026-01-01"}"""),
             ).andExpect(status().isBadRequest)
     }
 
@@ -122,7 +122,7 @@ internal class ProjectPlanningApiIntegrationTest(
     fun `an epic in a sprint is refused`() {
         mockMvc
             .perform(
-                post("/tasks/project/{projectId}", projectId)
+                post("/projects/{projectId}/tasks", projectId)
                     .asOwner()
                     .json("""{"name":"Epic","type":"EPIC","sprint":{"id":"${UUID.randomUUID()}"}}"""),
             ).andExpect(status().is4xxClientError)
@@ -144,7 +144,7 @@ internal class ProjectPlanningApiIntegrationTest(
                 .andExpect(jsonPath("$.links[0].task.name").value("Blocker"))
                 .andReturn()
         val linkId: String = JsonPath.read(seen.response.contentAsString, "$.links[0].id")
-        mockMvc.perform(delete("/tasks/links/{id}", linkId).asOwner()).andExpect(status().isNoContent)
+        mockMvc.perform(delete("/task-links/{id}", linkId).asOwner()).andExpect(status().isNoContent)
         mockMvc.perform(get("/tasks/{id}", blocker).asOwner()).andExpect(jsonPath("$.links").isEmpty)
     }
 
@@ -154,30 +154,30 @@ internal class ProjectPlanningApiIntegrationTest(
         val task =
             aTask(
                 """
-                {"name":"Work","epic":{"id":"$epic"},"storyPoints":2,"estimateMinutes":120,
+                {"name":"Work","epic":{"id":"$epic"},"story_points":2,"estimate_minutes":120,
                  "status":{"id":"$todo"},"assignees":[{"id":"$ownerId"}]}
                 """.trimIndent(),
             )
         mockMvc
-            .perform(post("/tasks/{id}/worklog", task).asOwner().json("""{"minutes":90,"workedOn":"2026-01-05"}"""))
+            .perform(post("/tasks/{id}/work-log-entries", task).asOwner().json("""{"minutes":90,"worked_on":"2026-01-05"}"""))
             .andExpect(status().isCreated)
 
         mockMvc
-            .perform(get("/tasks/project/{projectId}/summary", projectId).asOwner())
+            .perform(get("/projects/{projectId}/summary", projectId).asOwner())
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.total").value(1))
-            .andExpect(jsonPath("$.workedMinutes").value(90))
+            .andExpect(jsonPath("$.worked_minutes").value(90))
             .andExpect(jsonPath("$.epics[0].points").value(2))
-            .andExpect(jsonPath("$.byAssignee[0].user.displayName").value("Ada Lovelace"))
+            .andExpect(jsonPath("$.by_assignee[0].user.display_name").value("Ada Lovelace"))
         mockMvc
             .perform(
-                get("/tasks/project/{projectId}/worklog", projectId)
+                get("/projects/{projectId}/work-log-entries", projectId)
                     .asOwner()
                     .param("from", "2026-01-01")
                     .param("to", "2026-01-31")
-                    .param("authorId", ownerId.toString()),
+                    .param("author_id", ownerId.toString()),
             ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.totalMinutes").value(90))
+            .andExpect(jsonPath("$.total_minutes").value(90))
             .andExpect(jsonPath("$.entries.items[0].task.name").value("Work"))
         mockMvc
             .perform(get("/tasks/assigned-to-me").asOwner())
@@ -200,6 +200,6 @@ internal class ProjectPlanningApiIntegrationTest(
                     ),
             ).andExpect(status().isOk)
 
-        mockMvc.perform(get("/tasks/{id}", task).asOwner()).andExpect(jsonPath("$.task.completedAt").isNotEmpty)
+        mockMvc.perform(get("/tasks/{id}", task).asOwner()).andExpect(jsonPath("$.task.completed_at").isNotEmpty)
     }
 }

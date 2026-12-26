@@ -41,6 +41,10 @@ internal class ProjectRoleJpaEntity(
     var createdAt: Instant = Instant.now(),
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant = Instant.now(),
+    @Column(name = "iam_generation", nullable = false)
+    var iamGeneration: Long,
+    @Column(name = "iam_version", nullable = false)
+    var iamVersion: Long,
     @Version
     @Column(name = "version")
     var version: Long? = null,

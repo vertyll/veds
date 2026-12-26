@@ -9,11 +9,13 @@ import com.vertyll.veds.projectmanagement.task.application.dto.TaskResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskSearchParams
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.command.TaskCommandUseCase
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.query.TaskQueryUseCase
+import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPermission
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskSortField
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskSortOrder
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
-import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.BatchDeleteTasksRequest
+import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.ArchiveTasksRequest
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.ChangeTaskAssigneesRequest
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.ChangeTaskStatusRequest
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.CreateTaskRequest
@@ -21,32 +23,33 @@ import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.PlaceTaskR
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.UpdateTaskRequest
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
+import com.vertyll.veds.shared.web.http.PageQuery
+import com.vertyll.veds.shared.web.http.SortQuery
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import org.springdoc.core.annotations.ParameterObject
 import org.springframework.http.HttpHeaders
-import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
-import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.net.URI
 import java.time.Instant
 import java.util.Locale
 import java.util.UUID
 
 @RestController
-@RequestMapping("/tasks")
 @Tag(name = "Tasks", description = "Task management APIs")
 @AuthorizedInUseCase("TaskAuthorizationService — the decision needs project membership and the task's own state")
 internal class TaskController(
@@ -54,32 +57,30 @@ internal class TaskController(
     private val taskQueries: TaskQueryUseCase,
 ) {
     // Each request parameter is bound and documented on its own, as the endpoint's contract.
-    @GetMapping("/project/{projectId}")
+    @GetMapping("/projects/{projectId}/tasks")
     @Operation(summary = "List tasks in a project")
     @Suppress("LongParameterList")
     fun getTasks(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
-        @RequestParam(required = false) searchTerm: String?,
-        @RequestParam(required = false) statusId: UUID?,
-        @RequestParam(required = false) categoryId: UUID?,
-        @RequestParam(required = false) assigneeId: UUID?,
+        @RequestParam(required = false) q: String?,
+        @RequestParam("status_id", required = false) statusId: UUID?,
+        @RequestParam("category_id", required = false) categoryId: UUID?,
+        @RequestParam("assignee_id", required = false) assigneeId: UUID?,
         @RequestParam(required = false) priority: TaskPriority?,
         @RequestParam(required = false) type: TaskType?,
-        @RequestParam(required = false) epicId: UUID?,
-        @RequestParam(required = false) sprintId: UUID?,
+        @RequestParam("epic_id", required = false) epicId: UUID?,
+        @RequestParam("sprint_id", required = false) sprintId: UUID?,
         @RequestParam(defaultValue = "false") unplanned: Boolean,
-        @RequestParam(required = false) completedSince: Instant?,
-        @RequestParam(defaultValue = "true") onlyActive: Boolean,
-        @RequestParam(defaultValue = "CREATED_AT") sortBy: TaskSortField,
-        @RequestParam(defaultValue = "true") sortDescending: Boolean,
-        @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) size: Int,
+        @RequestParam("completed_since", required = false) completedSince: Instant?,
+        @RequestParam("only_active", defaultValue = "true") onlyActive: Boolean,
+        @Parameter(description = "The fields to sort by, such as `-priority,due_date`") @RequestParam(required = false) sort: String?,
+        @Valid @ParameterObject page: PageQuery,
         locale: Locale,
     ): ResponseEntity<PagedResponse<TaskListItemResponse>> {
         val params =
             TaskSearchParams(
-                searchTerm = searchTerm,
+                searchTerm = q,
                 statusId = statusId,
                 categoryId = categoryId,
                 assigneeId = assigneeId,
@@ -90,10 +91,9 @@ internal class TaskController(
                 unplanned = unplanned,
                 completedSince = completedSince,
                 onlyActive = onlyActive,
-                sortBy = sortBy,
-                sortDescending = sortDescending,
-                page = page,
-                size = size,
+                sort = SortQuery.parse<TaskSortField>(sort).map { TaskSortOrder(it.field, it.descending) },
+                offset = page.offset,
+                limit = page.limit,
             )
         val tasks =
             taskQueries.searchTasks(
@@ -105,7 +105,7 @@ internal class TaskController(
         return ResponseEntity.ok(tasks)
     }
 
-    @PostMapping("/project/{projectId}")
+    @PostMapping("/projects/{projectId}/tasks")
     @Operation(summary = "Create a task in a project")
     fun createTask(
         @AuthenticationPrincipal jwt: Jwt,
@@ -114,22 +114,26 @@ internal class TaskController(
         request: CreateTaskRequest,
     ): ResponseEntity<TaskResponse> {
         val task = taskCommands.createTask(request.toCommand(projectId), CurrentUser.actorOf(jwt))
-        return ResponseEntity.status(HttpStatus.CREATED).body(task)
+        return ResponseEntity.created(URI.create("../../tasks/${task.id}")).body(task)
     }
 
-    @GetMapping("/assigned-to-me")
+    @GetMapping("/tasks/assigned-to-me")
     @Operation(summary = "List the caller's unfinished tasks in every project")
     fun getAssignedTasks(
         @AuthenticationPrincipal jwt: Jwt,
-        @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) size: Int,
+        @Valid @ParameterObject page: PageQuery,
         locale: Locale,
     ): ResponseEntity<PagedResponse<AssignedTaskResponse>> =
         ResponseEntity.ok(
-            taskQueries.getAssignedTasks(CurrentUser.idOf(jwt), page, size, CurrentUser.languageOf(locale)),
+            taskQueries
+                .getAssignedTasks(
+                    CurrentUser.idOf(jwt),
+                    PageRequest(offset = page.offset, limit = page.limit),
+                    CurrentUser.languageOf(locale),
+                ),
         )
 
-    @GetMapping("/{taskId}")
+    @GetMapping("/tasks/{taskId}")
     @Operation(summary = "Get a task with comments, labels and the caller's permissions")
     fun getTask(
         @AuthenticationPrincipal jwt: Jwt,
@@ -145,7 +149,7 @@ internal class TaskController(
         return withETag(details, details.task.version)
     }
 
-    @PutMapping("/{taskId}")
+    @PutMapping("/tasks/{taskId}")
     @Operation(summary = "Update a task")
     fun updateTask(
         @AuthenticationPrincipal jwt: Jwt,
@@ -164,7 +168,7 @@ internal class TaskController(
         return withETag(task, task.version)
     }
 
-    @PatchMapping("/{taskId}/status")
+    @PutMapping("/tasks/{taskId}/status")
     @Operation(summary = "Move a task to another status")
     fun changeStatus(
         @AuthenticationPrincipal jwt: Jwt,
@@ -183,7 +187,7 @@ internal class TaskController(
         return withETag(task, task.version)
     }
 
-    @PutMapping("/{taskId}/assignees")
+    @PutMapping("/tasks/{taskId}/assignees")
     @Operation(summary = "Replace the people a task is assigned to")
     fun changeAssignees(
         @AuthenticationPrincipal jwt: Jwt,
@@ -202,7 +206,7 @@ internal class TaskController(
         return withETag(task, task.version)
     }
 
-    @PutMapping("/{taskId}/placement")
+    @PutMapping("/tasks/{taskId}/placement")
     @Operation(summary = "Put a task in a status and a sprint, before another task or last")
     fun placeTask(
         @AuthenticationPrincipal jwt: Jwt,
@@ -221,7 +225,7 @@ internal class TaskController(
         return withETag(task, task.version)
     }
 
-    @DeleteMapping("/{taskId}")
+    @DeleteMapping("/tasks/{taskId}")
     @Operation(summary = "Archive a task")
     fun archiveTask(
         @AuthenticationPrincipal jwt: Jwt,
@@ -233,21 +237,21 @@ internal class TaskController(
             actor = CurrentUser.actorOf(jwt),
             version = ETagUtils.parseIfMatchToVersion(ifMatch),
         )
-        return ResponseEntity.ok().build()
+        return ResponseEntity.noContent().build()
     }
 
-    @PostMapping("/batch-delete")
-    @Operation(summary = "Archive several tasks at once")
+    @PostMapping("/tasks/archivals")
+    @Operation(summary = "Archive several tasks, all of them or none")
     fun archiveTasks(
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @RequestBody
-        request: BatchDeleteTasksRequest,
-    ): ResponseEntity<Int> {
-        val archived = taskCommands.archiveTasks(request.toCommand(), CurrentUser.actorOf(jwt))
-        return ResponseEntity.ok(archived)
+        request: ArchiveTasksRequest,
+    ): ResponseEntity<Any> {
+        taskCommands.archiveTasks(request.toCommand(), CurrentUser.actorOf(jwt))
+        return ResponseEntity.noContent().build()
     }
 
-    @GetMapping("/project/{projectId}/permissions")
+    @GetMapping("/projects/{projectId}/task-permissions")
     @Operation(summary = "Get the caller's effective task permissions in a project")
     fun getPermissions(
         @AuthenticationPrincipal jwt: Jwt,
@@ -263,9 +267,5 @@ internal class TaskController(
     ): ResponseEntity<T> {
         val etag = ETagUtils.buildWeakETag(version) ?: return ResponseEntity.ok(body)
         return ResponseEntity.ok().eTag(etag).body(body)
-    }
-
-    private companion object {
-        private const val DEFAULT_PAGE_SIZE = "25"
     }
 }

@@ -5,26 +5,15 @@
   "doc": "Published on a real status transition only - a move that lands a task back in its own column emits nothing.",
   "fields": [
     {
-      "name": "eventId",
+      "name": "task_id",
       "type": "string"
     },
     {
-      "name": "timestamp",
-      "type": {
-        "type": "long",
-        "logicalType": "timestamp-millis"
-      }
-    },
-    {
-      "name": "taskId",
+      "name": "project_id",
       "type": "string"
     },
     {
-      "name": "projectId",
-      "type": "string"
-    },
-    {
-      "name": "statusId",
+      "name": "status_id",
       "type": [
         "null",
         "string"
@@ -32,8 +21,13 @@
       "default": null
     },
     {
-      "name": "changedBy",
+      "name": "changed_by",
       "type": "string"
+    },
+    {
+      "name": "version",
+      "type": "long",
+      "doc": "The task's version, which grows with every change: of two events about one task, the one with the higher version is newer."
     }
   ]
 }

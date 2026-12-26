@@ -33,13 +33,12 @@ internal class TranslationKeyPersistenceAdapter(
                 sourceService = sourceService,
                 status = status?.name,
                 pageable =
-                    org.springframework.data.domain.PageRequest
-                        .of(pageRequest.page, pageRequest.size),
+                    OffsetPageRequest(offset = pageRequest.offset, limit = pageRequest.limit),
             )
         return PageResult(
             content = page.content.map { it.toDomain() },
-            page = pageRequest.page,
-            size = pageRequest.size,
+            offset = pageRequest.offset,
+            limit = pageRequest.limit,
             totalElements = page.totalElements,
         )
     }

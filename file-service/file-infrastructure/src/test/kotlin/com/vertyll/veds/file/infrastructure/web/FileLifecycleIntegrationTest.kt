@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.net.InetAddress
@@ -46,11 +47,11 @@ internal class FileLifecycleIntegrationTest(
         contentType: String = "application/pdf",
         scope: String = "TASK_ATTACHMENT",
     ) = mockMvc.perform(
-        post("/files/upload-ticket")
+        post("/files/upload-tickets")
             .with(owner())
             .contentType(MediaType.APPLICATION_JSON)
             .content(
-                """{"originalName":"$name","contentType":"$contentType","declaredSizeBytes":100,"scope":{"type":"$scope"}}""",
+                """{"original_name":"$name","content_type":"$contentType","declared_size_bytes":100,"scope":{"type":"$scope"}}""",
             ),
     )
 
@@ -73,8 +74,8 @@ internal class FileLifecycleIntegrationTest(
     fun `an upload ticket carries a signed address for the store`() {
         requestTicket()
             .andExpect(status().isCreated)
-            .andExpect(jsonPath("$.uploadUrl").isNotEmpty)
-            .andExpect(jsonPath("$.maxSizeBytes").isNumber)
+            .andExpect(jsonPath("$.upload_url").isNotEmpty)
+            .andExpect(jsonPath("$.max_size_bytes").isNumber)
     }
 
     @Test
@@ -83,15 +84,13 @@ internal class FileLifecycleIntegrationTest(
     }
 
     @Test
-    fun `a confirmed upload takes its size from the store and is announced`() {
+    fun `a confirmed upload takes its size from the store`() {
         val fileId = uploadedFile()
 
         mockMvc
-            .perform(post("/files/{id}/confirm", fileId).with(owner()))
+            .perform(put("/files/{id}/confirmation", fileId).with(owner()))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.sizeBytes").value(STORED_SIZE))
-
-        assertEquals(1, outbox.findAll().count { it.topic == "file-confirmed" && it.key == fileId })
+            .andExpect(jsonPath("$.size_bytes").value(STORED_SIZE))
     }
 
     @Test
@@ -99,18 +98,18 @@ internal class FileLifecycleIntegrationTest(
         val fileId =
             JsonPath.read<String>(requestTicket().andReturn().response.contentAsString, "$.file.id")
 
-        mockMvc.perform(post("/files/{id}/confirm", fileId).with(owner())).andExpect(status().is4xxClientError)
+        mockMvc.perform(put("/files/{id}/confirmation", fileId).with(owner())).andExpect(status().is4xxClientError)
     }
 
     @Test
     fun `a confirmed file is attached, read and given a download ticket`() {
         val fileId = uploadedFile()
-        mockMvc.perform(post("/files/{id}/confirm", fileId).with(owner()))
+        mockMvc.perform(put("/files/{id}/confirmation", fileId).with(owner()))
         val scopeId = UUID.randomUUID()
 
         mockMvc
             .perform(
-                post("/files/{id}/attach", fileId)
+                put("/files/{id}/attachment", fileId)
                     .with(owner())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"scope":{"id":"$scopeId"}}"""),
@@ -134,13 +133,13 @@ internal class FileLifecycleIntegrationTest(
     fun `someone else's file does not exist for them`() {
         val fileId = uploadedFile()
 
-        mockMvc.perform(post("/files/{id}/confirm", fileId).with(stranger())).andExpect(status().isNotFound)
+        mockMvc.perform(put("/files/{id}/confirmation", fileId).with(stranger())).andExpect(status().isNotFound)
     }
 
     @Test
     fun `a deleted file is announced`() {
         val fileId = uploadedFile()
-        mockMvc.perform(post("/files/{id}/confirm", fileId).with(owner()))
+        mockMvc.perform(put("/files/{id}/confirmation", fileId).with(owner()))
 
         mockMvc.perform(delete("/files/{id}", fileId).with(owner())).andExpect(status().is2xxSuccessful)
 

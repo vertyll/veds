@@ -5,43 +5,29 @@
   "doc": "Published when a user is invited to a project. Notification-service turns this into an in-app notification and, subject to the recipient's settings, a mail-requested command.",
   "fields": [
     {
-      "name": "eventId",
+      "name": "project_id",
       "type": "string"
     },
     {
-      "name": "timestamp",
-      "type": {
-        "type": "long",
-        "logicalType": "timestamp-millis"
-      }
-    },
-    {
-      "name": "projectId",
+      "name": "project_name",
       "type": "string"
     },
     {
-      "name": "projectName",
+      "name": "invitation_id",
       "type": "string"
     },
     {
-      "name": "invitationId",
+      "name": "invitee_email",
       "type": "string"
     },
     {
-      "name": "inviteeEmail",
+      "name": "inviter_id",
       "type": "string"
     },
     {
-      "name": "inviterId",
-      "type": "string"
-    },
-    {
-      "name": "sagaId",
-      "type": [
-        "null",
-        "string"
-      ],
-      "default": null
+      "name": "version",
+      "type": "long",
+      "doc": "The invitation's version, which grows with every change: of two events about one invitation, the one with the higher version is newer."
     }
   ]
 }

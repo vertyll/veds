@@ -1,0 +1,263 @@
+asyncapi: 3.0.0
+info:
+  title: notification-service
+  version: 1.0.0
+  description: "Turns what happened elsewhere into notifications, in the application and by e-mail."
+defaultContentType: application/avro
+
+channels:
+  mailRequested:
+    address: mail-requested
+    messages:
+      mailRequested:
+        $ref: '#/components/messages/mailRequested'
+  userRegistered:
+    address: user-registered
+    messages:
+      userRegistered:
+        $ref: '#/components/messages/userRegistered'
+  userProfileUpdated:
+    address: user-profile-updated
+    messages:
+      userProfileUpdated:
+        $ref: '#/components/messages/userProfileUpdated'
+  projectMemberInvited:
+    address: project-member-invited
+    messages:
+      projectMemberInvited:
+        $ref: '#/components/messages/projectMemberInvited'
+  projectMemberJoined:
+    address: project-member-joined
+    messages:
+      projectMemberJoined:
+        $ref: '#/components/messages/projectMemberJoined'
+  taskCreated:
+    address: task-created
+    messages:
+      taskCreated:
+        $ref: '#/components/messages/taskCreated'
+  taskAssigned:
+    address: task-assigned
+    messages:
+      taskAssigned:
+        $ref: '#/components/messages/taskAssigned'
+  taskStatusChanged:
+    address: task-status-changed
+    messages:
+      taskStatusChanged:
+        $ref: '#/components/messages/taskStatusChanged'
+  taskArchived:
+    address: task-archived
+    messages:
+      taskArchived:
+        $ref: '#/components/messages/taskArchived'
+  taskCommentAdded:
+    address: task-comment-added
+    messages:
+      taskCommentAdded:
+        $ref: '#/components/messages/taskCommentAdded'
+
+operations:
+  sendMailRequested:
+    action: send
+    channel:
+      $ref: '#/channels/mailRequested'
+  receiveUserRegistered:
+    action: receive
+    channel:
+      $ref: '#/channels/userRegistered'
+  receiveUserProfileUpdated:
+    action: receive
+    channel:
+      $ref: '#/channels/userProfileUpdated'
+  receiveProjectMemberInvited:
+    action: receive
+    channel:
+      $ref: '#/channels/projectMemberInvited'
+  receiveProjectMemberJoined:
+    action: receive
+    channel:
+      $ref: '#/channels/projectMemberJoined'
+  receiveTaskCreated:
+    action: receive
+    channel:
+      $ref: '#/channels/taskCreated'
+  receiveTaskAssigned:
+    action: receive
+    channel:
+      $ref: '#/channels/taskAssigned'
+  receiveTaskStatusChanged:
+    action: receive
+    channel:
+      $ref: '#/channels/taskStatusChanged'
+  receiveTaskArchived:
+    action: receive
+    channel:
+      $ref: '#/channels/taskArchived'
+  receiveTaskCommentAdded:
+    action: receive
+    channel:
+      $ref: '#/channels/taskCommentAdded'
+
+components:
+  messages:
+    mailRequested:
+      name: com.vertyll.veds.mail.requested
+      title: MailRequestedCommand
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ../mail-service/mail-requested/v1/mail-requested.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the request."
+    userRegistered:
+      name: com.vertyll.veds.user.registered
+      title: UserRegisteredEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ../iam-service/user-registered/v1/user-registered.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the user."
+    userProfileUpdated:
+      name: com.vertyll.veds.user.profile_updated
+      title: UserProfileUpdatedEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ../iam-service/user-profile-updated/v1/user-profile-updated.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the user."
+    projectMemberInvited:
+      name: com.vertyll.veds.project_member.invited
+      title: ProjectMemberInvitedEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ../project-management-service/project-member-invited/v1/project-member-invited.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the invitation."
+    projectMemberJoined:
+      name: com.vertyll.veds.project_member.joined
+      title: ProjectMemberJoinedEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ../project-management-service/project-member-joined/v1/project-member-joined.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the membership."
+    taskCreated:
+      name: com.vertyll.veds.task.created
+      title: TaskCreatedEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ../project-management-service/task-created/v1/task-created.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the task."
+    taskAssigned:
+      name: com.vertyll.veds.task.assigned
+      title: TaskAssignedEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ../project-management-service/task-assigned/v1/task-assigned.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the task."
+    taskStatusChanged:
+      name: com.vertyll.veds.task.status_changed
+      title: TaskStatusChangedEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ../project-management-service/task-status-changed/v1/task-status-changed.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the task."
+    taskArchived:
+      name: com.vertyll.veds.task.archived
+      title: TaskArchivedEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ../project-management-service/task-archived/v1/task-archived.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the task."
+    taskCommentAdded:
+      name: com.vertyll.veds.task_comment.added
+      title: TaskCommentAddedEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ../project-management-service/task-comment-added/v1/task-comment-added.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the comment."

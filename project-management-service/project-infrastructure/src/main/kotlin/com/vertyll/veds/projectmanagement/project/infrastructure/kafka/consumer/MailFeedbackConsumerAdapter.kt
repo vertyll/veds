@@ -1,9 +1,9 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.kafka.consumer
 
 import com.vertyll.veds.mail.mail.MailFailedEvent
-import com.vertyll.veds.mail.mail.MailSentEvent
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.MailFeedbackUseCase
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadDeserializer
+import com.vertyll.veds.shared.messaging.kafka.CloudEventHeaders
 import com.vertyll.veds.shared.messaging.kafka.ProcessedEventGuard
 import org.slf4j.LoggerFactory
 import org.springframework.kafka.annotation.KafkaListener
@@ -23,13 +23,12 @@ internal class MailFeedbackConsumerAdapter(
     @KafkaListener(topics = [MAIL_SENT])
     @Transactional
     fun handleMailSent(
-        @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
+        @Header(name = CloudEventHeaders.CORRELATION_ID, required = false) sagaId: String?,
     ) {
         if (!claim(eventId, CONSUMER_GROUP_MAIL_SENT)) return
         try {
-            val event = avroPayloadDeserializer.deserialize(MAIL_SENT, payload) as MailSentEvent
-            mailFeedbackService.handleMailSent(sagaId = event.sagaId, to = event.to.toString())
+            mailFeedbackService.handleMailSent(sagaId)
         } catch (e: Exception) {
             logger.error("Failed to process MailSentEvent: {} - will be retried / sent to DLT", e.message, e)
             throw e
@@ -40,16 +39,13 @@ internal class MailFeedbackConsumerAdapter(
     @Transactional
     fun handleMailFailed(
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
+        @Header(name = CloudEventHeaders.CORRELATION_ID, required = false) sagaId: String?,
     ) {
         if (!claim(eventId, CONSUMER_GROUP_MAIL_FAILED)) return
         try {
             val event = avroPayloadDeserializer.deserialize(MAIL_FAILED, payload) as MailFailedEvent
-            mailFeedbackService.handleMailFailed(
-                sagaId = event.sagaId,
-                to = event.to,
-                error = event.error,
-            )
+            mailFeedbackService.handleMailFailed(sagaId = sagaId, error = event.error)
         } catch (e: Exception) {
             logger.error("Failed to process MailFailedEvent: {} - will be retried / sent to DLT", e.message, e)
             throw e
@@ -57,13 +53,9 @@ internal class MailFeedbackConsumerAdapter(
     }
 
     private fun claim(
-        eventId: String?,
+        eventId: String,
         consumerGroup: String,
     ): Boolean {
-        if (eventId == null) {
-            logger.debug("Event without eventId header on {} - processing without dedupe", consumerGroup)
-            return true
-        }
         if (!processedEventGuard.claim(eventId, consumerGroup)) {
             logger.info("Skipping duplicate event {} for {}", eventId, consumerGroup)
             return false

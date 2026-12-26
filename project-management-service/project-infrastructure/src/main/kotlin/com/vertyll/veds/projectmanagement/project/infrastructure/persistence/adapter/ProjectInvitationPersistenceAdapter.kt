@@ -14,7 +14,7 @@ import java.util.UUID
 internal class ProjectInvitationPersistenceAdapter(
     private val repository: ProjectInvitationJpaRepository,
 ) : ProjectInvitationRepository {
-    override fun save(invitation: ProjectInvitation): ProjectInvitation = repository.save(invitation.toJpaEntity()).toDomain()
+    override fun save(invitation: ProjectInvitation): ProjectInvitation = repository.saveAndFlush(invitation.toJpaEntity()).toDomain()
 
     override fun findById(id: UUID): ProjectInvitation? = repository.findByIdOrNull(id)?.toDomain()
 

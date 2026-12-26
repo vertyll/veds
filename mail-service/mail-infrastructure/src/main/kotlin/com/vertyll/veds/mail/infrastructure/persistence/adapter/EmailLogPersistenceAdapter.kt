@@ -22,13 +22,16 @@ internal class EmailLogPersistenceAdapter(
 
     override fun findAll(pageRequest: PageRequest): PageResult<EmailLog> {
         val newestFirst =
-            org.springframework.data.domain.PageRequest
-                .of(pageRequest.page, pageRequest.size, Sort.by(Sort.Direction.DESC, "createdAt"))
+            OffsetPageRequest(
+                offset = pageRequest.offset,
+                limit = pageRequest.limit,
+                sort = Sort.by(Sort.Direction.DESC, "createdAt", "id"),
+            )
         val found = repository.findAll(newestFirst)
         return PageResult(
             content = found.content.map { it.toDomain() },
-            page = pageRequest.page,
-            size = pageRequest.size,
+            offset = pageRequest.offset,
+            limit = pageRequest.limit,
             totalElements = found.totalElements,
         )
     }

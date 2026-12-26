@@ -18,14 +18,14 @@ sequenceDiagram
     participant F as file-service
     participant S as Object storage
 
-    B->>F: POST /files/upload-ticket
+    B->>F: POST /files/upload-tickets
     Note over F: record created PENDING
     F-->>B: pre-signed PUT URL
     B->>S: PUT the bytes to the signed URL
-    B->>F: POST /files/{id}/confirm
+    B->>F: PUT /files/{id}/confirmation
     F->>S: HEAD the object
     S-->>F: its size
-    Note over F: record confirmed, file-confirmed published
+    Note over F: record confirmed
     F-->>B: the file id
 ```
 

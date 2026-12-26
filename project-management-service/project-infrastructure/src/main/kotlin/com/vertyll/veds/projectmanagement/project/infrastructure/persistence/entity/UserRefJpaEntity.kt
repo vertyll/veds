@@ -25,6 +25,8 @@ internal class UserRefJpaEntity(
     var lastName: String? = null,
     @Column(name = "avatar_file_id")
     var avatarFileId: UUID? = null,
+    @Column(name = "version")
+    var version: Long? = null,
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant = Instant.now(),
 )

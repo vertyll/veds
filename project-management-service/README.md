@@ -3,13 +3,13 @@
 Projects and their tasks: membership, per-project authorization, comments, the work log, the board, the backlog, sprints
 and reports.
 
-| Property  | Value                                                                                                                                                                                       |
-|-----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Port      | 8084                                                                                                                                                                                        |
-| Database  | 5435                                                                                                                                                                                        |
-| Publishes | `project-created`, `project-updated`, `project-archived`, `project-member-invited`, `project-member-joined`, `project-member-removed`, `project-category-changed`, `project-status-changed` |
-|           | `task-created`, `task-assigned`, `task-status-changed`, `task-archived`, `task-comment-added`                                                                                               |
-| Consumes  | `mail-sent`, `mail-failed`, `user-registered`, `user-profile-updated`, `role-permissions-changed`, `file-deleted`                                                                           |
+| Property  | Value                                                                                                             |
+|-----------|-------------------------------------------------------------------------------------------------------------------|
+| Port      | 8084                                                                                                              |
+| Database  | 5435                                                                                                              |
+| Publishes | `project-member-invited`, `project-member-joined`                                                                 |
+|           | `task-created`, `task-assigned`, `task-status-changed`, `task-archived`, `task-comment-added`                     |
+| Consumes  | `mail-sent`, `mail-failed`, `user-registered`, `user-profile-updated`, `role-permissions-changed`, `file-deleted` |
 
 ## Modules
 

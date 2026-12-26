@@ -40,6 +40,10 @@ class OutboxEntity(
     override var id: Long? = null,
     eventId: String = Uuid.generateV7().toString(),
     @Column(nullable = false)
+    override var type: String,
+    @Column(nullable = false)
+    override var subject: String,
+    @Column(nullable = false)
     override var topic: String,
     @Column(nullable = false)
     override var key: String,

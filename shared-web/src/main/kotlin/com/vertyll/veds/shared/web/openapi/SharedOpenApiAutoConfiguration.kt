@@ -1,5 +1,6 @@
 package com.vertyll.veds.shared.web.openapi
 
+import io.swagger.v3.core.jackson.ModelResolver
 import io.swagger.v3.oas.models.Components
 import io.swagger.v3.oas.models.OpenAPI
 import io.swagger.v3.oas.models.info.Info
@@ -7,10 +8,13 @@ import io.swagger.v3.oas.models.security.SecurityRequirement
 import io.swagger.v3.oas.models.security.SecurityScheme
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.env.Environment
+import tools.jackson.databind.PropertyNamingStrategies
+import tools.jackson.databind.json.JsonMapper
 
 /**
  * Gives every service's generated OpenAPI document a name and a bearer-token scheme.
@@ -57,6 +61,19 @@ internal class SharedOpenApiAutoConfiguration {
                 ),
             ).addSecurityItem(SecurityRequirement().addList(BEARER_SCHEME))
     }
+
+    /** Names the fields in the description as the API writes them; springdoc reads the models with a mapper of its own. */
+    @Bean
+    @ConditionalOnProperty("springdoc.api-docs.enabled")
+    @ConditionalOnClass(ModelResolver::class)
+    @ConditionalOnMissingBean
+    fun modelResolver(): ModelResolver =
+        ModelResolver(
+            JsonMapper
+                .builder()
+                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .build(),
+        )
 
     private companion object {
         private const val BEARER_SCHEME = "bearer-jwt"

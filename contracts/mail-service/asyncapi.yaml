@@ -1,0 +1,138 @@
+asyncapi: 3.0.0
+info:
+  title: mail-service
+  version: 1.0.0
+  description: "Sends the e-mails other services ask for."
+defaultContentType: application/avro
+
+channels:
+  mailSent:
+    address: mail-sent
+    messages:
+      mailSent:
+        $ref: '#/components/messages/mailSent'
+  mailFailed:
+    address: mail-failed
+    messages:
+      mailFailed:
+        $ref: '#/components/messages/mailFailed'
+  sagaCompensationMail:
+    address: saga-compensation-mail
+    messages:
+      sagaCompensationMail:
+        $ref: '#/components/messages/sagaCompensationMail'
+  mailRequested:
+    address: mail-requested
+    messages:
+      mailRequested:
+        $ref: '#/components/messages/mailRequested'
+  rolePermissionsChanged:
+    address: role-permissions-changed
+    messages:
+      rolePermissionsChanged:
+        $ref: '#/components/messages/rolePermissionsChanged'
+
+operations:
+  sendMailSent:
+    action: send
+    channel:
+      $ref: '#/channels/mailSent'
+  sendMailFailed:
+    action: send
+    channel:
+      $ref: '#/channels/mailFailed'
+  sendSagaCompensationMail:
+    action: send
+    channel:
+      $ref: '#/channels/sagaCompensationMail'
+  receiveMailRequested:
+    action: receive
+    channel:
+      $ref: '#/channels/mailRequested'
+  receiveRolePermissionsChanged:
+    action: receive
+    channel:
+      $ref: '#/channels/rolePermissionsChanged'
+
+components:
+  messages:
+    mailSent:
+      name: com.vertyll.veds.mail.sent
+      title: MailSentEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ./mail-sent/v1/mail-sent.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the saga that asked."
+    mailFailed:
+      name: com.vertyll.veds.mail.failed
+      title: MailFailedEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ./mail-failed/v1/mail-failed.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the saga that asked."
+    sagaCompensationMail:
+      name: com.vertyll.veds.saga.compensation_requested
+      title: SagaCompensationEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ./saga-compensation-mail/v1/saga-compensation.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the saga."
+    mailRequested:
+      name: com.vertyll.veds.mail.requested
+      title: MailRequestedCommand
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ./mail-requested/v1/mail-requested.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the request."
+    rolePermissionsChanged:
+      name: com.vertyll.veds.role.permissions_changed
+      title: RolePermissionsChangedEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ../iam-service/role-permissions-changed/v1/role-permissions-changed.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The name of the role."

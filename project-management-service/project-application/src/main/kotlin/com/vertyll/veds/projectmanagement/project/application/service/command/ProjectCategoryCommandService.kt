@@ -4,7 +4,6 @@ import com.vertyll.veds.projectmanagement.project.application.command.CreateCate
 import com.vertyll.veds.projectmanagement.project.application.command.UpdateCategoryCommand
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectCategoryFormResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectCategoryCommandUseCase
-import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectEventPublisherPort
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectModuleEventPort
 import com.vertyll.veds.projectmanagement.project.application.service.ProjectAuthorizationService
 import com.vertyll.veds.projectmanagement.project.application.service.TranslationCompletenessValidator
@@ -14,7 +13,6 @@ import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectCategory
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectPermission
 import com.vertyll.veds.projectmanagement.project.domain.model.VersionGuard
-import com.vertyll.veds.projectmanagement.project.domain.model.names
 import com.vertyll.veds.projectmanagement.project.domain.repository.ProjectCategoryRepository
 import com.vertyll.veds.sharederror.ApiException
 import java.util.UUID
@@ -22,7 +20,6 @@ import java.util.UUID
 class ProjectCategoryCommandService(
     private val categoryRepository: ProjectCategoryRepository,
     private val authorization: ProjectAuthorizationService,
-    private val eventPublisher: ProjectEventPublisherPort,
     private val moduleEvents: ProjectModuleEventPort,
     private val translationCompleteness: TranslationCompletenessValidator,
 ) : ProjectCategoryCommandUseCase {
@@ -43,14 +40,6 @@ class ProjectCategoryCommandService(
                     translations = command.translations,
                 ),
             )
-
-        eventPublisher.publishCategoryChanged(
-            projectId = projectId,
-            categoryId = category.id,
-            names = category.translations.names(),
-            color = category.color,
-            removed = false,
-        )
 
         return ProjectCategoryFormResponse.from(category, language)
     }
@@ -80,14 +69,6 @@ class ProjectCategoryCommandService(
                     .let { if (command.isActive) it.activate() else it.deactivate() },
             )
 
-        eventPublisher.publishCategoryChanged(
-            projectId = projectId,
-            categoryId = updated.id,
-            names = updated.translations.names(),
-            color = updated.color,
-            removed = !updated.isActive,
-        )
-
         return ProjectCategoryFormResponse.from(updated, language)
     }
 
@@ -101,14 +82,6 @@ class ProjectCategoryCommandService(
         val category = loadOwnedCategory(projectId, categoryId)
         categoryRepository.delete(category.id)
         moduleEvents.publish(ProjectModuleEvent.CategoryRemoved(category.id))
-
-        eventPublisher.publishCategoryChanged(
-            projectId = projectId,
-            categoryId = category.id,
-            names = category.translations.names(),
-            color = category.color,
-            removed = true,
-        )
     }
 
     private fun loadOwnedCategory(

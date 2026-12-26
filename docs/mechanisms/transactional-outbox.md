@@ -15,6 +15,10 @@ Consists of `KafkaOutboxProcessor` (poller) and `OutboxDispatchTx` (transactiona
 - **Bounded send** — The poller waits at most `send-timeout` (45 s) for the broker's acknowledgment, and the producer
   itself gives up sooner: `max.block.ms` 10 s, `delivery.timeout.ms` 30 s. Both stay well below `stuck-threshold`
   (5 min), so a row is never reclaimed while its send is still pending.
+- **Safe producer** — `acks=all` and `enable.idempotence=true` are set explicitly, so a setting that conflicts with them
+  stops the service at startup.
+- **CloudEvents headers** — The row keeps the type, the subject and the saga, and the poller writes them as
+  [headers](../events.md#the-envelope) beside the payload.
 - **Idempotency** — UNIQUE constraint on `event_id`.
 - **Reaper** — Rescues stuck `PROCESSING` rows abandoned by a crash.
 - **Config** — Externalized via `KafkaOutboxProperties` (`application.outbox.*`), validated at start-up; the poller

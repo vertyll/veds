@@ -14,7 +14,7 @@ import java.util.UUID
 internal class StoredFilePersistenceAdapter(
     private val repository: StoredFileJpaRepository,
 ) : StoredFileRepository {
-    override fun save(file: StoredFile): StoredFile = repository.save(file.toEntity()).toDomain()
+    override fun save(file: StoredFile): StoredFile = repository.saveAndFlush(file.toEntity()).toDomain()
 
     override fun saveAll(files: Collection<StoredFile>): List<StoredFile> =
         repository.saveAll(files.map { it.toEntity() }).map { it.toDomain() }

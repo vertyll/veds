@@ -1,6 +1,7 @@
 package com.vertyll.veds.shared.saga.engine
 
 import com.vertyll.veds.shared.messaging.kafka.KafkaOutboxProcessor
+import com.vertyll.veds.shared.messaging.kafka.contract.MessageContext
 import tools.jackson.core.type.TypeReference
 import tools.jackson.databind.ObjectMapper
 
@@ -33,12 +34,21 @@ class DefaultSagaCompensationContext<TCommand : Any>(
             topic = compensationTopic,
             key = sagaId,
             payload = payload,
-            sagaId = sagaId,
+            context =
+                MessageContext(
+                    type = COMPENSATION_REQUESTED,
+                    subject = sagaId,
+                    sagaId = sagaId,
+                ),
         )
     }
 
     override fun readStepPayload(payload: String?): Map<String, Any?> {
         if (payload.isNullOrBlank()) return emptyMap()
         return objectMapper.readValue(payload, object : TypeReference<Map<String, Any?>>() {})
+    }
+
+    private companion object {
+        private const val COMPENSATION_REQUESTED = "com.vertyll.veds.saga.compensation_requested"
     }
 }

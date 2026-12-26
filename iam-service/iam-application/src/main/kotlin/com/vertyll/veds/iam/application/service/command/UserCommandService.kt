@@ -37,14 +37,8 @@ class UserCommandService(
             )
         val saved = userRepository.save(updated)
 
-        saved.keycloakId?.let { keycloakId ->
-            authEventPublisher.publishUserProfileUpdated(
-                userId = keycloakId,
-                email = saved.email,
-                firstName = saved.firstName,
-                lastName = saved.lastName,
-                avatarFileId = saved.avatarFileId,
-            )
+        if (saved.keycloakId != null) {
+            authEventPublisher.publishUserProfileUpdated(saved)
         }
 
         return UserResponseMapper.toResponse(saved, roleRepository.findAllByNames(saved.roles))

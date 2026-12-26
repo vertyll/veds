@@ -1,19 +1,8 @@
 package com.vertyll.veds.file.application.port.outbound
 
-import com.vertyll.veds.file.domain.model.FileScope
-import java.util.UUID
+import com.vertyll.veds.file.domain.model.StoredFile
 
+@Suppress("kotlin:S6517")
 interface FileEventPublisherPort {
-    fun publishFileConfirmed(
-        fileId: UUID,
-        scope: FileScope,
-        scopeId: UUID?,
-        ownerId: UUID,
-    )
-
-    fun publishFileDeleted(
-        fileId: UUID,
-        scope: FileScope,
-        scopeId: UUID?,
-    )
+    fun publishFileDeleted(file: StoredFile)
 }

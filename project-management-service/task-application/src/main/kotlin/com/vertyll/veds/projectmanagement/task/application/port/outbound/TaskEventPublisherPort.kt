@@ -1,40 +1,28 @@
 package com.vertyll.veds.projectmanagement.task.application.port.outbound
 
+import com.vertyll.veds.projectmanagement.task.domain.model.Task
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskComment
 import java.util.UUID
 
+/** Announces tasks and comments as they were last stored. */
 interface TaskEventPublisherPort {
-    fun publishTaskCreated(
-        taskId: UUID,
-        projectId: UUID,
-        name: String,
-        createdBy: UUID,
-        assigneeIds: Set<UUID>,
-    )
+    fun publishTaskCreated(task: Task)
 
     fun publishTaskAssigned(
-        taskId: UUID,
-        projectId: UUID,
-        assigneeIds: Set<UUID>,
+        task: Task,
         assignedBy: UUID,
     )
 
     fun publishTaskStatusChanged(
-        taskId: UUID,
-        projectId: UUID,
-        statusId: UUID?,
+        task: Task,
         changedBy: UUID,
     )
 
-    fun publishTaskArchived(
-        taskId: UUID,
-        projectId: UUID,
-    )
+    fun publishTaskArchived(task: Task)
 
     fun publishCommentAdded(
-        taskId: UUID,
+        comment: TaskComment,
         projectId: UUID,
-        commentId: UUID,
-        authorId: UUID,
         excerpt: String,
     )
 }

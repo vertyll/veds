@@ -5,7 +5,6 @@ import com.vertyll.veds.projectmanagement.project.application.dto.ProjectInvitat
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectInvitationCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectInvitationQueryUseCase
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.InviteMemberRequest
-import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.RespondToInvitationRequest
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import com.vertyll.veds.shared.web.security.ScopedToCaller
@@ -19,19 +18,18 @@ import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
 @RestController
-@RequestMapping("/projects")
 @Tag(name = "Project invitations", description = "Invite users to a project and respond to invitations")
 internal class ProjectInvitationController(
     private val invitationServiceCommands: ProjectInvitationCommandUseCase,
     private val invitationServiceQueries: ProjectInvitationQueryUseCase,
 ) {
-    @PostMapping("/{projectId}/invitations")
+    @PostMapping("/projects/{projectId}/invitations")
     @AuthorizedInUseCase("ProjectInvitationCommandService — the invitation and the project decide together")
     @Operation(summary = "Invite a user to a project")
     fun invite(
@@ -44,7 +42,7 @@ internal class ProjectInvitationController(
         return ResponseEntity.status(HttpStatus.CREATED).body(invitation)
     }
 
-    @GetMapping("/invitations/me")
+    @GetMapping("/project-invitations")
     @ScopedToCaller("the invitee e-mail comes from the token, so only the caller's own invitations are found")
     @Operation(summary = "List the current user's pending invitations")
     fun getMyInvitations(
@@ -54,33 +52,31 @@ internal class ProjectInvitationController(
         return ResponseEntity.ok(ListResponse(invitations))
     }
 
-    @PostMapping("/invitations/accept")
+    @PutMapping("/project-invitations/{invitationId}/acceptance")
     @AuthorizedInUseCase("ProjectInvitationCommandService — the invitation names its invitee")
     @Operation(summary = "Accept an invitation")
     fun accept(
         @AuthenticationPrincipal jwt: Jwt,
-        @Valid @RequestBody
-        request: RespondToInvitationRequest,
+        @PathVariable invitationId: UUID,
     ): ResponseEntity<ProjectInvitationResponse> {
         val invitation =
             invitationServiceCommands.acceptInvitation(
-                invitationId = request.invitationId,
+                invitationId = invitationId,
                 actor = CurrentUser.identityOf(jwt).toActor(),
             )
         return ResponseEntity.ok(invitation)
     }
 
-    @PostMapping("/invitations/reject")
+    @PutMapping("/project-invitations/{invitationId}/rejection")
     @AuthorizedInUseCase("ProjectInvitationCommandService — the invitation names its invitee")
     @Operation(summary = "Reject an invitation")
     fun reject(
         @AuthenticationPrincipal jwt: Jwt,
-        @Valid @RequestBody
-        request: RespondToInvitationRequest,
+        @PathVariable invitationId: UUID,
     ): ResponseEntity<ProjectInvitationResponse> {
         val invitation =
             invitationServiceCommands.rejectInvitation(
-                invitationId = request.invitationId,
+                invitationId = invitationId,
                 actor = CurrentUser.identityOf(jwt).toActor(),
             )
         return ResponseEntity.ok(invitation)

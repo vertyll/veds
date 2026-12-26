@@ -9,7 +9,7 @@ import java.util.UUID
  * about them arrives.
  */
 interface UserDirectoryRepository {
-    fun save(user: UserRef): UserRef
+    fun save(user: UserRef)
 
     fun findAllByIds(userIds: Collection<UUID>): List<UserRef>
 }

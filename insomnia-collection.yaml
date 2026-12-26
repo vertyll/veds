@@ -92,7 +92,7 @@ collection:
       sortKey: 300
       description: User management endpoints
     children:
-      - url: "{{ _.gateway_url }}/users?page=0&size=20"
+      - url: "{{ _.gateway_url }}/users?offset=0&limit=20"
         name: get all users (admin)
         meta:
           id: req_0dce0e6c1b9148c6b12bba03b0d052a0
@@ -134,27 +134,6 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.gateway_url }}/users/email/{{ _.test_email }}"
-        name: get user by email
-        meta:
-          id: req_f5e7a370e848446d90e68ef4bd91fcf7
-          created: 1772818888733
-          modified: 1772896056219
-          isPrivate: false
-          description: ""
-          sortKey: 300
-        method: GET
-        authentication:
-          type: bearer
-          token: "{{ _.access_token }}"
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
       - url: "{{ _.gateway_url }}/users/{{ _.user_id }}"
         name: update user profile (admin)
         meta:
@@ -170,10 +149,10 @@ collection:
           mimeType: application/json
           text: |-
             {
-              "firstName": "Jane",
-              "lastName": "Doe",
+              "first_name": "Jane",
+              "last_name": "Doe",
               "profilePicture": null,
-              "phoneNumber": "+1234567890",
+              "phone_number": "+1234567890",
               "address": "123 Main St, New York"
             }
         headers:
@@ -300,7 +279,7 @@ collection:
       sortKey: 500
       description: Email service endpoints
     children:
-      - url: "{{ _.gateway_url }}/mail/send"
+      - url: "{{ _.gateway_url }}/mail/messages"
         name: send email
         meta:
           id: req_6f54576de38c453badef821b0fffcfca
@@ -316,11 +295,11 @@ collection:
             {
               "to": "recipient@example.com",
               "subject": "Test Email",
-              "templateName": "welcome",
+              "template_name": "welcome",
               "variables": {
                 "name": "John"
               },
-              "replyTo": null
+              "reply_to": null
             }
         headers:
           - name: Content-Type
@@ -336,7 +315,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.gateway_url }}/mail/logs?page=0&size=20"
+      - url: "{{ _.gateway_url }}/mail/logs?offset=0&limit=20"
         name: get email logs (admin)
         meta:
           id: req_887efc2f98694eee935a74fde05928a0
@@ -357,7 +336,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.gateway_url }}/mail/send-batch"
+      - url: "{{ _.gateway_url }}/mail/message-batches"
         name: send batch email
         meta:
           id: req_dd7ff74245b04c22af582abe2f936ca6
@@ -373,15 +352,15 @@ collection:
             {
               "recipients": ["user1@example.com", "user2@example.com"],
               "subject": "Batch Test",
-              "templateName": "welcome",
-              "commonVariables": {
+              "template_name": "welcome",
+              "common_variables": {
                 "company": "VEDS"
               },
-              "specificVariables": {
+              "specific_variables": {
                 "user1@example.com": { "name": "User 1" },
                 "user2@example.com": { "name": "User 2" }
               },
-              "replyTo": null
+              "reply_to": null
             }
         headers:
           - name: Content-Type
@@ -405,7 +384,7 @@ collection:
       sortKey: 400
       description: Role management endpoints
     children:
-      - url: "{{ _.gateway_url }}/roles/name/{{ _.role_name }}"
+      - url: "{{ _.gateway_url }}/roles/{{ _.role_name }}"
         name: get role by name
         meta:
           id: req_0a02233abccb41c18f652e638175b80a
@@ -426,28 +405,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.gateway_url }}/roles/1"
-        name: get role by ID
-        meta:
-          id: req_0ef6108b71ee44abae94cc0ef5b87c06
-          created: 1772818888734
-          modified: 1772896086127
-          isPrivate: false
-          description: ""
-          sortKey: 200
-        method: GET
-        authentication:
-          type: bearer
-          token: "{{ _.access_token }}"
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-      - url: "{{ _.gateway_url }}/roles/user/{{ _.user_id }}"
+      - url: "{{ _.gateway_url }}/users/{{ _.user_id }}/roles"
         name: get roles for user (admin)
         meta:
           id: req_1399f38747284a728181439473fb1897
@@ -489,7 +447,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.gateway_url }}/roles/user/{{ _.user_id }}/role/ADMIN"
+      - url: "{{ _.gateway_url }}/users/{{ _.user_id }}/roles/ADMIN"
         name: assign role to user (admin)
         meta:
           id: req_3e2102d033d3446d99f65143a2edb5d7
@@ -498,7 +456,7 @@ collection:
           isPrivate: false
           description: Requires ADMIN role. Optionally add If-Match header.
           sortKey: 500
-        method: POST
+        method: PUT
         authentication:
           type: bearer
           token: "{{ _.access_token }}"
@@ -510,7 +468,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.gateway_url }}/roles/user/{{ _.user_id }}/role/ADMIN"
+      - url: "{{ _.gateway_url }}/users/{{ _.user_id }}/roles/ADMIN"
         name: remove role from user (admin)
         meta:
           id: req_a628ba66e4514aaf9cdde0d487954c8e

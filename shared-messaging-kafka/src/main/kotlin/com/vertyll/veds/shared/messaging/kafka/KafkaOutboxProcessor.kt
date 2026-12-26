@@ -1,12 +1,13 @@
 package com.vertyll.veds.shared.messaging.kafka
 
+import com.vertyll.veds.shared.messaging.kafka.contract.MessageContext
 import com.vertyll.veds.shared.messaging.kafka.contract.OutboxMessage
 import com.vertyll.veds.shared.messaging.kafka.contract.OutboxMessageFactory
 import com.vertyll.veds.shared.messaging.kafka.contract.OutboxRepositoryPort
+import org.apache.kafka.clients.producer.ProducerRecord
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.kafka.core.KafkaTemplate
-import org.springframework.kafka.support.KafkaHeaders
-import org.springframework.messaging.support.MessageBuilder
 import org.springframework.scheduling.annotation.SchedulingConfigurer
 import org.springframework.scheduling.config.ScheduledTaskRegistrar
 import org.springframework.stereotype.Service
@@ -49,6 +50,7 @@ class KafkaOutboxProcessor(
     private val kafkaTemplate: KafkaTemplate<String, ByteArray>,
     private val properties: KafkaOutboxProperties,
     private val dispatchTx: OutboxDispatchTx,
+    @param:Value("/\${spring.application.name}") private val source: String,
 ) : SchedulingConfigurer {
     private val logger = LoggerFactory.getLogger(javaClass)
 
@@ -93,15 +95,7 @@ class KafkaOutboxProcessor(
 
     private fun publishedToKafka(message: OutboxMessage): Boolean {
         try {
-            val kafkaMessage =
-                MessageBuilder
-                    .withPayload(message.payload)
-                    .setHeader(KafkaHeaders.TOPIC, message.topic)
-                    .setHeader(KafkaHeaders.KEY, message.key)
-                    .setHeader(EVENT_ID_HEADER, message.eventId)
-                    .build()
-
-            val result = kafkaTemplate.send(kafkaMessage).get(properties.sendTimeout.toMillis(), TimeUnit.MILLISECONDS)
+            val result = kafkaTemplate.send(cloudEventOf(message)).get(properties.sendTimeout.toMillis(), TimeUnit.MILLISECONDS)
 
             logger.info(
                 "Published outbox message: eventId={}, topic={}, partition={}, offset={}",
@@ -120,6 +114,25 @@ class KafkaOutboxProcessor(
             recordFailedAttempt(message, e)
             return false
         }
+    }
+
+    private fun cloudEventOf(message: OutboxMessage): ProducerRecord<String, ByteArray> {
+        val attributes =
+            mapOf(
+                CloudEventHeaders.SPEC_VERSION to CLOUD_EVENTS_VERSION,
+                CloudEventHeaders.ID to message.eventId,
+                CloudEventHeaders.SOURCE to source,
+                CloudEventHeaders.TYPE to message.type,
+                CloudEventHeaders.TIME to message.createdAt.toString(),
+                CloudEventHeaders.SUBJECT to message.subject,
+                CloudEventHeaders.CORRELATION_ID to message.sagaId,
+                CloudEventHeaders.CONTENT_TYPE to AVRO,
+            )
+        val record = ProducerRecord(message.topic, message.key, message.payload)
+        for ((name, value) in attributes) {
+            if (value != null) record.headers().add(name, value.toByteArray())
+        }
+        return record
     }
 
     private fun recordFailedAttempt(
@@ -153,25 +166,22 @@ class KafkaOutboxProcessor(
     /**
      * Creates a new outbox message for a raw topic name.
      *
-     * The payload must already be serialized to its on-the-wire form
-     * ([ByteArray]). Encoding (Avro, JSON, …) is the responsibility of the
-     * caller — this processor is transport-agnostic.
+     * The payload must already be serialized to Avro ([ByteArray]), and says
+     * only what the message is about; [context] says the rest.
      */
     @Transactional
     fun saveOutboxMessage(
         topic: String,
         key: String,
         payload: ByteArray,
-        sagaId: String? = null,
-        eventId: String? = null,
+        context: MessageContext,
     ): OutboxMessage {
         val message =
             outboxMessageFactory.create(
                 topic = topic,
                 key = key,
                 payload = payload,
-                sagaId = sagaId,
-                eventId = eventId,
+                context = context,
             )
 
         return outboxRepository.save(message)
@@ -179,6 +189,7 @@ class KafkaOutboxProcessor(
 
     private companion object {
         private const val UNKNOWN_ERROR = "Unknown error"
-        private const val EVENT_ID_HEADER = "eventId"
+        private const val CLOUD_EVENTS_VERSION = "1.0"
+        private const val AVRO = "application/avro"
     }
 }

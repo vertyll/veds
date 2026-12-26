@@ -128,8 +128,8 @@ internal class SecurityConfig(
 
         private val ROLE_ADMIN_ENDPOINTS =
             arrayOf(
-                "/roles/user/{userId}/role/{roleName}",
-                "/roles/user/{userId}/role/{roleName}/",
+                "/users/{userId}/roles/{roleName}",
+                "/users/{userId}/roles/{roleName}/",
             )
         private const val ROLE_USER_ENDPOINTS = "/roles/**"
 
@@ -139,8 +139,6 @@ internal class SecurityConfig(
             arrayOf(
                 "/users/{id}",
                 "/users/{id}/",
-                "/users/email/{email}",
-                "/users/email/{email}/",
             )
 
         private const val MAIL_ENDPOINTS = "/mail/**"
@@ -150,7 +148,12 @@ internal class SecurityConfig(
                 "/projects/**",
                 "/project-types/**",
                 "/project-roles/**",
+                "/project-invitations/**",
                 "/tasks/**",
+                "/task-comments/**",
+                "/task-links/**",
+                "/work-log-entries/**",
+                "/sprints/**",
             )
 
         private const val FILE_ENDPOINTS = "/files/**"

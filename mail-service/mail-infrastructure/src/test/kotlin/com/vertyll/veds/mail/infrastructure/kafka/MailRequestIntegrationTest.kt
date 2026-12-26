@@ -5,6 +5,7 @@ import com.vertyll.veds.mail.infrastructure.RecordingMailSender
 import com.vertyll.veds.mail.mail.MailRequestedCommand
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadSerializer
 import com.vertyll.veds.shared.messaging.event.Events
+import com.vertyll.veds.shared.messaging.kafka.CloudEventHeaders
 import com.vertyll.veds.shared.messaging.kafka.persistence.outbox.OutboxRepository
 import org.apache.kafka.clients.producer.ProducerRecord
 import org.awaitility.Awaitility.await
@@ -29,14 +30,11 @@ internal class MailRequestIntegrationTest(
         val event =
             MailRequestedCommand
                 .newBuilder()
-                .setEventId(eventId)
-                .setTimestamp(Events.now())
                 .setTo(to)
                 .setTemplateName(templateName)
                 .setVariables(mapOf("projectName" to "Apollo"))
                 .setReplyTo("owner@example.com")
                 .setPriority(0)
-                .setSagaId(sagaId)
                 .build()
         val record =
             ProducerRecord<String, ByteArray>(
@@ -44,7 +42,8 @@ internal class MailRequestIntegrationTest(
                 eventId,
                 serializer.serialize(MailKafkaTopics.MAIL_REQUESTED, event),
             )
-        record.headers().add("eventId", eventId.toByteArray(StandardCharsets.UTF_8))
+        record.headers().add(CloudEventHeaders.ID, eventId.toByteArray(StandardCharsets.UTF_8))
+        record.headers().add(CloudEventHeaders.CORRELATION_ID, sagaId.toByteArray(StandardCharsets.UTF_8))
         kafka.send(record).get()
     }
 

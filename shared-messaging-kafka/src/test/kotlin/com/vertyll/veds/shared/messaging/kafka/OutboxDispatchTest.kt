@@ -8,14 +8,13 @@ import org.apache.kafka.common.TopicPartition
 import org.junit.jupiter.api.Test
 import org.springframework.kafka.core.DefaultKafkaProducerFactory
 import org.springframework.kafka.core.KafkaTemplate
-import org.springframework.kafka.support.KafkaHeaders
 import org.springframework.kafka.support.SendResult
-import org.springframework.messaging.Message
 import org.springframework.scheduling.config.ScheduledTaskRegistrar
 import java.time.Duration
 import java.util.concurrent.CompletableFuture
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -24,23 +23,22 @@ import kotlin.test.assertTrue
  * gives up on too early is an event the rest of the system never sees.
  */
 internal class OutboxDispatchTest {
-    private val sent = mutableListOf<Message<*>>()
+    private val sent = mutableListOf<ProducerRecord<String, ByteArray>>()
     private var failWith: Exception? = null
     private var refusedEventIds: Set<String> = emptySet()
 
     /** A broker that records what it was asked to publish, and can be told to refuse. */
     private inner class RecordingKafkaTemplate : KafkaTemplate<String, ByteArray>(DefaultKafkaProducerFactory(emptyMap())) {
-        override fun send(message: Message<*>): CompletableFuture<SendResult<String, ByteArray>> {
+        override fun send(record: ProducerRecord<String, ByteArray>): CompletableFuture<SendResult<String, ByteArray>> {
             failWith?.let { return CompletableFuture.failedFuture(it) }
-            if (message.headers["eventId"] in refusedEventIds) {
+            if (record.header(CloudEventHeaders.ID) in refusedEventIds) {
                 return CompletableFuture.failedFuture(IllegalStateException("broker refused"))
             }
-            sent += message
-            val topic = requireNotNull(message.headers[KafkaHeaders.TOPIC]) { "a message names its topic" } as String
+            sent += record
             return CompletableFuture.completedFuture(
                 SendResult(
-                    ProducerRecord(topic, "key", byteArrayOf()),
-                    RecordMetadata(TopicPartition(topic, 0), 0L, 0, 0L, 0, 0),
+                    record,
+                    RecordMetadata(TopicPartition(record.topic(), 0), 0L, 0, 0L, 0, 0),
                 ),
             )
         }
@@ -48,7 +46,7 @@ internal class OutboxDispatchTest {
 
     /** A broker that takes a message and never acknowledges it. */
     private class SilentKafkaTemplate : KafkaTemplate<String, ByteArray>(DefaultKafkaProducerFactory(emptyMap())) {
-        override fun send(message: Message<*>): CompletableFuture<SendResult<String, ByteArray>> = CompletableFuture()
+        override fun send(record: ProducerRecord<String, ByteArray>): CompletableFuture<SendResult<String, ByteArray>> = CompletableFuture()
     }
 
     private val repository = InMemoryOutboxRepository()
@@ -61,6 +59,7 @@ internal class OutboxDispatchTest {
             kafkaTemplate = RecordingKafkaTemplate(),
             properties = properties,
             dispatchTx = OutboxDispatchTx(repository),
+            source = SOURCE,
         )
 
     private fun givenClaimable(vararg messages: OutboxEntity) {
@@ -91,15 +90,47 @@ internal class OutboxDispatchTest {
     @Test
     fun `the published message carries the row's topic, key and payload`() {
         givenClaimable(
-            testOutboxMessage(eventId = "e-1", topic = "project-created", key = "project-9", payload = byteArrayOf(4, 2)),
+            testOutboxMessage(eventId = "e-1", topic = "order-placed", key = "order-9", payload = byteArrayOf(4, 2)),
         )
 
         processor.pollAndDispatch()
 
-        val message = sent.single()
-        assertEquals("project-created", message.headers[KafkaHeaders.TOPIC])
-        assertEquals("project-9", message.headers[KafkaHeaders.KEY])
-        assertContentEquals(byteArrayOf(4, 2), message.payload as ByteArray)
+        val record = sent.single()
+        assertEquals("order-placed", record.topic())
+        assertEquals("order-9", record.key())
+        assertContentEquals(byteArrayOf(4, 2), record.value())
+    }
+
+    /** The headers are the contract: CloudEvents in binary mode, and nothing beside it. */
+    @Test
+    fun `the message carries its context as CloudEvents headers`() {
+        val row = testOutboxMessage(eventId = "e-1", sagaId = "saga-1", type = "com.vertyll.veds.order.placed", subject = "order-9")
+        givenClaimable(row)
+
+        processor.pollAndDispatch()
+
+        assertEquals(
+            mapOf(
+                "ce_specversion" to "1.0",
+                "ce_id" to "e-1",
+                "ce_source" to SOURCE,
+                "ce_type" to "com.vertyll.veds.order.placed",
+                "ce_time" to row.createdAt.toString(),
+                "ce_subject" to "order-9",
+                "ce_correlationid" to "saga-1",
+                "content-type" to "application/avro",
+            ),
+            sent.single().headers().associate { it.key() to it.value().decodeToString() },
+        )
+    }
+
+    @Test
+    fun `a message outside a saga has no correlation id`() {
+        givenClaimable(testOutboxMessage(eventId = "e-1", sagaId = null))
+
+        processor.pollAndDispatch()
+
+        assertNull(sent.single().header(CloudEventHeaders.CORRELATION_ID))
     }
 
     /** Consumers deduplicate on this header — without it an at-least-once delivery becomes a duplicate. */
@@ -109,7 +140,7 @@ internal class OutboxDispatchTest {
 
         processor.pollAndDispatch()
 
-        assertEquals("e-1", sent.single().headers["eventId"])
+        assertEquals("e-1", sent.single().header(CloudEventHeaders.ID))
     }
 
     @Test
@@ -131,7 +162,7 @@ internal class OutboxDispatchTest {
 
         processor.pollAndDispatch()
 
-        assertEquals(listOf("e-1", "e-2", "e-3"), sent.map { it.headers["eventId"] })
+        assertEquals(listOf("e-1", "e-2", "e-3"), sent.map { it.header(CloudEventHeaders.ID) })
     }
 
     /**
@@ -179,8 +210,8 @@ internal class OutboxDispatchTest {
     @Test
     fun `a failure does not abandon the rest of the batch`() {
         givenClaimable(
-            testOutboxMessage(eventId = "e-1", key = "project-1"),
-            testOutboxMessage(eventId = "e-2", key = "project-2"),
+            testOutboxMessage(eventId = "e-1", key = "order-1"),
+            testOutboxMessage(eventId = "e-2", key = "order-2"),
         )
         refusedEventIds = setOf("e-1")
 
@@ -197,15 +228,15 @@ internal class OutboxDispatchTest {
     @Test
     fun `a failure holds back the rest of the batch with the same key`() {
         givenClaimable(
-            testOutboxMessage(eventId = "e-1", key = "project-1"),
-            testOutboxMessage(eventId = "e-2", key = "project-1"),
-            testOutboxMessage(eventId = "e-3", key = "project-2"),
+            testOutboxMessage(eventId = "e-1", key = "order-1"),
+            testOutboxMessage(eventId = "e-2", key = "order-1"),
+            testOutboxMessage(eventId = "e-3", key = "order-2"),
         )
         refusedEventIds = setOf("e-1")
 
         processor.pollAndDispatch()
 
-        assertEquals(listOf("e-3"), sent.map { it.headers["eventId"] })
+        assertEquals(listOf("e-3"), sent.map { it.header(CloudEventHeaders.ID) })
         assertEquals(OutboxStatus.PENDING, repository.latest("e-2").status)
         assertEquals(0, repository.latest("e-2").retryCount)
     }
@@ -221,6 +252,7 @@ internal class OutboxDispatchTest {
             kafkaTemplate = SilentKafkaTemplate(),
             properties = KafkaOutboxProperties(sendTimeout = Duration.ofMillis(50)),
             dispatchTx = OutboxDispatchTx(repository),
+            source = SOURCE,
         ).pollAndDispatch()
 
         assertEquals(OutboxStatus.PENDING, repository.latest("e-1").status)
@@ -238,6 +270,7 @@ internal class OutboxDispatchTest {
                 kafkaTemplate = SilentKafkaTemplate(),
                 properties = properties,
                 dispatchTx = OutboxDispatchTx(repository),
+                source = SOURCE,
             )
 
         Thread.currentThread().interrupt()
@@ -258,6 +291,7 @@ internal class OutboxDispatchTest {
             kafkaTemplate = RecordingKafkaTemplate(),
             properties = KafkaOutboxProperties(pollInterval = Duration.ofSeconds(7)),
             dispatchTx = OutboxDispatchTx(repository),
+            source = SOURCE,
         ).configureTasks(registrar)
 
         assertEquals(listOf(Duration.ofSeconds(7)), registrar.fixedDelayTaskList.map { it.intervalDuration })
@@ -273,8 +307,15 @@ internal class OutboxDispatchTest {
             kafkaTemplate = RecordingKafkaTemplate(),
             properties = KafkaOutboxProperties(batchSize = 4),
             dispatchTx = OutboxDispatchTx(repository),
+            source = SOURCE,
         ).pollAndDispatch()
 
         assertEquals(4, sent.size)
+    }
+
+    private companion object {
+        const val SOURCE = "/orders"
+
+        fun ProducerRecord<String, ByteArray>.header(name: String): String? = headers().lastHeader(name)?.value()?.decodeToString()
     }
 }

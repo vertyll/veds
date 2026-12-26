@@ -114,7 +114,7 @@ internal class NotificationCommandServiceTest {
 
     @Test
     fun `a type enabled for e-mail is also mailed to the recipient's address`() {
-        recipients.given(RecipientRef(userId = alice, email = "alice@example.com"))
+        recipients.given(RecipientRef(version = 0, userId = alice, email = "alice@example.com"))
 
         raise(setOf(alice), type = NotificationType.TASK_ASSIGNED)
 
@@ -123,7 +123,7 @@ internal class NotificationCommandServiceTest {
 
     @Test
     fun `a type not enabled for e-mail is raised in-app only`() {
-        recipients.given(RecipientRef(userId = alice, email = "alice@example.com"))
+        recipients.given(RecipientRef(version = 0, userId = alice, email = "alice@example.com"))
 
         raise(setOf(alice), type = NotificationType.TASK_COMMENT_ADDED)
 
@@ -133,7 +133,7 @@ internal class NotificationCommandServiceTest {
 
     @Test
     fun `muting a type silences its e-mail as well`() {
-        recipients.given(RecipientRef(userId = alice, email = "alice@example.com"))
+        recipients.given(RecipientRef(version = 0, userId = alice, email = "alice@example.com"))
         settings.given(NotificationSettings(userId = alice, mutedTypes = setOf(NotificationType.TASK_ASSIGNED)))
 
         raise(setOf(alice))
@@ -158,7 +158,7 @@ internal class NotificationCommandServiceTest {
 
     @Test
     fun `the directory address wins over the one supplied with the event`() {
-        recipients.given(RecipientRef(userId = alice, email = "current@example.com"))
+        recipients.given(RecipientRef(version = 0, userId = alice, email = "current@example.com"))
 
         raise(setOf(alice), fallbackEmail = "stale@example.com")
 

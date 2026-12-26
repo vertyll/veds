@@ -79,19 +79,15 @@ class EmailSagaServiceTest {
         object : MailFeedbackEventPublisherPort {
             override fun publishMailSent(
                 originSagaId: String,
-                to: String,
-                subject: String,
-                originalEventId: String,
+                requestId: String,
             ) {
                 feedbackThrows?.let { throw it }
-                feedback += "sent($originSagaId,$originalEventId)"
+                feedback += "sent($originSagaId,$requestId)"
             }
 
             override fun publishMailFailed(
                 originSagaId: String,
-                to: String,
-                subject: String,
-                originalEventId: String,
+                requestId: String,
                 error: String,
             ) {
                 feedbackThrows?.let { throw it }
@@ -127,14 +123,14 @@ class EmailSagaServiceTest {
     private fun send(
         templateName: String = EmailTemplate.PROJECT_INVITATION.templateName,
         originSagaId: String? = "origin-saga",
-        originalEventId: String? = "event-1",
+        requestId: String? = "event-1",
     ) = service.sendEmailWithSaga(
         to = "ada@example.com",
         templateName = templateName,
         variables = mapOf("firstName" to "Ada"),
         replyTo = null,
         originSagaId = originSagaId,
-        originalEventId = originalEventId,
+        requestId = requestId,
     )
 
     @Test
@@ -204,7 +200,7 @@ class EmailSagaServiceTest {
 
     @Test
     fun `a request with no event id is identified by the mail saga`() {
-        assertTrue(send(originalEventId = null))
+        assertTrue(send(requestId = null))
 
         assertEquals(listOf("sent(origin-saga,mail-saga-1)"), feedback)
     }

@@ -2,6 +2,7 @@ package com.vertyll.veds.template.infrastructure.kafka
 
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadSerializer
 import com.vertyll.veds.shared.messaging.event.Events
+import com.vertyll.veds.shared.messaging.kafka.CloudEventHeaders
 import com.vertyll.veds.template.TemplateRequestedEvent
 import com.vertyll.veds.template.infrastructure.IntegrationTestBase
 import com.vertyll.veds.template.infrastructure.persistence.repository.TemplateJpaRepository
@@ -25,12 +26,9 @@ internal class TemplateRequestIntegrationTest(
         val event =
             TemplateRequestedEvent
                 .newBuilder()
-                .setEventId(eventId)
-                .setTimestamp(Events.now())
                 .setName(name)
                 .setPayload("body")
                 .setContent(null)
-                .setSagaId(null)
                 .build()
         val record =
             ProducerRecord<String, ByteArray>(
@@ -38,7 +36,7 @@ internal class TemplateRequestIntegrationTest(
                 eventId,
                 serializer.serialize(TemplateKafkaTopics.TEMPLATE_REQUESTED, event),
             )
-        record.headers().add("eventId", eventId.toByteArray(StandardCharsets.UTF_8))
+        record.headers().add(CloudEventHeaders.ID, eventId.toByteArray(StandardCharsets.UTF_8))
         kafka.send(record).get()
     }
 

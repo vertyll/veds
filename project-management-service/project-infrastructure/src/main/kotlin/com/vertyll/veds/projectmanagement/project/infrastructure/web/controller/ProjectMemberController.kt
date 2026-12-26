@@ -93,6 +93,6 @@ internal class ProjectMemberController(
         @PathVariable memberId: UUID,
     ): ResponseEntity<Any> {
         membershipServiceCommands.removeMember(projectId, memberId, CurrentUser.idOf(jwt))
-        return ResponseEntity.ok().build()
+        return ResponseEntity.noContent().build()
     }
 }

@@ -37,7 +37,7 @@ internal class NotificationActionsIntegrationTest(
         raised()
 
         mockMvc
-            .perform(post("/notifications/mark-read").asReader().json("""{"notificationIds":["${notification.id}"]}"""))
+            .perform(post("/notifications/readings").asReader().json("""{"notification_ids":["${notification.id}"]}"""))
             .andExpect(status().is2xxSuccessful)
 
         mockMvc
@@ -51,7 +51,7 @@ internal class NotificationActionsIntegrationTest(
         raised()
         raised()
 
-        mockMvc.perform(post("/notifications/mark-all-read").asReader()).andExpect(status().is2xxSuccessful)
+        mockMvc.perform(post("/notifications/readings").asReader().json("""{"all":true}""")).andExpect(status().is2xxSuccessful)
 
         assertEquals(0, notifications.countUnread(reader))
     }
@@ -61,7 +61,7 @@ internal class NotificationActionsIntegrationTest(
         val notification = raised()
 
         mockMvc
-            .perform(post("/notifications/dismiss").asReader().json("""{"notificationIds":["${notification.id}"]}"""))
+            .perform(post("/notifications/dismissals").asReader().json("""{"notification_ids":["${notification.id}"]}"""))
             .andExpect(status().is2xxSuccessful)
 
         assertEquals(emptyList(), notifications.findAllActiveBy(reader))
@@ -72,7 +72,7 @@ internal class NotificationActionsIntegrationTest(
         raised()
         raised()
 
-        mockMvc.perform(post("/notifications/dismiss-all").asReader()).andExpect(status().is2xxSuccessful)
+        mockMvc.perform(post("/notifications/dismissals").asReader().json("""{"all":true}""")).andExpect(status().is2xxSuccessful)
 
         assertEquals(emptyList(), notifications.findAllActiveBy(reader))
     }
@@ -82,7 +82,7 @@ internal class NotificationActionsIntegrationTest(
         val notification = notifications.save(Notification.create(UUID.randomUUID(), NotificationType.TASK_ASSIGNED))
 
         mockMvc
-            .perform(post("/notifications/mark-read").asReader().json("""{"notificationIds":["${notification.id}"]}"""))
+            .perform(post("/notifications/readings").asReader().json("""{"notification_ids":["${notification.id}"]}"""))
             .andExpect(status().is4xxClientError)
     }
 
@@ -92,13 +92,13 @@ internal class NotificationActionsIntegrationTest(
             .perform(
                 put("/notifications/settings")
                     .asReader()
-                    .json("""{"mutedTypes":["TASK_CREATED"],"emailEnabledTypes":["TASK_ASSIGNED"]}"""),
+                    .json("""{"muted_types":["TASK_CREATED"],"email_enabled_types":["TASK_ASSIGNED"]}"""),
             ).andExpect(status().isOk)
 
         mockMvc
             .perform(get("/notifications/settings").asReader())
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.mutedTypes[0]").value("TASK_CREATED"))
-            .andExpect(jsonPath("$.emailEnabledTypes[0]").value("TASK_ASSIGNED"))
+            .andExpect(jsonPath("$.muted_types[0]").value("TASK_CREATED"))
+            .andExpect(jsonPath("$.email_enabled_types[0]").value("TASK_ASSIGNED"))
     }
 }

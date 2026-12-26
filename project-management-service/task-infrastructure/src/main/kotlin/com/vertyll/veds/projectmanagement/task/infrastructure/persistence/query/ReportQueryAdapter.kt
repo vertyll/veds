@@ -62,12 +62,12 @@ internal class ReportQueryAdapter(
                     SELECT t.id, t.number, t.name, t.type, t.completedAt,
                            e.id, e.authorId, e.minutes, e.workedOn, e.description, e.hidden, e.createdAt, e.updatedAt, e.version
                     $entries
-                    ORDER BY e.workedOn DESC, e.createdAt DESC
+                    ORDER BY e.workedOn DESC, e.createdAt DESC, e.id
                     """.trimIndent(),
                     Array<Any>::class.java,
                 ).bind(projectId, reader, filter)
-                .setFirstResult(pageRequest.offset.toInt())
-                .setMaxResults(pageRequest.size)
+                .setFirstResult(pageRequest.offset)
+                .setMaxResults(pageRequest.limit)
                 .resultList
         val total =
             entityManager
@@ -96,8 +96,8 @@ internal class ReportQueryAdapter(
                             ),
                     )
                 },
-            page = pageRequest.page,
-            size = pageRequest.size,
+            offset = pageRequest.offset,
+            limit = pageRequest.limit,
             totalElements = total,
         )
     }

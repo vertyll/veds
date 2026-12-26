@@ -33,11 +33,6 @@ class UserProvisioningService(
                     ).withRole(defaultRole.name),
             )
 
-        authEventPublisher.publishUserRegistered(
-            userId = identity.keycloakId,
-            email = user.email,
-            firstName = user.firstName,
-            lastName = user.lastName,
-        )
+        authEventPublisher.publishUserRegistered(user)
     }
 }

@@ -24,19 +24,17 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
-import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
 @RestController
-@RequestMapping("/tasks")
 @Tag(name = "Task comments", description = "Comment management on tasks")
 @AuthorizedInUseCase("TaskAuthorizationService — a comment is reachable only through a task the caller may see")
 internal class TaskCommentController(
     private val commentCommands: TaskCommentCommandUseCase,
     private val commentQueries: TaskCommentQueryUseCase,
 ) {
-    @GetMapping("/{taskId}/comments")
+    @GetMapping("/tasks/{taskId}/comments")
     @Operation(summary = "List comments on a task")
     fun getComments(
         @AuthenticationPrincipal jwt: Jwt,
@@ -46,7 +44,7 @@ internal class TaskCommentController(
         return ResponseEntity.ok(ListResponse(comments))
     }
 
-    @PostMapping("/{taskId}/comments")
+    @PostMapping("/tasks/{taskId}/comments")
     @Operation(summary = "Add a comment to a task")
     fun addComment(
         @AuthenticationPrincipal jwt: Jwt,
@@ -58,7 +56,7 @@ internal class TaskCommentController(
         return ResponseEntity.status(HttpStatus.CREATED).body(comment)
     }
 
-    @PutMapping("/comments/{commentId}")
+    @PutMapping("/task-comments/{commentId}")
     @Operation(summary = "Edit a comment")
     fun editComment(
         @AuthenticationPrincipal jwt: Jwt,
@@ -77,13 +75,13 @@ internal class TaskCommentController(
         return ResponseEntity.ok(comment)
     }
 
-    @DeleteMapping("/comments/{commentId}")
+    @DeleteMapping("/task-comments/{commentId}")
     @Operation(summary = "Delete a comment")
     fun deleteComment(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable commentId: UUID,
     ): ResponseEntity<Any> {
         commentCommands.deleteComment(commentId, CurrentUser.actorOf(jwt))
-        return ResponseEntity.ok().build()
+        return ResponseEntity.noContent().build()
     }
 }

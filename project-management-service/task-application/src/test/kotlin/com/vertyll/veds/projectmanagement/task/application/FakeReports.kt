@@ -29,7 +29,7 @@ internal class FakeReports(
         pageRequest: PageRequest,
     ): PageResult<ProjectWorkLogEntry> {
         this.readsHidden = readsHidden
-        return PageResult(content = emptyList(), page = pageRequest.page, size = pageRequest.size, totalElements = 0)
+        return PageResult(content = emptyList(), offset = pageRequest.offset, limit = pageRequest.limit, totalElements = 0)
     }
 
     override fun findTimeByPersonAndDay(

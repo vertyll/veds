@@ -13,7 +13,7 @@ import java.util.UUID
 internal class TaskCommentPersistenceAdapter(
     private val repository: TaskCommentJpaRepository,
 ) : TaskCommentRepository {
-    override fun save(comment: TaskComment): TaskComment = repository.save(comment.toJpaEntity()).toDomain()
+    override fun save(comment: TaskComment): TaskComment = repository.saveAndFlush(comment.toJpaEntity()).toDomain()
 
     override fun findById(id: UUID): TaskComment? = repository.findByIdOrNull(id)?.toDomain()
 

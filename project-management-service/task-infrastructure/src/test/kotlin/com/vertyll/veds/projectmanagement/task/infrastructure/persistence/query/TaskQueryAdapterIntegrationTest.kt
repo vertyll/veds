@@ -14,6 +14,7 @@ import com.vertyll.veds.projectmanagement.task.domain.model.TaskRank
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskReader
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskSearchCriteria
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskSortField
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskSortOrder
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
 import com.vertyll.veds.projectmanagement.task.domain.model.WorkLogVisibility
 import com.vertyll.veds.projectmanagement.task.domain.repository.SprintRepository
@@ -75,7 +76,7 @@ internal class TaskQueryAdapterIntegrationTest(
                     projectId = projectId,
                     reader = TaskReader(assigneeId, seesRestricted = false, seesTeamComments = false),
                 ),
-                PageRequest(page = 0, size = 25),
+                PageRequest(offset = 0, limit = 25),
                 LanguageTag("pl"),
             )
 
@@ -112,7 +113,7 @@ internal class TaskQueryAdapterIntegrationTest(
                         projectId = projectId,
                         reader = TaskReader(assigneeId, seesRestricted = false, seesTeamComments = false),
                     ),
-                    PageRequest(page = 0, size = 25),
+                    PageRequest(offset = 0, limit = 25),
                     LanguageTag("pl"),
                 ).content
                 .single()
@@ -147,7 +148,7 @@ internal class TaskQueryAdapterIntegrationTest(
                     author,
                     readsHidden = false,
                     visibility = WorkLogVisibility.ALL,
-                    pageRequest = PageRequest(page = 0, size = 25),
+                    pageRequest = PageRequest(offset = 0, limit = 25),
                 ).entries.items
                 .single()
 
@@ -227,7 +228,7 @@ internal class TaskQueryAdapterIntegrationTest(
                 val listed =
                     taskQueries.searchTasks(
                         TaskSearchCriteria(projectId = projectId, reader = reader),
-                        PageRequest(page = 0, size = 25),
+                        PageRequest(offset = 0, limit = 25),
                         LanguageTag("en"),
                     )
                 taskQueries.findComments(taskId, reader).size to listed.content.single { it.id == taskId }.commentCount
@@ -251,7 +252,7 @@ internal class TaskQueryAdapterIntegrationTest(
                 reader,
                 readsHidden = false,
                 visibility = WorkLogVisibility.ALL,
-                pageRequest = PageRequest(page = 0, size = 25),
+                pageRequest = PageRequest(offset = 0, limit = 25),
             )
 
         assertEquals(2, page.entries.pagination.total)
@@ -277,7 +278,7 @@ internal class TaskQueryAdapterIntegrationTest(
                 reader,
                 readsHidden = true,
                 visibility = WorkLogVisibility.HIDDEN,
-                pageRequest = PageRequest(page = 0, size = 25),
+                pageRequest = PageRequest(offset = 0, limit = 25),
             )
 
         assertEquals(1, page.entries.pagination.total)
@@ -316,11 +317,10 @@ internal class TaskQueryAdapterIntegrationTest(
                 TaskSearchCriteria(
                     projectId = projectId,
                     reader = TaskReader(reader, seesRestricted = false, seesTeamComments = false),
-                    sortBy = TaskSortField.RANK,
-                    sortDescending = false,
+                    sort = listOf(TaskSortOrder(TaskSortField.RANK)),
                 ),
             ),
-            PageRequest(page = 0, size = 25),
+            PageRequest(offset = 0, limit = 25),
             LanguageTag("en"),
         ).content
         .map { it.name }
@@ -354,7 +354,9 @@ internal class TaskQueryAdapterIntegrationTest(
 
         assertEquals(
             listOf("High", "Medium", "Low"),
-            namesFound { it.copy(sortBy = TaskSortField.PRIORITY, sortDescending = true) },
+            namesFound {
+                it.copy(sort = listOf(TaskSortOrder(TaskSortField.PRIORITY, descending = true), TaskSortOrder(TaskSortField.NAME)))
+            },
         )
     }
 

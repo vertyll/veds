@@ -29,7 +29,7 @@ import kotlin.uuid.toJavaUuid
 class FileCommandServiceTest {
     private val actor = Actor(Uuid.generateV7().toJavaUuid(), "owner@example.com")
     private val files = mutableMapOf<UUID, StoredFile>()
-    private val confirmedEvents = mutableListOf<UUID>()
+    private val deletedEvents = mutableListOf<UUID>()
     private var storedSize: Long? = 1_000
 
     private val repository =
@@ -80,20 +80,9 @@ class FileCommandServiceTest {
 
     private val publisher =
         object : FileEventPublisherPort {
-            override fun publishFileConfirmed(
-                fileId: UUID,
-                scope: FileScope,
-                scopeId: UUID?,
-                ownerId: UUID,
-            ) {
-                confirmedEvents += fileId
+            override fun publishFileDeleted(file: StoredFile) {
+                deletedEvents += file.id
             }
-
-            override fun publishFileDeleted(
-                fileId: UUID,
-                scope: FileScope,
-                scopeId: UUID?,
-            ) = Unit
         }
 
     private val silentLogger =
@@ -149,7 +138,6 @@ class FileCommandServiceTest {
 
         assertTrue(ticket.uploadUrl.isNotBlank())
         assertEquals(UploadStatus.PENDING, files.getValue(ticket.file.id).status)
-        assertTrue(confirmedEvents.isEmpty(), "nothing is announced before the bytes exist")
     }
 
     @Test
@@ -182,7 +170,6 @@ class FileCommandServiceTest {
         val failure = assertFailsWith<ApiException> { service.confirmUpload(ConfirmUploadCommand(ticket.file.id), actor) }
 
         assertEquals(FileError.OBJECT_MISSING_IN_STORAGE, failure.error)
-        assertTrue(confirmedEvents.isEmpty(), "a file that does not exist is never announced")
     }
 
     @Test
@@ -212,13 +199,22 @@ class FileCommandServiceTest {
     }
 
     @Test
-    fun `announces a confirmed upload exactly once`() {
+    fun `an upload is confirmed only once`() {
         val ticket = requestAvatar()
 
         service.confirmUpload(ConfirmUploadCommand(ticket.file.id), actor)
         val second = assertFailsWith<ApiException> { service.confirmUpload(ConfirmUploadCommand(ticket.file.id), actor) }
 
         assertEquals(FileError.UPLOAD_NOT_PENDING, second.error)
-        assertEquals(listOf(ticket.file.id), confirmedEvents)
+    }
+
+    @Test
+    fun `announces a deleted file exactly once`() {
+        val ticket = requestAvatar()
+
+        service.delete(ticket.file.id, actor)
+        service.delete(ticket.file.id, actor)
+
+        assertEquals(listOf(ticket.file.id), deletedEvents)
     }
 }

@@ -3,6 +3,7 @@ package com.vertyll.veds.shared.messaging.avro
 import com.vertyll.veds.shared.messaging.kafka.KafkaInfraProperties
 import io.confluent.kafka.serializers.AbstractKafkaSchemaSerDeConfig
 import io.confluent.kafka.serializers.KafkaAvroSerializer
+import io.confluent.kafka.serializers.KafkaAvroSerializerConfig
 import org.apache.kafka.common.serialization.ByteArraySerializer
 import org.springframework.kafka.core.KafkaTemplate
 
@@ -27,7 +28,10 @@ class AvroPayloadSerializer(
                 mapOf(
                     AbstractKafkaSchemaSerDeConfig.SCHEMA_REGISTRY_URL_CONFIG to properties.schemaRegistryUrl,
                     AbstractKafkaSchemaSerDeConfig.AUTO_REGISTER_SCHEMAS to properties.autoRegisterSchemas,
-                    AbstractKafkaSchemaSerDeConfig.USE_LATEST_VERSION to properties.useLatestSchemaVersion,
+                    // The schema the class was generated from, never a newer one its fields would not match.
+                    AbstractKafkaSchemaSerDeConfig.USE_LATEST_VERSION to false,
+                    // The generated classes mark their strings as Java ones, which the registered schema does not.
+                    KafkaAvroSerializerConfig.AVRO_REMOVE_JAVA_PROPS_CONFIG to true,
                 ),
                 false,
             )

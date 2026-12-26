@@ -19,6 +19,6 @@ data class TaskSearchCriteria(
     /** Only tasks not finished, or finished since then. */
     val completedSince: Instant? = null,
     val onlyActive: Boolean = true,
-    val sortBy: TaskSortField = TaskSortField.CREATED_AT,
-    val sortDescending: Boolean = true,
+    /** The first decides; the rest order what it leaves equal. */
+    val sort: List<TaskSortOrder> = emptyList(),
 )

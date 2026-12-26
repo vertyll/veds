@@ -5,35 +5,29 @@
   "doc": "Published when a comment is added. The excerpt spares consumers a call back for the body.",
   "fields": [
     {
-      "name": "eventId",
+      "name": "task_id",
       "type": "string"
     },
     {
-      "name": "timestamp",
-      "type": {
-        "type": "long",
-        "logicalType": "timestamp-millis"
-      }
-    },
-    {
-      "name": "taskId",
+      "name": "project_id",
       "type": "string"
     },
     {
-      "name": "projectId",
+      "name": "comment_id",
       "type": "string"
     },
     {
-      "name": "commentId",
-      "type": "string"
-    },
-    {
-      "name": "authorId",
+      "name": "author_id",
       "type": "string"
     },
     {
       "name": "excerpt",
       "type": "string"
+    },
+    {
+      "name": "version",
+      "type": "long",
+      "doc": "The comment's version, which grows with every change: of two events about one comment, the one with the higher version is newer."
     }
   ]
 }

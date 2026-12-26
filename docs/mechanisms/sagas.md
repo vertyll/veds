@@ -18,7 +18,8 @@ Follows the convention `SagaCompensationTopic.PREFIX + "<service>"` — each ser
 
 ## Saga Log Correlation
 
-Feedback events carry `sagaId`; the originating saga sits in `AWAITING_RESPONSE` until matched.
+Feedback events carry the saga id in the `ce_correlationid` header; the originating saga sits in `AWAITING_RESPONSE`
+until matched.
 
 ## Recovery Jobs
 

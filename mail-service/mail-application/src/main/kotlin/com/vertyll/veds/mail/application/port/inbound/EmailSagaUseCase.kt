@@ -7,6 +7,6 @@ interface EmailSagaUseCase {
         variables: Map<String, String>,
         replyTo: String? = null,
         originSagaId: String? = null,
-        originalEventId: String? = null,
+        requestId: String? = null,
     ): Boolean
 }

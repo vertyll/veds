@@ -19,8 +19,7 @@ class NotificationQueryService(
     override fun list(
         params: NotificationSearchParams,
         actorId: UUID,
-        page: Int,
-        size: Int,
+        pageRequest: PageRequest,
     ): PagedResponse<NotificationResponse> {
         val criteria =
             NotificationSearchCriteria(
@@ -29,17 +28,15 @@ class NotificationQueryService(
                 projectId = params.projectId,
                 type = params.type,
             )
-        val result = notificationRepository.search(criteria, PageRequest(page, size))
+        val result = notificationRepository.search(criteria, pageRequest)
 
         return PagedResponse(
             items = result.content.map(NotificationResponse::from),
             pagination =
                 PaginationMeta(
                     total = result.totalElements,
-                    page = result.page,
-                    pageSize = result.size,
-                    totalPages = result.totalPages,
-                    hasMore = result.page + 1 < result.totalPages,
+                    offset = result.offset,
+                    limit = result.limit,
                 ),
         )
     }

@@ -1,7 +1,7 @@
 package com.vertyll.veds.iam.application.dto
 
 data class UserResponse(
-    val id: Long,
+    val id: String,
     val keycloakId: String? = null,
     val firstName: String,
     val lastName: String,

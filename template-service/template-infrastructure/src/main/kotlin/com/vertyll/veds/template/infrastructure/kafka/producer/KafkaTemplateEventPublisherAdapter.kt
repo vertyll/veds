@@ -1,11 +1,12 @@
 package com.vertyll.veds.template.infrastructure.kafka.producer
 
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadSerializer
-import com.vertyll.veds.shared.messaging.event.Events
 import com.vertyll.veds.shared.messaging.kafka.KafkaOutboxProcessor
+import com.vertyll.veds.shared.messaging.kafka.contract.MessageContext
 import com.vertyll.veds.template.TemplateFailedEvent
 import com.vertyll.veds.template.TemplateProcessedEvent
 import com.vertyll.veds.template.application.port.outbound.TemplateEventPublisherPort
+import com.vertyll.veds.template.infrastructure.kafka.TemplateEventTypes
 import com.vertyll.veds.template.infrastructure.kafka.TemplateKafkaTopics
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
@@ -22,23 +23,23 @@ internal class KafkaTemplateEventPublisherAdapter(
         templateId: Long,
         payload: Map<String, Any>,
     ) {
-        val eventId = Events.newId()
         val event =
             TemplateProcessedEvent
                 .newBuilder()
-                .setEventId(eventId)
-                .setTimestamp(Events.now())
-                .setSagaId(sagaId)
                 .setTemplateId(templateId)
                 .setPayload(payload.mapValues { it.value.toString() })
                 .build()
         val bytes = avroPayloadSerializer.serialize(TemplateKafkaTopics.TEMPLATE_PROCESSED, event)
         kafkaOutboxProcessor.saveOutboxMessage(
             topic = TemplateKafkaTopics.TEMPLATE_PROCESSED,
-            key = eventId,
+            key = sagaId,
             payload = bytes,
-            sagaId = sagaId,
-            eventId = eventId,
+            context =
+                MessageContext(
+                    type = TemplateEventTypes.TEMPLATE_PROCESSED,
+                    subject = templateId.toString(),
+                    sagaId = sagaId,
+                ),
         )
         logger.info("Published TEMPLATE_PROCESSED for templateId=$templateId (sagaId=$sagaId)")
     }
@@ -48,23 +49,23 @@ internal class KafkaTemplateEventPublisherAdapter(
         templateId: Long?,
         error: String,
     ) {
-        val eventId = Events.newId()
         val event =
             TemplateFailedEvent
                 .newBuilder()
-                .setEventId(eventId)
-                .setTimestamp(Events.now())
-                .setSagaId(sagaId)
                 .setTemplateId(templateId)
                 .setError(error)
                 .build()
         val bytes = avroPayloadSerializer.serialize(TemplateKafkaTopics.TEMPLATE_FAILED, event)
         kafkaOutboxProcessor.saveOutboxMessage(
             topic = TemplateKafkaTopics.TEMPLATE_FAILED,
-            key = eventId,
+            key = sagaId,
             payload = bytes,
-            sagaId = sagaId,
-            eventId = eventId,
+            context =
+                MessageContext(
+                    type = TemplateEventTypes.TEMPLATE_FAILED,
+                    subject = templateId?.toString() ?: sagaId,
+                    sagaId = sagaId,
+                ),
         )
         logger.info("Published TEMPLATE_FAILED for templateId=$templateId (sagaId=$sagaId): $error")
     }

@@ -5,18 +5,7 @@
   "doc": "Published when a user's displayable profile changes. Carries the full profile rather than a delta, so a consumer that missed an earlier event still converges on the right state.",
   "fields": [
     {
-      "name": "eventId",
-      "type": "string"
-    },
-    {
-      "name": "timestamp",
-      "type": {
-        "type": "long",
-        "logicalType": "timestamp-millis"
-      }
-    },
-    {
-      "name": "userId",
+      "name": "user_id",
       "type": "string"
     },
     {
@@ -24,7 +13,7 @@
       "type": "string"
     },
     {
-      "name": "firstName",
+      "name": "first_name",
       "type": [
         "null",
         "string"
@@ -32,7 +21,7 @@
       "default": null
     },
     {
-      "name": "lastName",
+      "name": "last_name",
       "type": [
         "null",
         "string"
@@ -40,12 +29,17 @@
       "default": null
     },
     {
-      "name": "avatarFileId",
+      "name": "avatar_file_id",
       "type": [
         "null",
         "string"
       ],
       "default": null
+    },
+    {
+      "name": "version",
+      "type": "long",
+      "doc": "The user's version, which grows with every change: of two events about one user, the one with the higher version is newer."
     }
   ]
 }

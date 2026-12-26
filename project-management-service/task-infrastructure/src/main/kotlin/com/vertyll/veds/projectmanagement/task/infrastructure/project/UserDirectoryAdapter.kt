@@ -12,7 +12,7 @@ import com.vertyll.veds.projectmanagement.project.domain.repository.UserDirector
 internal class UserDirectoryAdapter(
     private val users: ProjectUserDirectory,
 ) : UserDirectoryRepository {
-    override fun save(user: UserRef): UserRef =
+    override fun save(user: UserRef) =
         users
             .save(
                 ProjectUserRef(
@@ -22,7 +22,7 @@ internal class UserDirectoryAdapter(
                     lastName = user.lastName,
                     avatarFileId = user.avatarFileId,
                 ),
-            ).toTaskRef()
+            )
 
     override fun findAllByIds(userIds: Collection<UUID>): List<UserRef> = users.findAllByIds(userIds).map { it.toTaskRef() }
 

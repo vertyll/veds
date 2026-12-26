@@ -34,6 +34,10 @@ internal class TranslationCatalogueConfig {
                 pl("Token nie zawiera wymaganych danych.")
                 en("The token is missing required claims.")
             }
+            key("common.notFound") {
+                pl("Nie znaleziono.")
+                en("Not found.")
+            }
             key("common.validationFailed") {
                 pl("Formularz zawiera błędy.")
                 en("The form contains errors.")

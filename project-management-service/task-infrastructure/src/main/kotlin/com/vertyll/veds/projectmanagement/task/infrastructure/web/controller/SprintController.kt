@@ -26,19 +26,17 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
-import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
 @RestController
-@RequestMapping("/tasks")
 @Tag(name = "Sprints", description = "Planning and running sprints")
 @AuthorizedInUseCase("TaskAuthorizationService — a sprint is reachable only through its project")
 internal class SprintController(
     private val sprintCommands: SprintCommandUseCase,
     private val sprintQueries: SprintQueryUseCase,
 ) {
-    @GetMapping("/project/{projectId}/sprints")
+    @GetMapping("/projects/{projectId}/sprints")
     @Operation(summary = "List the sprints of a project")
     fun getSprints(
         @AuthenticationPrincipal jwt: Jwt,
@@ -46,7 +44,7 @@ internal class SprintController(
     ): ResponseEntity<ListResponse<SprintResponse>> =
         ResponseEntity.ok(ListResponse(sprintQueries.getSprints(projectId, CurrentUser.idOf(jwt))))
 
-    @PostMapping("/project/{projectId}/sprints")
+    @PostMapping("/projects/{projectId}/sprints")
     @Operation(summary = "Plan a sprint")
     fun createSprint(
         @AuthenticationPrincipal jwt: Jwt,
@@ -77,7 +75,7 @@ internal class SprintController(
         return ResponseEntity.ok(sprint)
     }
 
-    @PostMapping("/sprints/{sprintId}/start")
+    @PutMapping("/sprints/{sprintId}/start")
     @Operation(summary = "Start a planned sprint")
     fun startSprint(
         @AuthenticationPrincipal jwt: Jwt,
@@ -86,7 +84,7 @@ internal class SprintController(
         request: StartSprintRequest,
     ): ResponseEntity<SprintResponse> = ResponseEntity.ok(sprintCommands.startSprint(sprintId, request.toCommand(), CurrentUser.idOf(jwt)))
 
-    @PostMapping("/sprints/{sprintId}/complete")
+    @PutMapping("/sprints/{sprintId}/completion")
     @Operation(summary = "Complete the running sprint and move its unfinished tasks on")
     fun completeSprint(
         @AuthenticationPrincipal jwt: Jwt,
@@ -103,7 +101,7 @@ internal class SprintController(
         @PathVariable sprintId: UUID,
     ): ResponseEntity<Any> {
         sprintCommands.deleteSprint(sprintId, CurrentUser.idOf(jwt))
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).build()
+        return ResponseEntity.noContent().build()
     }
 
     @GetMapping("/sprints/{sprintId}/burndown")

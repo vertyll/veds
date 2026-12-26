@@ -15,7 +15,5 @@ interface UserQueryUseCase {
 
     fun getUserById(id: Long): UserResponse
 
-    fun getUserByEmail(email: String): UserResponse
-
     fun getUserByKeycloakId(keycloakId: UUID): UserResponse
 }

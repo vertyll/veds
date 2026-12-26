@@ -28,7 +28,7 @@ class EmailServiceTest {
             override fun findById(id: Long): EmailLog? = null
 
             override fun findAll(pageRequest: PageRequest): PageResult<EmailLog> =
-                PageResult(saved.toList(), pageRequest.page, pageRequest.size, saved.size.toLong())
+                PageResult(saved.toList(), pageRequest.offset, pageRequest.limit, saved.size.toLong())
 
             override fun findByRecipient(recipient: String): List<EmailLog> = emptyList()
 

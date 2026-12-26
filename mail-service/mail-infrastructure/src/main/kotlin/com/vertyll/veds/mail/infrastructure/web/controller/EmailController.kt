@@ -1,26 +1,28 @@
 package com.vertyll.veds.mail.infrastructure.web.controller
 
 import com.vertyll.veds.mail.application.dto.EmailLogResponse
-import com.vertyll.veds.mail.application.dto.EmailResult
 import com.vertyll.veds.mail.application.dto.PagedResponse
-import com.vertyll.veds.mail.application.dto.SendBatchEmailResponse
 import com.vertyll.veds.mail.application.dto.SendEmailResponse
 import com.vertyll.veds.mail.application.port.inbound.EmailBatchUseCase
 import com.vertyll.veds.mail.application.port.inbound.EmailUseCase
 import com.vertyll.veds.mail.domain.error.MailError
 import com.vertyll.veds.mail.domain.model.EmailTemplate
 import com.vertyll.veds.mail.domain.model.PageRequest
+import com.vertyll.veds.mail.infrastructure.web.dto.BatchItem
+import com.vertyll.veds.mail.infrastructure.web.dto.BatchResponse
 import com.vertyll.veds.mail.infrastructure.web.dto.SendBatchEmailRequest
 import com.vertyll.veds.mail.infrastructure.web.dto.SendEmailRequest
+import com.vertyll.veds.shared.web.http.PageQuery
 import com.vertyll.veds.sharederror.ApiException
 import jakarta.validation.Valid
+import org.springdoc.core.annotations.ParameterObject
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
@@ -32,14 +34,13 @@ internal class EmailController(
     @GetMapping("/logs")
     @PreAuthorize("@authz.has('MAIL_LOGS_VIEW')")
     fun getEmailLogs(
-        @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = "20") size: Int,
+        @Valid @ParameterObject page: PageQuery,
     ): ResponseEntity<PagedResponse<EmailLogResponse>> {
-        val logs = emailService.getEmailLogs(PageRequest(page = page, size = size))
+        val logs = emailService.getEmailLogs(PageRequest(offset = page.offset, limit = page.limit))
         return ResponseEntity.ok(logs)
     }
 
-    @PostMapping("/send")
+    @PostMapping("/messages")
     @PreAuthorize("@authz.has('MAIL_SEND')")
     fun sendEmail(
         @Valid @RequestBody
@@ -57,20 +58,15 @@ internal class EmailController(
                 replyTo = request.replyTo,
             )
 
-        return ResponseEntity.ok(
-            SendEmailResponse(
-                success = success,
-                message = if (success) "Email successfully sent to ${request.to}" else "Failed to send email to ${request.to}",
-            ),
-        )
+        return ResponseEntity.ok(SendEmailResponse(success))
     }
 
-    @PostMapping("/send-batch")
+    @PostMapping("/message-batches")
     @PreAuthorize("@authz.has('MAIL_SEND')")
     fun sendBatchEmail(
         @Valid @RequestBody
         request: SendBatchEmailRequest,
-    ): ResponseEntity<SendBatchEmailResponse> {
+    ): ResponseEntity<BatchResponse> {
         val template =
             EmailTemplate.fromTemplateName(request.templateName)
                 ?: throw ApiException(MailError.TEMPLATE_UNKNOWN, mapOf("templateName" to request.templateName))
@@ -84,19 +80,8 @@ internal class EmailController(
                 replyTo = request.replyTo,
             )
 
-        val successCount = results.count { it.value }
-        val failureCount = results.size - successCount
-
-        return ResponseEntity.ok(
-            SendBatchEmailResponse(
-                totalRecipients = results.size,
-                successCount = successCount,
-                failureCount = failureCount,
-                details =
-                    results.map { (recipient, success) ->
-                        EmailResult(recipient, success)
-                    },
-            ),
+        return ResponseEntity.status(HttpStatus.MULTI_STATUS).body(
+            BatchResponse(results.map { (recipient, sent) -> if (sent) BatchItem.sent(recipient) else BatchItem.failed(recipient) }),
         )
     }
 }

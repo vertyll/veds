@@ -4,7 +4,6 @@ spring:
     properties:
       schema.registry.url: ${SCHEMA_REGISTRY_URL}
       auto.register.schemas: false
-      use.latest.version: true
     security:
       protocol: ${KAFKA_SECURITY_PROTOCOL}
     ssl:

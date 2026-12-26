@@ -13,11 +13,6 @@ class RoleQueryService(
     private val roleRepository: RoleRepository,
     private val userRepository: UserRepository,
 ) : RoleQueryUseCase {
-    override fun getRoleById(id: Long): RoleResponse {
-        val role = roleRepository.findById(id) ?: throw ApiException(IamError.ROLE_NOT_FOUND)
-        return RoleResponseMapper.toResponse(role)
-    }
-
     override fun getRoleByName(name: String): RoleResponse {
         val role = roleRepository.findByName(name) ?: throw ApiException(IamError.ROLE_NOT_FOUND)
         return RoleResponseMapper.toResponse(role)

@@ -27,4 +27,23 @@ internal class RolePermissionsJpaEntity(
     var unrestricted: Boolean = false,
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant = Instant.now(),
-)
+    /** Tells the role from an earlier one of the same name, as iam-service counts them. */
+    @Column(name = "generation", nullable = false)
+    var generation: Long = NOTHING_YET,
+    /** The version of the role this row was built from. */
+    @Column(name = "version", nullable = false)
+    var version: Long = NOTHING_YET,
+) {
+    /**
+     * Whether what is kept here is newer than the given version of the role. The same version is not:
+     * applying it again changes nothing, but lets a release that knows more permissions pick them up.
+     */
+    fun isNewerThan(
+        generation: Long,
+        version: Long,
+    ): Boolean = this.generation > generation || (this.generation == generation && this.version > version)
+
+    private companion object {
+        const val NOTHING_YET = -1L
+    }
+}

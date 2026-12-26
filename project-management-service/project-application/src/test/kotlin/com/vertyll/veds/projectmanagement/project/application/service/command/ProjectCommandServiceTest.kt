@@ -95,18 +95,11 @@ internal class ProjectCommandServiceTest {
     }
 
     @Test
-    fun `creating a project announces it`() {
-        val response = service.createProject(createCommand(), creator)
-
-        assertEquals("ProjectCreated(${response.id})", events.published.first())
-    }
-
-    @Test
     fun `creating a project announces the creator joining it`() {
         val response = service.createProject(createCommand(), creator)
 
         assertEquals(
-            listOf("ProjectCreated(${response.id})", "MemberJoined(${response.id},${creator.id},MANAGER)"),
+            listOf("MemberJoined(${response.id},${creator.id},MANAGER)"),
             events.published,
         )
     }
@@ -210,13 +203,12 @@ internal class ProjectCommandServiceTest {
     }
 
     @Test
-    fun `archiving deactivates the project and announces it`() {
+    fun `archiving deactivates the project`() {
         val existing = givenManagedProject()
 
         service.archiveProject(existing.id, creator.id, version = 0L)
 
         assertTrue(!projects.findById(existing.id)!!.isActive)
-        assertEquals(listOf("ProjectArchived(${existing.id})"), events.published)
     }
 
     @Test

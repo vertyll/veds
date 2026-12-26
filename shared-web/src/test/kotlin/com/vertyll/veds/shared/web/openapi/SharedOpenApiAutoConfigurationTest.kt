@@ -1,5 +1,6 @@
 package com.vertyll.veds.shared.web.openapi
 
+import io.swagger.v3.core.converter.ModelConverters
 import org.junit.jupiter.api.Test
 import org.springframework.mock.env.MockEnvironment
 import kotlin.test.assertEquals
@@ -58,4 +59,21 @@ class SharedOpenApiAutoConfigurationTest {
 
         assertEquals("veds-service", api.info.title)
     }
+
+    @Test
+    fun `names the fields as the API writes them`() {
+        val converters = ModelConverters().apply { addConverter(configuration.modelResolver()) }
+
+        assertEquals(
+            setOf("starts_on"),
+            converters
+                .read(Described::class.java)
+                .getValue("Described")
+                .properties.keys,
+        )
+    }
+
+    private data class Described(
+        val startsOn: String,
+    )
 }

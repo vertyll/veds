@@ -34,11 +34,6 @@ class UserQueryService(
         return toResponse(user)
     }
 
-    override fun getUserByEmail(email: String): UserResponse {
-        val user = userRepository.findByEmail(email) ?: throw ApiException(IamError.USER_NOT_FOUND)
-        return toResponse(user)
-    }
-
     override fun getUserByKeycloakId(keycloakId: UUID): UserResponse {
         val user = userRepository.findByKeycloakId(keycloakId) ?: throw ApiException(IamError.USER_NOT_FOUND)
         return toResponse(user)

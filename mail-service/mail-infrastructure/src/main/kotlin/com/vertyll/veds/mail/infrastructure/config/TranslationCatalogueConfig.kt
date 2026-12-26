@@ -10,6 +10,10 @@ internal class TranslationCatalogueConfig {
     @Bean
     fun mailTranslationCatalogue(): TranslationCatalogue =
         translations("mail-service") {
+            key("mail.delivery.failed") {
+                pl("Nie udało się wysłać wiadomości.")
+                en("The message could not be sent.")
+            }
             key("mail.template.unknown") {
                 pl("Nieznana nazwa szablonu wiadomości.")
                 en("Unknown message template name.")

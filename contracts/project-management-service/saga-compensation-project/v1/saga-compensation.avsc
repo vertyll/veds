@@ -5,11 +5,11 @@
   "doc": "Internal compensation event published by project-management-service to the saga-compensation-project topic. The 'action' field is a tagged union of typed compensation actions - each variant carries the data needed by ProjectCompensationService. No untyped 'extraPayload: map<string>' is used so values keep their domain types end-to-end.",
   "fields": [
     {
-      "name": "sagaId",
+      "name": "saga_id",
       "type": "string"
     },
     {
-      "name": "stepId",
+      "name": "step_id",
       "type": [
         "null",
         "long"
@@ -25,7 +25,7 @@
           "doc": "Compensates PersistInvitation step - expires the invitation whose delivery mail failed.",
           "fields": [
             {
-              "name": "invitationId",
+              "name": "invitation_id",
               "type": "string"
             },
             {
@@ -40,7 +40,7 @@
           "doc": "Compensates ArchiveProject step - restores a project whose downstream cleanup failed.",
           "fields": [
             {
-              "name": "projectId",
+              "name": "project_id",
               "type": "string"
             },
             {

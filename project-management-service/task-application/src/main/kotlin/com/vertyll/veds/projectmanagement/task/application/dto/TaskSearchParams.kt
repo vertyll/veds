@@ -1,7 +1,7 @@
 package com.vertyll.veds.projectmanagement.task.application.dto
 
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
-import com.vertyll.veds.projectmanagement.task.domain.model.TaskSortField
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskSortOrder
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
 import java.time.Instant
 import java.util.UUID
@@ -18,12 +18,12 @@ data class TaskSearchParams(
     val unplanned: Boolean = false,
     val completedSince: Instant? = null,
     val onlyActive: Boolean = true,
-    val sortBy: TaskSortField = TaskSortField.CREATED_AT,
-    val sortDescending: Boolean = true,
-    val page: Int = 0,
-    val size: Int = DEFAULT_PAGE_SIZE,
+    /** The first decides; the rest order what it leaves equal. */
+    val sort: List<TaskSortOrder> = emptyList(),
+    val offset: Int = 0,
+    val limit: Int = DEFAULT_LIMIT,
 ) {
     companion object {
-        const val DEFAULT_PAGE_SIZE = 25
+        const val DEFAULT_LIMIT = 20
     }
 }

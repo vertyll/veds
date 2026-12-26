@@ -3,11 +3,14 @@ package com.vertyll.veds.iam.infrastructure.kafka.producer
 import com.vertyll.veds.iam.UserProfileUpdatedEvent
 import com.vertyll.veds.iam.UserRegisteredEvent
 import com.vertyll.veds.iam.application.port.outbound.AuthEventPublisherPort
+import com.vertyll.veds.iam.domain.model.User
+import com.vertyll.veds.iam.infrastructure.kafka.IamEventTypes
 import com.vertyll.veds.iam.infrastructure.kafka.IamKafkaTopics
 import com.vertyll.veds.mail.mail.MailRequestedCommand
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadSerializer
 import com.vertyll.veds.shared.messaging.event.Events
 import com.vertyll.veds.shared.messaging.kafka.KafkaOutboxProcessor
+import com.vertyll.veds.shared.messaging.kafka.contract.MessageContext
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import java.util.UUID
@@ -31,82 +34,85 @@ internal class KafkaAuthEventPublisherAdapter(
         val event =
             MailRequestedCommand
                 .newBuilder()
-                .setEventId(eventId)
-                .setTimestamp(Events.now())
                 .setTo(to)
                 .setTemplateName(templateName)
                 .setVariables(variables)
                 .setReplyTo(replyTo)
                 .setPriority(priority)
-                .setSagaId(sagaId)
                 .build()
         val payload = avroPayloadSerializer.serialize(IamKafkaTopics.MAIL_REQUESTED, event)
         kafkaOutboxProcessor.saveOutboxMessage(
             topic = IamKafkaTopics.MAIL_REQUESTED,
             key = eventId,
             payload = payload,
-            sagaId = sagaId,
-            eventId = eventId,
+            context =
+                MessageContext(
+                    type = IamEventTypes.MAIL_REQUESTED,
+                    subject = eventId,
+                    sagaId = sagaId,
+                    eventId = eventId,
+                ),
         )
         logger.info("Saved {} mail request to outbox (sagaId: {})", templateName, sagaId)
         logger.debug("Recipient of the {} mail request: {}", templateName, to)
     }
 
-    override fun publishUserRegistered(
-        userId: UUID,
-        email: String,
-        firstName: String?,
-        lastName: String?,
-    ) {
-        val eventId = Events.newId()
+    override fun publishUserRegistered(user: User) {
         val event =
             UserRegisteredEvent
                 .newBuilder()
-                .setEventId(eventId)
-                .setTimestamp(Events.now())
-                .setUserId(userId.toString())
-                .setEmail(email)
-                .setFirstName(firstName)
-                .setLastName(lastName)
+                .setUserId(accountOf(user).toString())
+                .setEmail(user.email)
+                .setFirstName(user.firstName)
+                .setLastName(user.lastName)
+                .setVersion(user.storedVersion())
                 .build()
-        enqueueUserEvent(IamKafkaTopics.USER_REGISTERED, userId, eventId, event)
+        enqueueUserEvent(
+            topic = IamKafkaTopics.USER_REGISTERED,
+            type = IamEventTypes.USER_REGISTERED,
+            userId = accountOf(user),
+            event = event,
+        )
     }
 
-    override fun publishUserProfileUpdated(
-        userId: UUID,
-        email: String,
-        firstName: String?,
-        lastName: String?,
-        avatarFileId: UUID?,
-    ) {
-        val eventId = Events.newId()
+    override fun publishUserProfileUpdated(user: User) {
         val event =
             UserProfileUpdatedEvent
                 .newBuilder()
-                .setEventId(eventId)
-                .setTimestamp(Events.now())
-                .setUserId(userId.toString())
-                .setEmail(email)
-                .setFirstName(firstName)
-                .setLastName(lastName)
-                .setAvatarFileId(avatarFileId?.toString())
+                .setUserId(accountOf(user).toString())
+                .setEmail(user.email)
+                .setFirstName(user.firstName)
+                .setLastName(user.lastName)
+                .setAvatarFileId(user.avatarFileId?.toString())
+                .setVersion(user.storedVersion())
                 .build()
-        enqueueUserEvent(IamKafkaTopics.USER_PROFILE_UPDATED, userId, eventId, event)
+        enqueueUserEvent(
+            topic = IamKafkaTopics.USER_PROFILE_UPDATED,
+            type = IamEventTypes.USER_PROFILE_UPDATED,
+            userId = accountOf(user),
+            event = event,
+        )
     }
 
     private fun enqueueUserEvent(
         topic: String,
+        type: String,
         userId: UUID,
-        eventId: String,
         event: Any,
     ) {
         kafkaOutboxProcessor.saveOutboxMessage(
             topic = topic,
             key = userId.toString(),
             payload = avroPayloadSerializer.serialize(topic, event),
-            sagaId = null,
-            eventId = eventId,
+            context = MessageContext(type = type, subject = userId.toString()),
         )
         logger.debug("Saved {} to outbox for user {}", topic, userId)
     }
 }
+
+private fun User.storedVersion(): Long = checkNotNull(version) { ALREADY_STORED }
+
+// The version orders the events about one aggregate, so it is the one the change was stored with.
+private const val ALREADY_STORED = "an event is published about what is already stored"
+
+private fun accountOf(user: User): UUID = checkNotNull(user.keycloakId) { "only a user with an account is announced" }

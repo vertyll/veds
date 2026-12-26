@@ -1,13 +1,16 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.kafka.consumer
 
 import com.vertyll.veds.iam.RolePermissionsChangedEvent
+import com.vertyll.veds.iam.RoleScope
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectRole
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectRoleCode
+import com.vertyll.veds.projectmanagement.project.domain.model.RoleRevision
 import com.vertyll.veds.projectmanagement.project.domain.model.Translation
 import com.vertyll.veds.projectmanagement.project.domain.repository.ProjectRoleRepository
 import com.vertyll.veds.projectmanagement.project.infrastructure.kafka.ProjectKafkaTopics
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadDeserializer
+import com.vertyll.veds.shared.messaging.kafka.CloudEventHeaders
 import com.vertyll.veds.shared.messaging.kafka.ProcessedEventGuard
 import org.slf4j.LoggerFactory
 import org.springframework.kafka.annotation.KafkaListener
@@ -28,49 +31,43 @@ internal class RolePermissionsConsumerAdapter(
     @Transactional
     fun onRolePermissionsChanged(
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
     ) {
         val topic = ProjectKafkaTopics.Consumed.ROLE_PERMISSIONS_CHANGED
-        if (eventId != null && !processedEventGuard.claim(eventId, GROUP_PREFIX + topic)) {
+        if (!processedEventGuard.claim(eventId, GROUP_PREFIX + topic)) {
             logger.debug("Already handled {} from {}", eventId, topic)
             return
         }
 
         val event = avroPayloadDeserializer.deserialize(topic, payload) as RolePermissionsChangedEvent
 
-        if (event.scope.toString() != PROJECT_SCOPE) {
+        if (event.scope != RoleScope.PROJECT) {
             logger.debug("Ignoring {} role {}: only a project role can be held in a project", event.scope, event.role)
             return
         }
 
         val code = ProjectRoleCode(event.role.toString())
-        val existing = roleRepository.findByCode(code)
-
-        if (event.removed) {
-            existing?.let { roleRepository.save(it.copy(isActive = false, permissions = emptySet())) }
-            logger.info("Deactivated project role {}: iam no longer defines it", code)
+        val known =
+            roleRepository.findByCode(code)
+                ?: ProjectRole.create(code = code, permissions = emptySet(), translations = setOf(defaultTranslation(code)))
+        val announced =
+            known.announcedAs(
+                announced = RoleRevision(generation = event.generation, version = event.version),
+                permissions = event.permissions.mapTo(mutableSetOf()) { it.toString() },
+                unrestricted = event.unrestricted,
+                isActive = !event.removed,
+            )
+        if (announced === known) {
+            logger.info("Skipping version {} of role {}: a newer one is already known", event.version, code)
             return
         }
 
-        val granted = event.permissions.mapTo(mutableSetOf()) { it.toString() }.toSet()
-
-        roleRepository.save(
-            existing
-                ?.withPermissions(granted)
-                ?.copy(unrestricted = event.unrestricted)
-                ?: ProjectRole.create(
-                    code = code,
-                    permissions = granted,
-                    translations = setOf(defaultTranslation(code)),
-                    unrestricted = event.unrestricted,
-                ),
-        )
+        roleRepository.save(announced)
     }
 
     private fun defaultTranslation(code: ProjectRoleCode) = Translation(language = LanguageTag.of("en"), name = code.value)
 
     private companion object {
         const val GROUP_PREFIX = "project-management-service:"
-        const val PROJECT_SCOPE = "PROJECT"
     }
 }

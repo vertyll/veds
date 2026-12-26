@@ -1,5 +1,6 @@
 package com.vertyll.veds.shared.messaging.kafka
 
+import com.vertyll.veds.shared.messaging.kafka.contract.MessageContext
 import com.vertyll.veds.shared.messaging.kafka.contract.OutboxStatus
 import org.junit.jupiter.api.Test
 import org.springframework.kafka.core.DefaultKafkaProducerFactory
@@ -26,11 +27,14 @@ internal class OutboxWriteTest {
             kafkaTemplate = KafkaTemplate(DefaultKafkaProducerFactory(emptyMap())),
             properties = KafkaOutboxProperties(),
             dispatchTx = OutboxDispatchTx(repository),
+            source = "/orders",
         )
+
+    private val context = MessageContext(type = "com.vertyll.veds.order.placed", subject = "order-1")
 
     @Test
     fun `a queued message starts pending and unretried`() {
-        processor.saveOutboxMessage("project-created", "key-1", byteArrayOf(1, 2, 3))
+        processor.saveOutboxMessage("order-placed", "key-1", byteArrayOf(1, 2, 3), context)
 
         val message = repository.saved.single()
         assertEquals(OutboxStatus.PENDING, message.status)
@@ -40,10 +44,10 @@ internal class OutboxWriteTest {
 
     @Test
     fun `carries the topic, key and payload the dispatcher will publish`() {
-        processor.saveOutboxMessage("project-created", "key-1", byteArrayOf(7, 8))
+        processor.saveOutboxMessage("order-placed", "key-1", byteArrayOf(7, 8), context)
 
         val message = repository.saved.single()
-        assertEquals("project-created", message.topic)
+        assertEquals("order-placed", message.topic)
         assertEquals("key-1", message.key)
         assertContentEquals(byteArrayOf(7, 8), message.payload)
     }
@@ -54,7 +58,7 @@ internal class OutboxWriteTest {
      */
     @Test
     fun `keeps the saga correlation on the row`() {
-        processor.saveOutboxMessage("project-created", "key-1", byteArrayOf(1), sagaId = "saga-42")
+        processor.saveOutboxMessage("order-placed", "key-1", byteArrayOf(1), context.copy(sagaId = "saga-42"))
 
         assertEquals("saga-42", repository.saved.single().sagaId)
         assertEquals(1, repository.findBySagaId("saga-42").size)
@@ -62,7 +66,7 @@ internal class OutboxWriteTest {
 
     @Test
     fun `keeps a caller-supplied event id so consumers can deduplicate`() {
-        processor.saveOutboxMessage("project-created", "key-1", byteArrayOf(1), eventId = "e-7")
+        processor.saveOutboxMessage("order-placed", "key-1", byteArrayOf(1), context.copy(eventId = "e-7"))
 
         assertEquals("e-7", repository.saved.single().eventId)
         assertNotNull(repository.findByEventId("e-7"))

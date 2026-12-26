@@ -2,6 +2,7 @@ package com.vertyll.veds.projectmanagement.project.infrastructure.persistence.ad
 
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectRole
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectRoleCode
+import com.vertyll.veds.projectmanagement.project.domain.model.RoleRevision
 import com.vertyll.veds.projectmanagement.project.domain.repository.ProjectRoleRepository
 import com.vertyll.veds.projectmanagement.project.infrastructure.persistence.entity.ProjectRoleJpaEntity
 import com.vertyll.veds.projectmanagement.project.infrastructure.persistence.entity.TranslationEmbeddable
@@ -35,6 +36,8 @@ private fun ProjectRole.toJpaEntity() =
         translations = this.translations.map { TranslationEmbeddable.from(it) }.toMutableSet(),
         createdAt = this.createdAt,
         updatedAt = this.updatedAt,
+        iamGeneration = this.revision.generation,
+        iamVersion = this.revision.version,
         version = this.version,
     )
 
@@ -48,5 +51,6 @@ internal fun ProjectRoleJpaEntity.toDomain() =
         translations = this.translations.map { it.toDomain() }.toSet(),
         createdAt = this.createdAt,
         updatedAt = this.updatedAt,
+        revision = RoleRevision(generation = this.iamGeneration, version = this.iamVersion),
         version = this.version,
     )

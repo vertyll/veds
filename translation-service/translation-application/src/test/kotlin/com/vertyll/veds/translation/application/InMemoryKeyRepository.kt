@@ -22,7 +22,7 @@ internal class InMemoryKeyRepository : TranslationKeyRepository {
         sourceService: String?,
         status: TranslationStatus?,
         pageRequest: PageRequest,
-    ) = PageResult(content = stored.values.toList(), page = 0, size = stored.size, totalElements = stored.size.toLong())
+    ) = PageResult(content = stored.values.toList(), offset = 0, limit = stored.size, totalElements = stored.size.toLong())
 
     override fun findAll() = stored.values.toList()
 }

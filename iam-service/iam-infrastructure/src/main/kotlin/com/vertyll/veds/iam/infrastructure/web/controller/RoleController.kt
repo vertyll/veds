@@ -26,31 +26,19 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
-import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.util.UriUtils
+import java.net.URI
 
 @RestController
-@RequestMapping("/roles")
 @Tag(name = "Roles", description = "Role management APIs")
 internal class RoleController(
     private val roleServiceCommands: RoleCommandUseCase,
     private val roleServiceQueries: RoleQueryUseCase,
 ) {
     @PreAuthorize("@authz.has('ROLES_VIEW')")
-    @GetMapping("/{id}")
-    @Operation(summary = "Get role by ID")
-    fun getRoleById(
-        @PathVariable id: Long,
-    ): ResponseEntity<RoleResponse> {
-        val role = roleServiceQueries.getRoleById(id)
-        val etag = ETagUtils.buildWeakETag(role.version)
-        val response = ResponseEntity.ok(role)
-        return if (etag != null) ResponseEntity.status(HttpStatus.OK).eTag(etag).body(response.body) else response
-    }
-
-    @PreAuthorize("@authz.has('ROLES_VIEW')")
-    @GetMapping("/name/{name}")
+    @GetMapping("/roles/{name}")
     @Operation(summary = "Get role by name")
     fun getRoleByName(
         @PathVariable name: String,
@@ -62,7 +50,7 @@ internal class RoleController(
     }
 
     @PreAuthorize("@authz.has('ROLES_VIEW')")
-    @GetMapping
+    @GetMapping("/roles")
     @Operation(summary = "Get all roles, optionally only those held in one scope")
     fun getAllRoles(
         @RequestParam(required = false) scope: String?,
@@ -79,7 +67,7 @@ internal class RoleController(
     }
 
     @PreAuthorize("@authz.has('ROLES_MANAGE')")
-    @PostMapping
+    @PostMapping("/roles")
     @Operation(summary = "Create a role")
     fun createRole(
         @Valid @RequestBody request: CreateRoleRequest,
@@ -93,11 +81,11 @@ internal class RoleController(
                     scope = RoleScope.fromString(request.scope) ?: throw ApiException(IamError.ROLE_NOT_FOUND),
                 ),
             )
-        return ResponseEntity.status(HttpStatus.CREATED).body(role)
+        return ResponseEntity.created(URI.create("roles/${UriUtils.encodePathSegment(role.name, Charsets.UTF_8)}")).body(role)
     }
 
     @PreAuthorize("@authz.has('ROLES_MANAGE')")
-    @PutMapping("/name/{name}")
+    @PutMapping("/roles/{name}")
     @Operation(summary = "Change what a role grants")
     fun updateRole(
         @PathVariable name: String,
@@ -115,17 +103,17 @@ internal class RoleController(
     }
 
     @PreAuthorize("@authz.has('ROLES_MANAGE')")
-    @DeleteMapping("/name/{name}")
+    @DeleteMapping("/roles/{name}")
     @Operation(summary = "Delete a role")
     fun deleteRole(
         @PathVariable name: String,
     ): ResponseEntity<Any> {
         roleServiceCommands.deleteRole(name)
-        return ResponseEntity.ok().build()
+        return ResponseEntity.noContent().build()
     }
 
     @PreAuthorize("@authz.has('USERS_VIEW')")
-    @GetMapping("/user/{userId}")
+    @GetMapping("/users/{userId}/roles")
     @Operation(summary = "Get roles for a user")
     fun getRolesForUser(
         @PathVariable userId: Long,
@@ -135,7 +123,7 @@ internal class RoleController(
     }
 
     @PreAuthorize("@authz.has('USERS_MANAGE')")
-    @PostMapping("/user/{userId}/role/{roleName}")
+    @PutMapping("/users/{userId}/roles/{roleName}")
     @Operation(summary = "Assign a role to a user")
     fun assignRoleToUser(
         @PathVariable userId: Long,
@@ -144,11 +132,11 @@ internal class RoleController(
     ): ResponseEntity<Any> {
         val version = ETagUtils.parseIfMatchToVersion(ifMatch)
         roleServiceCommands.assignRoleToUser(userId, roleName, version)
-        return ResponseEntity.ok().build()
+        return ResponseEntity.noContent().build()
     }
 
     @PreAuthorize("@authz.has('USERS_MANAGE')")
-    @DeleteMapping("/user/{userId}/role/{roleName}")
+    @DeleteMapping("/users/{userId}/roles/{roleName}")
     @Operation(summary = "Remove a role from a user")
     fun removeRoleFromUser(
         @PathVariable userId: Long,
@@ -157,6 +145,6 @@ internal class RoleController(
     ): ResponseEntity<Any> {
         val version = ETagUtils.parseIfMatchToVersion(ifMatch)
         roleServiceCommands.removeRoleFromUser(userId, roleName, version)
-        return ResponseEntity.ok().build()
+        return ResponseEntity.noContent().build()
     }
 }

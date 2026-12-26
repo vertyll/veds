@@ -14,9 +14,10 @@ import java.util.UUID
 internal class TaskPersistenceAdapter(
     private val repository: TaskJpaRepository,
 ) : TaskRepository {
-    override fun save(task: Task): Task = repository.save(task.toJpaEntity()).toDomain()
+    override fun save(task: Task): Task = repository.saveAndFlush(task.toJpaEntity()).toDomain()
 
-    override fun saveAll(tasks: Collection<Task>): List<Task> = repository.saveAll(tasks.map { it.toJpaEntity() }).map { it.toDomain() }
+    override fun saveAll(tasks: Collection<Task>): List<Task> =
+        repository.saveAllAndFlush(tasks.map { it.toJpaEntity() }).map { it.toDomain() }
 
     override fun findById(id: UUID): Task? = repository.findByIdOrNull(id)?.toDomain()
 

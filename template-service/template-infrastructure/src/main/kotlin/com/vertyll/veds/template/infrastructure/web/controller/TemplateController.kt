@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping("/template")
+@RequestMapping("/templates")
 @PreAuthorize("isAuthenticated()")
 internal class TemplateController(
     private val templateCommands: TemplateCommandUseCase,

@@ -17,6 +17,7 @@ data class ProjectRole(
     val translations: Set<Translation> = emptySet(),
     val createdAt: Instant = Instant.now(),
     val updatedAt: Instant = Instant.now(),
+    val revision: RoleRevision = RoleRevision.NONE,
     val version: Long? = null,
 ) {
     init {
@@ -29,7 +30,27 @@ data class ProjectRole(
 
     fun translationFor(language: LanguageTag): Translation = translations.resolveFor(language)
 
-    fun withPermissions(newPermissions: Set<String>): ProjectRole = copy(permissions = newPermissions, updatedAt = Instant.now())
+    /**
+     * The role as iam-service announced it at [announced], or this one unchanged when it already
+     * comes from a newer revision. A role iam-service has removed stays, inactive.
+     */
+    fun announcedAs(
+        announced: RoleRevision,
+        permissions: Set<String>,
+        unrestricted: Boolean,
+        isActive: Boolean,
+    ): ProjectRole =
+        if (revision > announced) {
+            this
+        } else {
+            copy(
+                revision = announced,
+                permissions = permissions,
+                unrestricted = unrestricted,
+                isActive = isActive,
+                updatedAt = Instant.now(),
+            )
+        }
 
     companion object {
         fun create(

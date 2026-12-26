@@ -12,16 +12,14 @@ import java.util.UUID
 internal class RecipientDirectoryPersistenceAdapter(
     private val repository: RecipientRefJpaRepository,
 ) : RecipientDirectoryRepository {
-    override fun save(recipient: RecipientRef): RecipientRef =
-        repository
-            .save(
-                RecipientRefJpaEntity(
-                    userId = recipient.userId,
-                    email = recipient.email,
-                    displayName = recipient.displayName,
-                    updatedAt = recipient.updatedAt,
-                ),
-            ).toDomain()
+    override fun save(recipient: RecipientRef) =
+        repository.saveUnlessNewerIsKnown(
+            userId = recipient.userId,
+            email = recipient.email,
+            displayName = recipient.displayName,
+            version = recipient.version,
+            updatedAt = recipient.updatedAt,
+        )
 
     override fun findById(userId: UUID): RecipientRef? = repository.findByIdOrNull(userId)?.toDomain()
 
@@ -33,5 +31,6 @@ private fun RecipientRefJpaEntity.toDomain() =
         userId = userId,
         email = email,
         displayName = displayName,
+        version = version,
         updatedAt = updatedAt,
     )

@@ -9,6 +9,8 @@ data class UserRef(
     val firstName: String? = null,
     val lastName: String? = null,
     val avatarFileId: UUID? = null,
+    /** The version of the user in iam-service this was built from; `null` when known from a token only. */
+    val version: Long? = null,
     val updatedAt: Instant = Instant.now(),
 ) {
     val displayName: String

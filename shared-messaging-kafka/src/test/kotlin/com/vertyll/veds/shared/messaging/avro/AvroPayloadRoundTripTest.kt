@@ -20,7 +20,6 @@ class AvroPayloadRoundTripTest {
             mapOf(
                 "schema.registry.url" to registry,
                 "auto.register.schemas" to autoRegister.toString(),
-                "use.latest.version" to (!autoRegister).toString(),
             ),
         security = KafkaInfraProperties.Security("PLAINTEXT"),
         ssl = KafkaInfraProperties.Ssl("", "PKCS12", ""),

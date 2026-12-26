@@ -8,5 +8,4 @@ enum class SagaStepNames(
     PERSIST_INVITATION("PersistInvitation"),
     REQUEST_INVITATION_MAIL("RequestInvitationMail"),
     ARCHIVE_PROJECT("ArchiveProject"),
-    PUBLISH_PROJECT_ARCHIVED("PublishProjectArchived"),
 }

@@ -60,8 +60,8 @@ All of them live in `shared-messaging-kafka` and `shared-saga-engine`:
 Services communicate asynchronously through Kafka events. Integration events are defined as **Avro** schemas under
 `contracts/<service>/<topic>/v<n>/*.avsc` and serialized in binary form with Schema Registry. In the cluster the
 schemas are registered from `contracts/` by the provisioner, before the services start, and a service registers none
-of its own: its serializer writes with the latest schema registered for the topic (`auto.register.schemas: false`,
-`use.latest.version: true` in `shared-messaging-config.yml`), so a publish whose schema was never registered fails.
+of its own (`auto.register.schemas: false` in `shared-messaging-config.yml`): its serializer looks up the schema its
+classes were generated from, so a publish whose schema was never registered fails.
 Locally and in tests the serializer registers what it does not find.
 
 > [!NOTE]
@@ -72,5 +72,5 @@ Locally and in tests the serializer registers what it does not find.
 | Event                                 | Publisher                    | Consumer                     | Details                                                                                                                                                                                                |
 |---------------------------------------|------------------------------|------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `MailRequestedCommand`                | `notification-service`       | `mail-service`               | A command, not a fact: the caller names the template and the recipient, and mail-service owns the wording. Its contract therefore belongs to the consumer.                                             |
-| `MailSentEvent`<br/>`MailFailedEvent` | `mail-service`               | `project-management-service` | Published through the Transactional Outbox, carrying the saga id back so the originating saga can be advanced or failed.                                                                               |
+| `MailSentEvent`<br/>`MailFailedEvent` | `mail-service`               | `project-management-service` | Published through the Transactional Outbox, carrying the saga id back in `ce_correlationid` so the originating saga can be advanced or failed.                                                         |
 | Compensation Actions                  | `project-management-service` | `project-management-service` | Published to the internal `saga-compensation-project` topic as an Avro **tagged union**, decoded by an ACL translator into a typed `sealed interface` and handled by a compile-time exhaustive `when`. |

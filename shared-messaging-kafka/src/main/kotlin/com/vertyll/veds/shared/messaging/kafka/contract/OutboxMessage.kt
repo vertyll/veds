@@ -18,8 +18,14 @@ interface OutboxMessage {
     /** Storage-assigned surrogate id; `null` until the row is first persisted. */
     val id: Long?
 
-    /** Stable business identifier propagated as the `eventId` Kafka header (idempotency key on the consumer side). */
+    /** Stable business identifier sent as the CloudEvents `id` (idempotency key on the consumer side). */
     val eventId: String
+
+    /** The CloudEvents `type`: what the message is. */
+    val type: String
+
+    /** The CloudEvents `subject`: the id of the aggregate the message is about. */
+    val subject: String
 
     /** Target Kafka topic name. */
     val topic: String
@@ -48,7 +54,7 @@ interface OutboxMessage {
     /** Instant of the most recent retry; used together with `application.outbox.retry-cooldown` to throttle redelivery. */
     val lastRetryAt: Instant?
 
-    /** Optional saga correlation id (`Saga.id`) so saga-related outbox rows can be located quickly. */
+    /** Optional saga id (`Saga.id`), sent as the correlation id, by which the rows of one saga are found. */
     val sagaId: String?
 
     /** JPA optimistic-locking version, or `null` for storage backends that do not provide one. */

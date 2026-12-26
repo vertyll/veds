@@ -5,31 +5,35 @@
   "doc": "Published when a file is deleted, so contexts holding a reference can drop it. Without this a task keeps an attachment that resolves to nothing and offers a broken link.",
   "fields": [
     {
-      "name": "eventId",
-      "type": "string"
-    },
-    {
-      "name": "timestamp",
-      "type": {
-        "type": "long",
-        "logicalType": "timestamp-millis"
-      }
-    },
-    {
-      "name": "fileId",
+      "name": "file_id",
       "type": "string"
     },
     {
       "name": "scope",
-      "type": "string"
+      "type": {
+        "type": "enum",
+        "name": "FileScope",
+        "symbols": [
+          "UNSPECIFIED",
+          "USER_AVATAR",
+          "PROJECT_ICON",
+          "TASK_ATTACHMENT"
+        ],
+        "default": "UNSPECIFIED"
+      }
     },
     {
-      "name": "scopeId",
+      "name": "scope_id",
       "type": [
         "null",
         "string"
       ],
       "default": null
+    },
+    {
+      "name": "version",
+      "type": "long",
+      "doc": "The file's version, which grows with every change: of two events about one file, the one with the higher version is newer."
     }
   ]
 }

@@ -21,7 +21,7 @@ internal class InMemoryProjectRepository : ProjectRepository {
     override fun search(
         criteria: ProjectSearchCriteria,
         pageRequest: PageRequest,
-    ) = PageResult(content = stored.values.toList(), page = 0, size = stored.size, totalElements = stored.size.toLong())
+    ) = PageResult(content = stored.values.toList(), offset = 0, limit = stored.size, totalElements = stored.size.toLong())
 
     override fun existsById(id: UUID) = stored.containsKey(id)
 }

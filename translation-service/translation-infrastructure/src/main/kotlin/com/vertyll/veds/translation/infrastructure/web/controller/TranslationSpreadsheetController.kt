@@ -53,7 +53,7 @@ internal class TranslationSpreadsheetController(
     }
 
     @PreAuthorize("@authz.has('TRANSLATIONS_EDIT')")
-    @PostMapping("/import", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    @PostMapping("/imports", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     @Operation(summary = "Apply translations from a spreadsheet")
     fun import(
         @AuthenticationPrincipal jwt: Jwt,

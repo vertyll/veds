@@ -12,7 +12,7 @@ import java.util.UUID
 internal class ProjectMemberPersistenceAdapter(
     private val repository: ProjectMemberJpaRepository,
 ) : ProjectMemberRepository {
-    override fun save(member: ProjectMember): ProjectMember = repository.save(member.toJpaEntity()).toDomain()
+    override fun save(member: ProjectMember): ProjectMember = repository.saveAndFlush(member.toJpaEntity()).toDomain()
 
     override fun findById(id: UUID): ProjectMember? = repository.findByIdOrNull(id)?.toDomain()
 

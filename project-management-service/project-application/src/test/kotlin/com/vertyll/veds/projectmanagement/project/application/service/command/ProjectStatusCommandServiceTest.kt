@@ -8,7 +8,6 @@ import com.vertyll.veds.projectmanagement.project.application.InMemoryProjectRep
 import com.vertyll.veds.projectmanagement.project.application.InMemoryRoleRepository
 import com.vertyll.veds.projectmanagement.project.application.InMemoryStatusRepository
 import com.vertyll.veds.projectmanagement.project.application.POLISH
-import com.vertyll.veds.projectmanagement.project.application.RecordingEventPublisher
 import com.vertyll.veds.projectmanagement.project.application.RecordingModuleEvents
 import com.vertyll.veds.projectmanagement.project.application.command.CreateStatusCommand
 import com.vertyll.veds.projectmanagement.project.application.command.ReorderStatusesCommand
@@ -42,14 +41,12 @@ internal class ProjectStatusCommandServiceTest {
     private val projects = InMemoryProjectRepository()
     private val members = InMemoryMemberRepository()
     private val roles = InMemoryRoleRepository()
-    private val events = RecordingEventPublisher()
     private val moduleEvents = RecordingModuleEvents()
 
     private val service =
         ProjectStatusCommandService(
             statusRepository = statuses,
             authorization = ProjectAuthorizationService(projects, members, roles),
-            eventPublisher = events,
             moduleEvents = moduleEvents,
             translationCompleteness = TranslationCompletenessValidator { setOf(ENGLISH, POLISH) },
         )
@@ -133,13 +130,6 @@ internal class ProjectStatusCommandServiceTest {
     }
 
     @Test
-    fun `creating announces the status to other services`() {
-        val response = service.createStatus(existing.id, CreateStatusCommand(FF0000, StatusStage.IN_PROGRESS, complete), owner, ENGLISH)
-
-        assertEquals(listOf("StatusChanged(${existing.id},${response.id},removed=false)"), events.published)
-    }
-
-    @Test
     fun `a status missing a language is refused`() {
         val error =
             assertFailsWith<ApiException> {
@@ -166,7 +156,6 @@ internal class ProjectStatusCommandServiceTest {
         }
 
         assertTrue(statuses.stored.isEmpty())
-        assertTrue(events.published.isEmpty())
     }
 
     @Test
@@ -183,7 +172,7 @@ internal class ProjectStatusCommandServiceTest {
     }
 
     @Test
-    fun `deactivating a status is announced as a removal`() {
+    fun `a deactivated status stays, inactive`() {
         val status = givenStatus()
 
         service
@@ -197,11 +186,10 @@ internal class ProjectStatusCommandServiceTest {
             )
 
         assertTrue(!statuses.findById(status.id)!!.isActive)
-        assertEquals(listOf("StatusChanged(${existing.id},${status.id},removed=true)"), events.published)
     }
 
     @Test
-    fun `reactivating a status is announced as a change`() {
+    fun `a status can be active again`() {
         val status = givenStatus(isActive = false)
 
         service
@@ -214,7 +202,7 @@ internal class ProjectStatusCommandServiceTest {
                 0L,
             )
 
-        assertEquals(listOf("StatusChanged(${existing.id},${status.id},removed=false)"), events.published)
+        assertTrue(statuses.findById(status.id)!!.isActive)
     }
 
     @Test
@@ -276,13 +264,12 @@ internal class ProjectStatusCommandServiceTest {
     }
 
     @Test
-    fun `deleting removes the status and tells the task module and other services it is gone`() {
+    fun `deleting removes the status and tells the task module it is gone`() {
         val status = givenStatus()
 
         service.deleteStatus(existing.id, status.id, owner)
 
         assertNull(statuses.findById(status.id))
-        assertEquals(listOf("StatusChanged(${existing.id},${status.id},removed=true)"), events.published)
         assertEquals(listOf<ProjectModuleEvent>(ProjectModuleEvent.StatusRemoved(status.id)), moduleEvents.published)
     }
 

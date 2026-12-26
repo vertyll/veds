@@ -69,18 +69,7 @@ class ProjectCommandService(
                 ),
             )
 
-        eventPublisher.publishProjectCreated(
-            projectId = project.id,
-            name = project.name,
-            ownerId = actor.id,
-            hiddenWorkLogEnabled = project.hiddenWorkLogEnabled,
-        )
-        eventPublisher.publishMemberJoined(
-            projectId = project.id,
-            memberId = manager.id,
-            userId = manager.userId,
-            roleCode = managerRole.code.value,
-        )
+        eventPublisher.publishMemberJoined(member = manager, roleCode = managerRole.code.value)
 
         return ProjectResponse.from(project, authorization.effectivePermissions(projectId = project.id, actorId = actor.id))
     }
@@ -113,12 +102,6 @@ class ProjectCommandService(
                     .estimateIn(command.estimationUnit),
             )
 
-        eventPublisher.publishProjectUpdated(
-            projectId = updated.id,
-            name = updated.name,
-            hiddenWorkLogEnabled = updated.hiddenWorkLogEnabled,
-        )
-
         return ProjectResponse.from(updated, authorization.effectivePermissions(updated.id, actorId))
     }
 
@@ -134,6 +117,5 @@ class ProjectCommandService(
         }
 
         projectRepository.save(project.archive())
-        eventPublisher.publishProjectArchived(project.id)
     }
 }

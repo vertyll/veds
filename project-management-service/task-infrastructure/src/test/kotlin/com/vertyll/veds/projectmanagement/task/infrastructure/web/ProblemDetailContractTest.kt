@@ -40,22 +40,22 @@ internal class ProblemDetailContractTest(
     fun `a validation refusal names the fields that were rejected`() {
         mockMvc
             .perform(
-                post("/tasks/project/{projectId}", UUID.randomUUID())
+                post("/projects/{projectId}/tasks", UUID.randomUUID())
                     .with(caller())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"name":"","storyPoints":-1}"""),
+                    .content("""{"name":"","story_points":-1}"""),
             ).andExpect(status().isBadRequest)
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
             .andExpect(jsonPath("$.code").value("common.validationFailed"))
             .andExpect(jsonPath("$.fields.name").value("validation.task.nameRequired"))
-            .andExpect(jsonPath("$.fields.storyPoints").value("validation.task.pointsNegative"))
+            .andExpect(jsonPath("$.fields.story_points").value("validation.task.pointsNegative"))
     }
 
     @Test
     fun `a task name longer than its limit is refused by its own message`() {
         mockMvc
             .perform(
-                post("/tasks/project/{projectId}", UUID.randomUUID())
+                post("/projects/{projectId}/tasks", UUID.randomUUID())
                     .with(caller())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""{"name":"${"a".repeat(256)}"}"""),
@@ -86,7 +86,7 @@ internal class ProblemDetailContractTest(
     fun `an unreadable body is refused without inventing an empty field list`() {
         mockMvc
             .perform(
-                post("/tasks/project/{projectId}", UUID.randomUUID())
+                post("/projects/{projectId}/tasks", UUID.randomUUID())
                     .with(caller())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("{\"name\":"),
@@ -98,7 +98,7 @@ internal class ProblemDetailContractTest(
     @Test
     fun `a success is the payload itself`() {
         mockMvc
-            .perform(get("/tasks/project/{projectId}/permissions", UUID.randomUUID()).with(caller()))
+            .perform(get("/projects/{projectId}/task-permissions", UUID.randomUUID()).with(caller()))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.data").doesNotExist())
             .andExpect(jsonPath("$.message").doesNotExist())

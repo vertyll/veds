@@ -13,14 +13,12 @@ interface OutboxMessageFactory {
      * @param topic Kafka destination topic.
      * @param key Kafka record key (partitioning).
      * @param payload Pre-serialized record value.
-     * @param sagaId Optional saga correlation id.
-     * @param eventId Optional caller-supplied event id; implementations generate one when `null`.
+     * @param context What the message says about itself beside its payload.
      */
     fun create(
         topic: String,
         key: String,
         payload: ByteArray,
-        sagaId: String?,
-        eventId: String?,
+        context: MessageContext,
     ): OutboxMessage
 }

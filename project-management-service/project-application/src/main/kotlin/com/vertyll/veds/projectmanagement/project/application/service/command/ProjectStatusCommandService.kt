@@ -5,7 +5,6 @@ import com.vertyll.veds.projectmanagement.project.application.command.ReorderSta
 import com.vertyll.veds.projectmanagement.project.application.command.UpdateStatusCommand
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusFormResponse
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectStatusCommandUseCase
-import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectEventPublisherPort
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectModuleEventPort
 import com.vertyll.veds.projectmanagement.project.application.service.ProjectAuthorizationService
 import com.vertyll.veds.projectmanagement.project.application.service.TranslationCompletenessValidator
@@ -16,7 +15,6 @@ import com.vertyll.veds.projectmanagement.project.domain.model.ProjectPermission
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectStatus
 import com.vertyll.veds.projectmanagement.project.domain.model.StatusStage
 import com.vertyll.veds.projectmanagement.project.domain.model.VersionGuard
-import com.vertyll.veds.projectmanagement.project.domain.model.names
 import com.vertyll.veds.projectmanagement.project.domain.repository.ProjectStatusRepository
 import com.vertyll.veds.sharederror.ApiException
 import java.util.UUID
@@ -24,7 +22,6 @@ import java.util.UUID
 class ProjectStatusCommandService(
     private val statusRepository: ProjectStatusRepository,
     private val authorization: ProjectAuthorizationService,
-    private val eventPublisher: ProjectEventPublisherPort,
     private val moduleEvents: ProjectModuleEventPort,
     private val translationCompleteness: TranslationCompletenessValidator,
 ) : ProjectStatusCommandUseCase {
@@ -47,14 +44,6 @@ class ProjectStatusCommandService(
                     translations = command.translations,
                 ),
             )
-
-        eventPublisher.publishStatusChanged(
-            projectId = projectId,
-            statusId = status.id,
-            names = status.translations.names(),
-            color = status.color,
-            removed = false,
-        )
 
         return ProjectStatusFormResponse.from(status, language)
     }
@@ -90,14 +79,6 @@ class ProjectStatusCommandService(
             moduleEvents.publish(ProjectModuleEvent.StatusCompletionChanged(updated.id, completed))
         }
 
-        eventPublisher.publishStatusChanged(
-            projectId = projectId,
-            statusId = updated.id,
-            names = updated.translations.names(),
-            color = updated.color,
-            removed = !updated.isActive,
-        )
-
         return ProjectStatusFormResponse.from(updated, language)
     }
 
@@ -125,14 +106,6 @@ class ProjectStatusCommandService(
         val status = loadOwnedStatus(projectId, statusId)
         statusRepository.delete(status.id)
         moduleEvents.publish(ProjectModuleEvent.StatusRemoved(status.id))
-
-        eventPublisher.publishStatusChanged(
-            projectId = projectId,
-            statusId = status.id,
-            names = status.translations.names(),
-            color = status.color,
-            removed = true,
-        )
     }
 
     private fun loadOwnedStatus(

@@ -2,34 +2,28 @@
   "type": "record",
   "name": "ProjectMemberJoinedEvent",
   "namespace": "com.vertyll.veds.project",
-  "doc": "Published when a user joins a project or has their project role changed. Task-service uses this to maintain the membership read model it authorizes task access against.",
+  "doc": "Published when a user joins a project or has their project role changed. Notification-service tells the user about it.",
   "fields": [
     {
-      "name": "eventId",
+      "name": "project_id",
       "type": "string"
     },
     {
-      "name": "timestamp",
-      "type": {
-        "type": "long",
-        "logicalType": "timestamp-millis"
-      }
-    },
-    {
-      "name": "projectId",
+      "name": "member_id",
       "type": "string"
     },
     {
-      "name": "memberId",
+      "name": "user_id",
       "type": "string"
     },
     {
-      "name": "userId",
+      "name": "role_code",
       "type": "string"
     },
     {
-      "name": "roleCode",
-      "type": "string"
+      "name": "version",
+      "type": "long",
+      "doc": "The member's version, which grows with every change: of two events about one member, the one with the higher version is newer."
     }
   ]
 }

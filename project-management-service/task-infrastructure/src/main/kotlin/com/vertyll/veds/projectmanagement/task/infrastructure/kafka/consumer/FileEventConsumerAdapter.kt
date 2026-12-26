@@ -3,6 +3,7 @@ package com.vertyll.veds.projectmanagement.task.infrastructure.kafka.consumer
 import com.vertyll.veds.file.FileDeletedEvent
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.FileProjectionUseCase
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadDeserializer
+import com.vertyll.veds.shared.messaging.kafka.CloudEventHeaders
 import com.vertyll.veds.shared.messaging.kafka.ProcessedEventGuard
 import org.slf4j.LoggerFactory
 import org.springframework.kafka.annotation.KafkaListener
@@ -24,9 +25,9 @@ internal class FileEventConsumerAdapter(
     @Transactional
     fun onFileDeleted(
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
     ) {
-        if (eventId != null && !processedEventGuard.claim(eventId, GROUP)) {
+        if (!processedEventGuard.claim(eventId, GROUP)) {
             logger.info("Skipping duplicate event {} for {}", eventId, GROUP)
             return
         }

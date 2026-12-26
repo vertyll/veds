@@ -1,5 +1,7 @@
 package com.vertyll.veds.notification.infrastructure.web.controller
 
+import com.vertyll.veds.notification.application.command.DismissNotificationsCommand
+import com.vertyll.veds.notification.application.command.MarkReadCommand
 import com.vertyll.veds.notification.application.dto.NotificationResponse
 import com.vertyll.veds.notification.application.dto.NotificationSearchParams
 import com.vertyll.veds.notification.application.dto.NotificationSettingsResponse
@@ -8,15 +10,17 @@ import com.vertyll.veds.notification.application.dto.UnreadCountResponse
 import com.vertyll.veds.notification.application.port.inbound.command.NotificationCommandUseCase
 import com.vertyll.veds.notification.application.port.inbound.query.NotificationQueryUseCase
 import com.vertyll.veds.notification.domain.model.NotificationType
-import com.vertyll.veds.notification.infrastructure.web.dto.DismissNotificationsRequest
-import com.vertyll.veds.notification.infrastructure.web.dto.MarkReadRequest
+import com.vertyll.veds.notification.domain.model.PageRequest
+import com.vertyll.veds.notification.infrastructure.web.dto.ChooseNotificationsRequest
 import com.vertyll.veds.notification.infrastructure.web.dto.UpdateSettingsRequest
 import com.vertyll.veds.notification.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
+import com.vertyll.veds.shared.web.http.PageQuery
 import com.vertyll.veds.shared.web.security.ScopedToCaller
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import org.springdoc.core.annotations.ParameterObject
 import org.springframework.http.HttpHeaders
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -45,18 +49,16 @@ internal class NotificationController(
     @Suppress("LongParameterList")
     fun list(
         @AuthenticationPrincipal jwt: Jwt,
-        @RequestParam(defaultValue = "false") onlyUnread: Boolean,
-        @RequestParam(required = false) projectId: UUID?,
+        @RequestParam("only_unread", defaultValue = "false") onlyUnread: Boolean,
+        @RequestParam("project_id", required = false) projectId: UUID?,
         @RequestParam(required = false) type: NotificationType?,
-        @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) size: Int,
+        @Valid @ParameterObject page: PageQuery,
     ): ResponseEntity<PagedResponse<NotificationResponse>> {
         val notifications =
             queries.list(
                 params = NotificationSearchParams(onlyUnread, projectId, type),
                 actorId = CurrentUser.idOf(jwt),
-                page = page,
-                size = size,
+                pageRequest = PageRequest(offset = page.offset, limit = page.limit),
             )
         return ResponseEntity.ok(notifications)
     }
@@ -70,44 +72,28 @@ internal class NotificationController(
         return ResponseEntity.ok(UnreadCountResponse(unread))
     }
 
-    @PostMapping("/mark-read")
-    @Operation(summary = "Mark notifications as read")
+    @PostMapping("/readings")
+    @Operation(summary = "Mark notifications as read, those named or all of them")
     fun markRead(
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @RequestBody
-        request: MarkReadRequest,
-    ): ResponseEntity<Int> {
-        val changed = commands.markRead(request.toCommand(), CurrentUser.idOf(jwt))
-        return ResponseEntity.ok(changed)
+        request: ChooseNotificationsRequest,
+    ): ResponseEntity<Any> {
+        val actorId = CurrentUser.idOf(jwt)
+        if (request.all) commands.markAllRead(actorId) else commands.markRead(MarkReadCommand(request.notificationIds), actorId)
+        return ResponseEntity.noContent().build()
     }
 
-    @PostMapping("/mark-all-read")
-    @Operation(summary = "Mark every notification as read")
-    fun markAllRead(
-        @AuthenticationPrincipal jwt: Jwt,
-    ): ResponseEntity<Int> {
-        val changed = commands.markAllRead(CurrentUser.idOf(jwt))
-        return ResponseEntity.ok(changed)
-    }
-
-    @PostMapping("/dismiss")
-    @Operation(summary = "Dismiss notifications so they leave the list")
+    @PostMapping("/dismissals")
+    @Operation(summary = "Take notifications off the list, those named or all of them")
     fun dismiss(
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @RequestBody
-        request: DismissNotificationsRequest,
-    ): ResponseEntity<Int> {
-        val dismissed = commands.dismiss(request.toCommand(), CurrentUser.idOf(jwt))
-        return ResponseEntity.ok(dismissed)
-    }
-
-    @PostMapping("/dismiss-all")
-    @Operation(summary = "Dismiss every notification")
-    fun dismissAll(
-        @AuthenticationPrincipal jwt: Jwt,
-    ): ResponseEntity<Int> {
-        val dismissed = commands.dismissAll(CurrentUser.idOf(jwt))
-        return ResponseEntity.ok(dismissed)
+        request: ChooseNotificationsRequest,
+    ): ResponseEntity<Any> {
+        val actorId = CurrentUser.idOf(jwt)
+        if (request.all) commands.dismissAll(actorId) else commands.dismiss(DismissNotificationsCommand(request.notificationIds), actorId)
+        return ResponseEntity.noContent().build()
     }
 
     @GetMapping("/settings")
@@ -134,9 +120,5 @@ internal class NotificationController(
                 version = ETagUtils.parseIfMatchToVersion(ifMatch),
             )
         return ResponseEntity.ok(settings)
-    }
-
-    private companion object {
-        private const val DEFAULT_PAGE_SIZE = "20"
     }
 }

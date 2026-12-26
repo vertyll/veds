@@ -9,7 +9,9 @@ internal class InMemoryRecipientDirectory : RecipientDirectoryRepository {
 
     fun given(vararg recipients: RecipientRef) = recipients.forEach { stored[it.userId] = it }
 
-    override fun save(recipient: RecipientRef) = recipient.also { stored[it.userId] = it }
+    override fun save(recipient: RecipientRef) {
+        stored[recipient.userId] = recipient
+    }
 
     override fun findById(userId: UUID) = stored[userId]
 

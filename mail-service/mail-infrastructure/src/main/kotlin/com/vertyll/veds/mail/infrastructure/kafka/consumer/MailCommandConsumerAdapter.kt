@@ -4,6 +4,7 @@ import com.vertyll.veds.mail.application.port.inbound.EmailSagaUseCase
 import com.vertyll.veds.mail.infrastructure.kafka.MailKafkaTopics
 import com.vertyll.veds.mail.mail.MailRequestedCommand
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadDeserializer
+import com.vertyll.veds.shared.messaging.kafka.CloudEventHeaders
 import com.vertyll.veds.shared.messaging.kafka.ProcessedEventGuard
 import org.apache.kafka.clients.consumer.ConsumerRecord
 import org.slf4j.LoggerFactory
@@ -26,9 +27,10 @@ internal class MailCommandConsumerAdapter(
     fun consume(
         record: ConsumerRecord<String, ByteArray>,
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
+        @Header(name = CloudEventHeaders.CORRELATION_ID, required = false) sagaId: String?,
     ) {
-        if (eventId != null && !processedEventGuard.claim(eventId, CONSUMER_GROUP)) {
+        if (!processedEventGuard.claim(eventId, CONSUMER_GROUP)) {
             logger.info("Skipping duplicate event {} on {}", eventId, record.topic())
             return
         }
@@ -40,8 +42,8 @@ internal class MailCommandConsumerAdapter(
                 templateName = event.templateName,
                 variables = event.variables,
                 replyTo = event.replyTo,
-                originSagaId = event.sagaId,
-                originalEventId = event.eventId,
+                originSagaId = sagaId,
+                requestId = eventId,
             )
         } catch (e: Exception) {
             logger.error("Error processing message from topic {}", record.topic(), e)

@@ -5,6 +5,7 @@ import com.vertyll.veds.iam.UserRegisteredEvent
 import com.vertyll.veds.notification.domain.model.RecipientRef
 import com.vertyll.veds.notification.domain.repository.RecipientDirectoryRepository
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadDeserializer
+import com.vertyll.veds.shared.messaging.kafka.CloudEventHeaders
 import com.vertyll.veds.shared.messaging.kafka.ProcessedEventGuard
 import org.slf4j.LoggerFactory
 import org.springframework.kafka.annotation.KafkaListener
@@ -26,13 +27,14 @@ internal class UserProjectionConsumerAdapter(
     @Transactional
     fun onUserRegistered(
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
     ) = consume(eventId, USER_REGISTERED) {
         val event = avroPayloadDeserializer.deserialize(USER_REGISTERED, payload) as UserRegisteredEvent
         directory.save(
             RecipientRef(
                 userId = UUID.fromString(event.userId),
                 email = event.email,
+                version = event.version,
                 displayName = listOfNotNull(event.firstName, event.lastName).joinToString(" ").ifBlank { null },
             ),
         )
@@ -42,7 +44,7 @@ internal class UserProjectionConsumerAdapter(
     @Transactional
     fun onUserProfileUpdated(
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
     ) = consume(eventId, USER_PROFILE_UPDATED) {
         val event =
             avroPayloadDeserializer.deserialize(USER_PROFILE_UPDATED, payload) as UserProfileUpdatedEvent
@@ -50,18 +52,19 @@ internal class UserProjectionConsumerAdapter(
             RecipientRef(
                 userId = UUID.fromString(event.userId),
                 email = event.email,
+                version = event.version,
                 displayName = listOfNotNull(event.firstName, event.lastName).joinToString(" ").ifBlank { null },
             ),
         )
     }
 
     private fun consume(
-        eventId: String?,
+        eventId: String,
         topic: String,
         block: () -> Unit,
     ) {
         val group = "$GROUP_PREFIX$topic"
-        if (eventId != null && !processedEventGuard.claim(eventId, group)) {
+        if (!processedEventGuard.claim(eventId, group)) {
             logger.info("Skipping duplicate event {} for {}", eventId, group)
             return
         }

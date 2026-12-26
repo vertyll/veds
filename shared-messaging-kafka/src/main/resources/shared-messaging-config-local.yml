@@ -4,6 +4,5 @@ spring:
     properties:
       schema.registry.url: http://localhost:8081
       auto.register.schemas: true
-      use.latest.version: false
     security:
       protocol: PLAINTEXT

@@ -8,6 +8,7 @@ import com.vertyll.veds.notification.infrastructure.kafka.NotificationKafkaTopic
 import com.vertyll.veds.project.ProjectMemberInvitedEvent
 import com.vertyll.veds.project.ProjectMemberJoinedEvent
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadDeserializer
+import com.vertyll.veds.shared.messaging.kafka.CloudEventHeaders
 import com.vertyll.veds.shared.messaging.kafka.ProcessedEventGuard
 import com.vertyll.veds.task.TaskArchivedEvent
 import com.vertyll.veds.task.TaskAssignedEvent
@@ -34,7 +35,8 @@ internal class DomainEventConsumerAdapter(
     @Transactional
     fun onMemberInvited(
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
+        @Header(name = CloudEventHeaders.CORRELATION_ID, required = false) sagaId: String?,
     ) = consume(eventId, NotificationKafkaTopics.Consumed.PROJECT_MEMBER_INVITED) {
         val event = decode(NotificationKafkaTopics.Consumed.PROJECT_MEMBER_INVITED, payload) as ProjectMemberInvitedEvent
 
@@ -46,7 +48,7 @@ internal class DomainEventConsumerAdapter(
                 projectId = UUID.fromString(event.projectId),
                 subjectId = UUID.fromString(event.invitationId),
                 fallbackEmail = event.inviteeEmail,
-                originSagaId = event.sagaId,
+                originSagaId = sagaId,
             ),
         )
     }
@@ -55,7 +57,7 @@ internal class DomainEventConsumerAdapter(
     @Transactional
     fun onMemberJoined(
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
     ) = consume(eventId, NotificationKafkaTopics.Consumed.PROJECT_MEMBER_JOINED) {
         val event = decode(NotificationKafkaTopics.Consumed.PROJECT_MEMBER_JOINED, payload) as ProjectMemberJoinedEvent
         val userId = UUID.fromString(event.userId)
@@ -75,7 +77,7 @@ internal class DomainEventConsumerAdapter(
     @Transactional
     fun onTaskCreated(
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
     ) = consume(eventId, NotificationKafkaTopics.Consumed.TASK_CREATED) {
         val event = decode(NotificationKafkaTopics.Consumed.TASK_CREATED, payload) as TaskCreatedEvent
         val creator = UUID.fromString(event.createdBy)
@@ -96,7 +98,7 @@ internal class DomainEventConsumerAdapter(
     @Transactional
     fun onTaskAssigned(
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
     ) = consume(eventId, NotificationKafkaTopics.Consumed.TASK_ASSIGNED) {
         val event = decode(NotificationKafkaTopics.Consumed.TASK_ASSIGNED, payload) as TaskAssignedEvent
         val actor = UUID.fromString(event.assignedBy)
@@ -117,7 +119,7 @@ internal class DomainEventConsumerAdapter(
     @Transactional
     fun onTaskStatusChanged(
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
     ) = consume(eventId, NotificationKafkaTopics.Consumed.TASK_STATUS_CHANGED) {
         val event = decode(NotificationKafkaTopics.Consumed.TASK_STATUS_CHANGED, payload) as TaskStatusChangedEvent
         val actor = UUID.fromString(event.changedBy)
@@ -138,7 +140,7 @@ internal class DomainEventConsumerAdapter(
     @Transactional
     fun onCommentAdded(
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
     ) = consume(eventId, NotificationKafkaTopics.Consumed.TASK_COMMENT_ADDED) {
         val event = decode(NotificationKafkaTopics.Consumed.TASK_COMMENT_ADDED, payload) as TaskCommentAddedEvent
         val author = UUID.fromString(event.authorId)
@@ -159,7 +161,7 @@ internal class DomainEventConsumerAdapter(
     @Transactional
     fun onTaskArchived(
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
     ) = consume(eventId, NotificationKafkaTopics.Consumed.TASK_ARCHIVED) {
         val event = decode(NotificationKafkaTopics.Consumed.TASK_ARCHIVED, payload) as TaskArchivedEvent
         notifications.retire(RetireNotificationsCommand(UUID.fromString(event.taskId)))
@@ -171,12 +173,12 @@ internal class DomainEventConsumerAdapter(
     ): Any = avroPayloadDeserializer.deserialize(topic, payload)
 
     private fun consume(
-        eventId: String?,
+        eventId: String,
         topic: String,
         block: () -> Unit,
     ) {
         val group = "$GROUP_PREFIX$topic"
-        if (eventId != null && !processedEventGuard.claim(eventId, group)) {
+        if (!processedEventGuard.claim(eventId, group)) {
             logger.info("Skipping duplicate event {} for {}", eventId, group)
             return
         }

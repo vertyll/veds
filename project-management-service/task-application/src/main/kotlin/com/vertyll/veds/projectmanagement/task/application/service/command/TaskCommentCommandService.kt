@@ -48,13 +48,7 @@ class TaskCommentCommandService(
                 ),
             )
 
-        eventPublisher.publishCommentAdded(
-            taskId = taskId,
-            projectId = task.projectId,
-            commentId = comment.id,
-            authorId = actor.id,
-            excerpt = comment.excerptForEveryone(),
-        )
+        eventPublisher.publishCommentAdded(comment = comment, projectId = task.projectId, excerpt = comment.excerptForEveryone())
 
         return comment.toResponse(actor)
     }

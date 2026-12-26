@@ -32,6 +32,6 @@ data class SharedOpenApiProperties(
     val description: String? = null,
 ) {
     private companion object {
-        private const val DEFAULT_VERSION: String = "0.0.1-SNAPSHOT"
+        private const val DEFAULT_VERSION: String = "2.0.0"
     }
 }

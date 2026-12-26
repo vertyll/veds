@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
@@ -35,7 +36,7 @@ internal class FileController(
     private val commands: FileCommandUseCase,
     private val queries: FileQueryUseCase,
 ) {
-    @PostMapping("/upload-ticket")
+    @PostMapping("/upload-tickets")
     @Operation(summary = "Ask for permission to upload and get a signed URL")
     fun requestUpload(
         @AuthenticationPrincipal jwt: Jwt,
@@ -46,7 +47,7 @@ internal class FileController(
         return ResponseEntity.status(HttpStatus.CREATED).body(ticket)
     }
 
-    @PostMapping("/{fileId}/confirm")
+    @PutMapping("/{fileId}/confirmation")
     @Operation(summary = "Confirm that the upload completed")
     fun confirmUpload(
         @AuthenticationPrincipal jwt: Jwt,
@@ -56,7 +57,7 @@ internal class FileController(
         return ResponseEntity.ok(file)
     }
 
-    @PostMapping("/{fileId}/attach")
+    @PutMapping("/{fileId}/attachment")
     @Operation(summary = "Bind a confirmed file to the aggregate that owns it")
     fun attach(
         @AuthenticationPrincipal jwt: Jwt,
@@ -92,6 +93,6 @@ internal class FileController(
         @PathVariable fileId: UUID,
     ): ResponseEntity<Any> {
         commands.delete(fileId, CurrentUser.actorOf(jwt))
-        return ResponseEntity.ok().build()
+        return ResponseEntity.noContent().build()
     }
 }

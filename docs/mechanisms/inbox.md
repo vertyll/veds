@@ -2,8 +2,9 @@
 
 How a consumer handles each event once, even though Kafka delivers at least once.
 
-`ProcessedEventGuard.claim(eventId, consumerGroup)` writes to a ledger with a UNIQUE constraint on
-`(eventId, consumerGroup)`. A delivery whose id is already there is skipped.
+`ProcessedEventGuard.claim(eventId, consumerGroup)` writes to a ledger with a UNIQUE constraint on `(eventId,
+consumerGroup)`. The id is the message's `ce_id` header, which a consumer requires. A delivery whose id is already there
+is skipped.
 
 The claim is written **in the handler's own transaction**, so the two share a fate. That is what makes the
 retry and dead-letter machinery mean anything:

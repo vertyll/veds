@@ -1,0 +1,38 @@
+asyncapi: 3.0.0
+info:
+  title: file-service
+  version: 1.0.0
+  description: "Files, their upload and their deletion."
+defaultContentType: application/avro
+
+channels:
+  fileDeleted:
+    address: file-deleted
+    messages:
+      fileDeleted:
+        $ref: '#/components/messages/fileDeleted'
+
+operations:
+  sendFileDeleted:
+    action: send
+    channel:
+      $ref: '#/channels/fileDeleted'
+
+components:
+  messages:
+    fileDeleted:
+      name: com.vertyll.veds.file.deleted
+      title: FileDeletedEvent
+      correlationId:
+        location: $message.header#/ce_correlationid
+      headers:
+        $ref: ../cloud-events-headers.yaml
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          $ref: ./file-deleted/v1/file-deleted.avsc
+      bindings:
+        kafka:
+          key:
+            type: string
+            description: "The id of the file."

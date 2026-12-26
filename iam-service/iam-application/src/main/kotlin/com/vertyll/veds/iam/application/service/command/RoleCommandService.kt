@@ -73,7 +73,7 @@ class RoleCommandService(
 
         roleRepository.delete(role)
         if (role.scope == RoleScope.GLOBAL) identityProvider.deleteRole(role.name)
-        eventPublisher.publishRemoved(role.name, role.scope)
+        eventPublisher.publishRemoved(role)
     }
 
     override fun assignRoleToUser(

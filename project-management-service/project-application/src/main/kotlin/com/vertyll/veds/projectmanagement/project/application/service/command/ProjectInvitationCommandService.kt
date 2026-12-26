@@ -80,14 +80,7 @@ class ProjectInvitationCommandService(
                 payload = mapOf("invitationId" to invitation.id.toString()),
             )
 
-            eventPublisher.publishMemberInvited(
-                projectId = projectId,
-                projectName = project.name,
-                invitationId = invitation.id,
-                inviteeEmail = invitation.inviteeEmail,
-                inviterId = actorId,
-                sagaId = sagaId,
-            )
+            eventPublisher.publishMemberInvited(invitation = invitation, projectName = project.name, sagaId = sagaId)
 
             sagaProcess.recordSagaStep(
                 sagaId = sagaId,
@@ -135,12 +128,7 @@ class ProjectInvitationCommandService(
                     mapOf("roleId" to invitation.roleId.toString()),
                 )
 
-        eventPublisher.publishMemberJoined(
-            projectId = invitation.projectId,
-            memberId = member.id,
-            userId = actor.id,
-            roleCode = role.code.value,
-        )
+        eventPublisher.publishMemberJoined(member = member, roleCode = role.code.value)
 
         val projectName = projectRepository.findById(invitation.projectId)?.name
         return ProjectInvitationResponse.from(accepted, projectName)

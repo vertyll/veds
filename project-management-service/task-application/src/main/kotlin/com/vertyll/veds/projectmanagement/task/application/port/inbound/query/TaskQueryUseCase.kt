@@ -6,6 +6,7 @@ import com.vertyll.veds.projectmanagement.task.application.dto.TaskDetailsRespon
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskListItemResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskSearchParams
 import com.vertyll.veds.projectmanagement.task.domain.model.LanguageTag
+import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPermission
 import java.util.UUID
 
@@ -25,8 +26,7 @@ interface TaskQueryUseCase {
 
     fun getAssignedTasks(
         actorId: UUID,
-        page: Int,
-        size: Int,
+        pageRequest: PageRequest,
         language: LanguageTag,
     ): PagedResponse<AssignedTaskResponse>
 

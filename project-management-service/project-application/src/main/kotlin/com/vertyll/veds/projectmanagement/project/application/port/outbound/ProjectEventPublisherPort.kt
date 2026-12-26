@@ -1,60 +1,17 @@
 package com.vertyll.veds.projectmanagement.project.application.port.outbound
 
-import java.util.UUID
+import com.vertyll.veds.projectmanagement.project.domain.model.ProjectInvitation
+import com.vertyll.veds.projectmanagement.project.domain.model.ProjectMember
 
 interface ProjectEventPublisherPort {
-    fun publishProjectCreated(
-        projectId: UUID,
-        name: String,
-        ownerId: UUID,
-        hiddenWorkLogEnabled: Boolean,
-    )
-
-    fun publishProjectUpdated(
-        projectId: UUID,
-        name: String,
-        hiddenWorkLogEnabled: Boolean,
-    )
-
-    fun publishProjectArchived(
-        projectId: UUID,
-        sagaId: String? = null,
-    )
-
     fun publishMemberInvited(
-        projectId: UUID,
+        invitation: ProjectInvitation,
         projectName: String,
-        invitationId: UUID,
-        inviteeEmail: String,
-        inviterId: UUID,
         sagaId: String? = null,
     )
 
     fun publishMemberJoined(
-        projectId: UUID,
-        memberId: UUID,
-        userId: UUID,
+        member: ProjectMember,
         roleCode: String,
-    )
-
-    fun publishMemberRemoved(
-        projectId: UUID,
-        userId: UUID,
-    )
-
-    fun publishCategoryChanged(
-        projectId: UUID,
-        categoryId: UUID,
-        names: Map<String, String>,
-        color: String,
-        removed: Boolean,
-    )
-
-    fun publishStatusChanged(
-        projectId: UUID,
-        statusId: UUID,
-        names: Map<String, String>,
-        color: String,
-        removed: Boolean,
     )
 }

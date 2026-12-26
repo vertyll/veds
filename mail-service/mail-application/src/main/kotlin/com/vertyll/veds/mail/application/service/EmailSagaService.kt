@@ -24,18 +24,15 @@ class EmailSagaService(
         variables: Map<String, String>,
         replyTo: String?,
         originSagaId: String?,
-        originalEventId: String?,
+        requestId: String?,
     ): Boolean {
         val template = EmailTemplate.fromTemplateName(templateName)
         if (template == null) {
-            val subject = templateName
             logger.error("Invalid template name: {}. Email will not be sent.", templateName)
             if (originSagaId != null) {
                 mailFeedbackPublisher.publishMailFailed(
                     originSagaId = originSagaId,
-                    to = to,
-                    subject = subject,
-                    originalEventId = originalEventId ?: originSagaId,
+                    requestId = requestId ?: originSagaId,
                     error = "Invalid template name: $templateName",
                 )
             }
@@ -56,7 +53,7 @@ class EmailSagaService(
                             "variables" to variables,
                             "replyTo" to replyTo,
                             "originSagaId" to originSagaId,
-                            "originalEventId" to originalEventId,
+                            "requestId" to requestId,
                         ),
                 ).id
 
@@ -94,7 +91,7 @@ class EmailSagaService(
             }
 
         originSagaId?.let {
-            publishFeedback(it, SentEmail(to, subject, originalEventId ?: sagaId), outcome)
+            publishFeedback(originSagaId = it, requestId = requestId ?: sagaId, outcome = outcome)
         }
 
         return outcome == EmailOutcome.Sent
@@ -102,7 +99,7 @@ class EmailSagaService(
 
     private fun publishFeedback(
         originSagaId: String,
-        email: SentEmail,
+        requestId: String,
         outcome: EmailOutcome,
     ) {
         runCatching {
@@ -110,18 +107,14 @@ class EmailSagaService(
                 EmailOutcome.Sent -> {
                     mailFeedbackPublisher.publishMailSent(
                         originSagaId = originSagaId,
-                        to = email.to,
-                        subject = email.subject,
-                        originalEventId = email.originalEventId,
+                        requestId = requestId,
                     )
                 }
 
                 is EmailOutcome.Failed -> {
                     mailFeedbackPublisher.publishMailFailed(
                         originSagaId = originSagaId,
-                        to = email.to,
-                        subject = email.subject,
-                        originalEventId = email.originalEventId,
+                        requestId = requestId,
                         error = outcome.reason,
                     )
                 }
@@ -130,12 +123,6 @@ class EmailSagaService(
             logger.error("Failed to publish feedback event for saga $originSagaId", e)
         }
     }
-
-    private data class SentEmail(
-        val to: String,
-        val subject: String,
-        val originalEventId: String,
-    )
 
     private sealed interface EmailOutcome {
         data object Sent : EmailOutcome

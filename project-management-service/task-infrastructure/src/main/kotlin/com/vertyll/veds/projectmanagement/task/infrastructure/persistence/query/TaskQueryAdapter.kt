@@ -22,6 +22,7 @@ import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskReader
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskSearchCriteria
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskSortField
+import com.vertyll.veds.projectmanagement.task.domain.model.TaskSortOrder
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
 import com.vertyll.veds.projectmanagement.task.domain.model.WorkLogVisibility
 import com.vertyll.veds.projectmanagement.task.domain.repository.ProjectDirectoryRepository
@@ -80,16 +81,7 @@ internal class TaskQueryAdapter(
             )
             """.trimIndent()
 
-        val direction = if (criteria.sortDescending) "DESC" else "ASC"
-        val order =
-            when (criteria.sortBy) {
-                TaskSortField.CREATED_AT -> "t.createdAt $direction"
-                TaskSortField.UPDATED_AT -> "t.updatedAt $direction"
-                TaskSortField.PRIORITY -> "CASE t.priority WHEN 'LOW' THEN 0 WHEN 'MEDIUM' THEN 1 ELSE 2 END $direction"
-                TaskSortField.NAME -> "t.name $direction"
-                TaskSortField.RANK -> "t.rank $direction"
-                TaskSortField.DUE_DATE -> "t.dueDate $direction NULLS LAST"
-            }
+        val order = criteria.sort.ifEmpty { NEWEST_FIRST }.joinToString { it.toJpql() }
 
         val rows =
             entityManager
@@ -106,8 +98,8 @@ internal class TaskQueryAdapter(
                     Array<Any>::class.java,
                 ).applyCriteria(criteria)
                 .setParameter("seesTeamComments", criteria.reader.seesTeamComments)
-                .setFirstResult(pageRequest.offset.toInt())
-                .setMaxResults(pageRequest.size)
+                .setFirstResult(pageRequest.offset)
+                .setMaxResults(pageRequest.limit)
                 .resultList
 
         val total =
@@ -149,8 +141,8 @@ internal class TaskQueryAdapter(
                         version = r[9] as Long?,
                     )
                 },
-            page = pageRequest.page,
-            size = pageRequest.size,
+            offset = pageRequest.offset,
+            limit = pageRequest.limit,
             totalElements = total,
         )
     }
@@ -232,14 +224,14 @@ internal class TaskQueryAdapter(
                     Array<Any>::class.java,
                 ).setParameter(USER_ID_PARAM, userId)
                 .setParameter(PROJECT_IDS_PARAM, projectIds)
-                .setFirstResult(pageRequest.offset.toInt())
-                .setMaxResults(pageRequest.size)
+                .setFirstResult(pageRequest.offset)
+                .setMaxResults(pageRequest.limit)
                 .resultList
 
         return PageResult(
             content = rows.map { OpenTask(it[REPORTED_TASK_PROJECT_ID] as UUID, it.toReportedTask(assignees = emptyList())) },
-            page = pageRequest.page,
-            size = pageRequest.size,
+            offset = pageRequest.offset,
+            limit = pageRequest.limit,
             totalElements = total,
         )
     }
@@ -320,12 +312,12 @@ internal class TaskQueryAdapter(
                     SELECT e.id, e.taskId, e.authorId, e.minutes, e.workedOn, e.description,
                            e.createdAt, e.updatedAt, e.version, e.hidden
                     $entries
-                    ORDER BY e.workedOn DESC, e.createdAt DESC
+                    ORDER BY e.workedOn DESC, e.createdAt DESC, e.id
                     """.trimIndent(),
                     Array<Any>::class.java,
                 ).bind()
-                .setFirstResult(pageRequest.offset.toInt())
-                .setMaxResults(pageRequest.size)
+                .setFirstResult(pageRequest.offset)
+                .setMaxResults(pageRequest.limit)
                 .resultList
 
         val authors = people.peopleOf(rows.map { it[WORK_LOG_AUTHOR_ID] as UUID })
@@ -345,7 +337,7 @@ internal class TaskQueryAdapter(
                 )
             }
 
-        val page = PageResult(content = content, page = pageRequest.page, size = pageRequest.size, totalElements = total)
+        val page = PageResult(content = content, offset = pageRequest.offset, limit = pageRequest.limit, totalElements = total)
 
         return WorkLogPageResponse(
             entries = PagedResponse(items = page.content, pagination = PaginationMeta.of(page)),
@@ -407,7 +399,20 @@ internal class TaskQueryAdapter(
             .setParameter("completedSince", criteria.completedSince ?: Instant.EPOCH)
             .readBy(criteria.reader)
 
+    private fun TaskSortOrder.toJpql(): String {
+        val direction = if (descending) "DESC" else "ASC"
+        return when (field) {
+            TaskSortField.CREATED_AT -> "t.createdAt $direction"
+            TaskSortField.UPDATED_AT -> "t.updatedAt $direction"
+            TaskSortField.PRIORITY -> "CASE t.priority WHEN 'LOW' THEN 0 WHEN 'MEDIUM' THEN 1 ELSE 2 END $direction"
+            TaskSortField.NAME -> "t.name $direction"
+            TaskSortField.RANK -> "t.rank $direction"
+            TaskSortField.DUE_DATE -> "t.dueDate $direction NULLS LAST"
+        }
+    }
+
     private companion object {
+        private val NEWEST_FIRST = listOf(TaskSortOrder(TaskSortField.CREATED_AT, descending = true))
         private const val LISTED_SPRINT_ID = 13
 
         private const val COMMENT_ID = 0

@@ -1,6 +1,8 @@
 package com.vertyll.veds.shared.messaging.kafka.persistence
 
+import com.vertyll.veds.shared.messaging.event.Events
 import com.vertyll.veds.shared.messaging.kafka.TestcontainersConfiguration
+import com.vertyll.veds.shared.messaging.kafka.contract.MessageContext
 import com.vertyll.veds.shared.messaging.kafka.contract.OutboxMessage
 import com.vertyll.veds.shared.messaging.kafka.contract.OutboxStatus
 import com.vertyll.veds.shared.messaging.kafka.contract.ProcessedEvent
@@ -51,8 +53,14 @@ internal class MessagingPersistenceIntegrationTest(
 
     private fun message(
         sagaId: String? = null,
-        eventId: String? = null,
-    ) = outbox.create(topic = "orders", key = "key", payload = byteArrayOf(1, 2), sagaId = sagaId, eventId = eventId)
+        eventId: String = Events.newId(),
+        key: String = "key",
+    ) = outbox.create(
+        topic = "orders",
+        key = key,
+        payload = byteArrayOf(1, 2),
+        context = MessageContext(type = "com.vertyll.veds.order.placed", subject = "order-1", sagaId = sagaId, eventId = eventId),
+    )
 
     /** Implementations of the ports' contracts that are no entities, as a non-JPA caller would hand in. */
     private class DetachedMessage(
@@ -122,9 +130,9 @@ internal class MessagingPersistenceIntegrationTest(
     @Test
     fun `a message waits behind an older one with the same key until that one is sent`() {
         outboxRows.deleteAllInBatch()
-        val first = outbox.save(outbox.create(topic = "orders", key = "order-7", payload = byteArrayOf(1), sagaId = null, eventId = null))
-        val second = outbox.save(outbox.create(topic = "orders", key = "order-7", payload = byteArrayOf(2), sagaId = null, eventId = null))
-        val other = outbox.save(outbox.create(topic = "orders", key = "order-8", payload = byteArrayOf(3), sagaId = null, eventId = null))
+        val first = outbox.save(message(key = "order-7"))
+        val second = outbox.save(message(key = "order-7"))
+        val other = outbox.save(message(key = "order-8"))
         val inFlight = outbox.save(first.markProcessing())
 
         assertEquals(listOf(other.id), claim(retriableBefore = Instant.now() + Duration.ofMinutes(1)))
@@ -142,8 +150,8 @@ internal class MessagingPersistenceIntegrationTest(
     @Test
     fun `a dead-lettered message holds back nothing behind it`() {
         outboxRows.deleteAllInBatch()
-        val first = outbox.save(outbox.create(topic = "orders", key = "order-9", payload = byteArrayOf(1), sagaId = null, eventId = null))
-        val second = outbox.save(outbox.create(topic = "orders", key = "order-9", payload = byteArrayOf(2), sagaId = null, eventId = null))
+        val first = outbox.save(message(key = "order-9"))
+        val second = outbox.save(message(key = "order-9"))
         outbox.save(first.markProcessing().markDeadLettered("undeliverable"))
 
         assertEquals(listOf(second.id), claim(retriableBefore = Instant.now() + Duration.ofMinutes(1)))

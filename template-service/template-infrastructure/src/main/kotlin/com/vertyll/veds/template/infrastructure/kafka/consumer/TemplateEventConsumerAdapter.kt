@@ -1,6 +1,7 @@
 package com.vertyll.veds.template.infrastructure.kafka.consumer
 
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadDeserializer
+import com.vertyll.veds.shared.messaging.kafka.CloudEventHeaders
 import com.vertyll.veds.shared.messaging.kafka.ProcessedEventGuard
 import com.vertyll.veds.template.TemplateRequestedEvent
 import com.vertyll.veds.template.application.command.CreateTemplateCommand
@@ -27,9 +28,9 @@ internal class TemplateEventConsumerAdapter(
     fun consume(
         record: ConsumerRecord<String, ByteArray>,
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
     ) {
-        if (eventId != null && !processedEventGuard.claim(eventId, CONSUMER_GROUP)) {
+        if (!processedEventGuard.claim(eventId, CONSUMER_GROUP)) {
             logger.info("Skipping duplicate event {} on {}", eventId, record.topic())
             return
         }

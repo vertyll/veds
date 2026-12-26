@@ -19,7 +19,7 @@ internal class RolePersistenceAdapter(
         val managedPermissions = permissionRepository.findByNameIn(role.permissions).toMutableSet()
         val missing = role.permissions - managedPermissions.mapTo(mutableSetOf()) { it.name }
         check(missing.isEmpty()) { "cannot grant permissions that do not exist to role '${role.name}': $missing" }
-        return repository.save(role.toJpaEntity(managedPermissions)).toDomain()
+        return repository.saveAndFlush(role.toJpaEntity(managedPermissions)).toDomain()
     }
 
     override fun findById(id: Long): Role? = repository.findByIdOrNull(id)?.toDomain()

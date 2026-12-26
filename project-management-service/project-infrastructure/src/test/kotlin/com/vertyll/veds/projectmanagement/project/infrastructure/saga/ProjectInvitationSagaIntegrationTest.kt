@@ -91,7 +91,6 @@ internal class ProjectInvitationSagaIntegrationTest(
 
         mailFeedback.handleMailFailed(
             sagaId = sagaId,
-            to = "bounces@example.com",
             error = "550 mailbox unavailable",
         )
 
@@ -116,7 +115,7 @@ internal class ProjectInvitationSagaIntegrationTest(
             )
         val sagaId = openSagaId()
 
-        mailFeedback.handleMailSent(sagaId, "delivered@example.com")
+        mailFeedback.handleMailSent(sagaId)
 
         val saga = sagaProcess.findSagaById(sagaId)
         assertNotNull(saga)
@@ -144,10 +143,10 @@ internal class ProjectInvitationSagaIntegrationTest(
             )
         val sagaId = openSagaId()
 
-        mailFeedback.handleMailSent(sagaId, DUPLICATE_EXAMPLE_COM)
+        mailFeedback.handleMailSent(sagaId)
         val afterFirst = sagaProcess.findSagaById(sagaId)?.status
 
-        mailFeedback.handleMailSent(sagaId, DUPLICATE_EXAMPLE_COM)
+        mailFeedback.handleMailSent(sagaId)
         val afterSecond = sagaProcess.findSagaById(sagaId)?.status
 
         assertEquals(afterFirst, afterSecond, "at-least-once delivery must not move a settled saga")

@@ -10,6 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
 import org.springframework.context.annotation.Primary
+import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
@@ -20,6 +21,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delet
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.util.UUID
@@ -76,7 +78,7 @@ internal class IamApiIntegrationTest(
     fun `a first sign-in provisions the person and announces them`() {
         signIn()
             .andExpect(jsonPath("$.email").value(personEmail))
-            .andExpect(jsonPath("$.firstName").value("Ada"))
+            .andExpect(jsonPath("$.first_name").value("Ada"))
 
         assertEquals(1, outbox.findAll().count { it.topic == "user-registered" && it.key == personId.toString() })
     }
@@ -102,9 +104,9 @@ internal class IamApiIntegrationTest(
         signIn()
 
         mockMvc
-            .perform(put("/users/me").asPerson().json("""{"firstName":"Augusta","lastName":"King","address":"London"}"""))
+            .perform(put("/users/me").asPerson().json("""{"first_name":"Augusta","last_name":"King","address":"London"}"""))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.firstName").value("Augusta"))
+            .andExpect(jsonPath("$.first_name").value("Augusta"))
 
         assertTrue(outbox.findAll().any { it.topic == "user-profile-updated" && it.key == personId.toString() })
     }
@@ -117,15 +119,12 @@ internal class IamApiIntegrationTest(
             .perform(get("/users/{id}", id).asAdmin())
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.email").value(personEmail))
-        mockMvc
-            .perform(get("/users/email/{email}", personEmail).asAdmin())
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.firstName").value("Ada"))
+        mockMvc.perform(get("/users/{id}", "nobody").asAdmin()).andExpect(status().isNotFound)
         mockMvc
             .perform(get("/users").asAdmin())
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.items").isNotEmpty)
-            .andExpect(jsonPath("$.pagination.page").value(0))
+            .andExpect(jsonPath("$.pagination.offset").value(0))
     }
 
     @Test
@@ -133,9 +132,9 @@ internal class IamApiIntegrationTest(
         val id = signedInUserId()
 
         mockMvc
-            .perform(put("/users/{id}", id).asAdmin().json("""{"firstName":"Augusta","lastName":"King"}"""))
+            .perform(put("/users/{id}", id).asAdmin().json("""{"first_name":"Augusta","last_name":"King"}"""))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.lastName").value("King"))
+            .andExpect(jsonPath("$.last_name").value("King"))
     }
 
     @Test
@@ -147,21 +146,20 @@ internal class IamApiIntegrationTest(
     fun `a role is created, read, changed and deleted, in Keycloak too`() {
         val name = aRoleName()
 
-        val id = JsonPath.read<Any>(createRole(name).andReturn().response.contentAsString, "$.id")
+        createRole(name).andExpect(header().string(HttpHeaders.LOCATION, "roles/$name"))
 
-        mockMvc.perform(get("/roles/{id}", id).asAdmin()).andExpect(status().isOk)
         mockMvc
-            .perform(get("/roles/name/{name}", name).asAdmin())
+            .perform(get("/roles/{name}", name).asAdmin())
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.name").value(name))
         mockMvc.perform(get("/roles").asAdmin()).andExpect(status().isOk)
         mockMvc
-            .perform(put("/roles/name/{name}", name).asAdmin().json("""{"description":"Changed","permissions":[]}"""))
+            .perform(put("/roles/{name}", name).asAdmin().json("""{"description":"Changed","permissions":[]}"""))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.description").value("Changed"))
-        mockMvc.perform(delete("/roles/name/{name}", name).asAdmin()).andExpect(status().is2xxSuccessful)
+        mockMvc.perform(delete("/roles/{name}", name).asAdmin()).andExpect(status().is2xxSuccessful)
 
-        mockMvc.perform(get("/roles/name/{name}", name).asAdmin()).andExpect(status().isNotFound)
+        mockMvc.perform(get("/roles/{name}", name).asAdmin()).andExpect(status().isNotFound)
         assertTrue("createRole $name" in identityProvider.calls)
         assertTrue("deleteRole $name" in identityProvider.calls)
     }
@@ -173,14 +171,14 @@ internal class IamApiIntegrationTest(
         createRole(name)
 
         mockMvc
-            .perform(post("/roles/user/{userId}/role/{role}", id, name).asAdmin())
+            .perform(put("/users/{userId}/roles/{role}", id, name).asAdmin())
             .andExpect(status().is2xxSuccessful)
         mockMvc
-            .perform(get("/roles/user/{userId}", id).asAdmin())
+            .perform(get("/users/{userId}/roles", id).asAdmin())
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.items[?(@.name == '$name')]").isNotEmpty)
         mockMvc
-            .perform(delete("/roles/user/{userId}/role/{role}", id, name).asAdmin())
+            .perform(delete("/users/{userId}/roles/{role}", id, name).asAdmin())
             .andExpect(status().is2xxSuccessful)
 
         assertTrue("assignRole $name" in identityProvider.calls)
@@ -192,7 +190,7 @@ internal class IamApiIntegrationTest(
         mockMvc
             .perform(
                 post("/internal/authz/catalogue").json(
-                    """{"module":"odd","permissions":[{"name":"ODD_READ","scope":"NO_SUCH_SCOPE"}],"stockRoles":[]}""",
+                    """{"module":"odd","permissions":[{"name":"ODD_READ","scope":"NO_SUCH_SCOPE"}],"stock_roles":[]}""",
                 ),
             ).andExpect(status().isBadRequest)
     }

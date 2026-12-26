@@ -8,6 +8,6 @@ data class ProjectSearchCriteria(
     val typeId: UUID? = null,
     val onlyActive: Boolean = true,
     val ownedOnly: Boolean = false,
-    val sortBy: ProjectSortField = ProjectSortField.CREATED_AT,
-    val sortDescending: Boolean = true,
+    /** The first decides; the rest order what it leaves equal. */
+    val sort: List<ProjectSortOrder> = emptyList(),
 )

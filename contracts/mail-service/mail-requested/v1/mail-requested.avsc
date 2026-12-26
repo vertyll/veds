@@ -5,22 +5,11 @@
   "namespace": "com.vertyll.veds.mail.mail",
   "fields": [
     {
-      "name": "eventId",
-      "type": "string"
-    },
-    {
-      "name": "timestamp",
-      "type": {
-        "type": "long",
-        "logicalType": "timestamp-millis"
-      }
-    },
-    {
       "name": "to",
       "type": "string"
     },
     {
-      "name": "templateName",
+      "name": "template_name",
       "type": "string"
     },
     {
@@ -31,7 +20,7 @@
       }
     },
     {
-      "name": "replyTo",
+      "name": "reply_to",
       "type": [
         "null",
         "string"
@@ -42,14 +31,6 @@
       "name": "priority",
       "type": "int",
       "default": 0
-    },
-    {
-      "name": "sagaId",
-      "type": [
-        "null",
-        "string"
-      ],
-      "default": null
     }
   ]
 }

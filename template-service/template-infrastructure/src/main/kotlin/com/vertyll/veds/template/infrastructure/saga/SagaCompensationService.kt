@@ -1,5 +1,6 @@
 package com.vertyll.veds.template.infrastructure.saga
 
+import com.vertyll.veds.shared.messaging.kafka.CloudEventHeaders
 import com.vertyll.veds.shared.messaging.kafka.ProcessedEventGuard
 import com.vertyll.veds.shared.saga.engine.SagaCompensationEngine
 import com.vertyll.veds.template.application.saga.model.TemplateCompensationCommand
@@ -23,9 +24,9 @@ internal class SagaCompensationService(
     @Transactional
     fun handleCompensationEvent(
         @Payload payload: ByteArray,
-        @Header(name = "eventId", required = false) eventId: String?,
+        @Header(CloudEventHeaders.ID) eventId: String,
     ) {
-        if (eventId != null && !processedEventGuard.claim(eventId, CONSUMER_GROUP)) {
+        if (!processedEventGuard.claim(eventId, CONSUMER_GROUP)) {
             logger.info("Skipping duplicate compensation event: eventId={}", eventId)
             return
         }

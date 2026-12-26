@@ -21,7 +21,7 @@ internal class InMemoryNotificationRepository : NotificationRepository {
     override fun search(
         criteria: NotificationSearchCriteria,
         pageRequest: PageRequest,
-    ) = PageResult(content = stored.values.toList(), page = 0, size = stored.size, totalElements = stored.size.toLong())
+    ) = PageResult(content = stored.values.toList(), offset = 0, limit = stored.size, totalElements = stored.size.toLong())
 
     override fun countUnread(recipientId: UUID) =
         stored.values.count { it.recipientId == recipientId && !it.isRead && it.isActive }.toLong()

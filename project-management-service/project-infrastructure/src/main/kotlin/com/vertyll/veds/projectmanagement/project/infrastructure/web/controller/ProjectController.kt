@@ -9,16 +9,20 @@ import com.vertyll.veds.projectmanagement.project.application.dto.ProjectSearchP
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.query.ProjectQueryUseCase
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSortField
+import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSortOrder
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.CreateProjectRequest
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.UpdateProjectRequest
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
+import com.vertyll.veds.shared.web.http.PageQuery
+import com.vertyll.veds.shared.web.http.SortQuery
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import org.springdoc.core.annotations.ParameterObject
 import org.springframework.http.HttpHeaders
-import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
@@ -32,6 +36,7 @@ import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.net.URI
 import java.util.Locale
 import java.util.UUID
 
@@ -49,26 +54,23 @@ internal class ProjectController(
     @Suppress("LongParameterList")
     fun getProjects(
         @AuthenticationPrincipal jwt: Jwt,
-        @RequestParam(required = false) searchTerm: String?,
-        @RequestParam(required = false) typeId: UUID?,
-        @RequestParam(defaultValue = "true") onlyActive: Boolean,
-        @RequestParam(defaultValue = "false") ownedOnly: Boolean,
-        @RequestParam(defaultValue = "CREATED_AT") sortBy: ProjectSortField,
-        @RequestParam(defaultValue = "true") sortDescending: Boolean,
-        @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) size: Int,
+        @RequestParam(required = false) q: String?,
+        @RequestParam("type_id", required = false) typeId: UUID?,
+        @RequestParam("only_active", defaultValue = "true") onlyActive: Boolean,
+        @RequestParam("owned_only", defaultValue = "false") ownedOnly: Boolean,
+        @Parameter(description = "The fields to sort by, such as `-updated_at,name`") @RequestParam(required = false) sort: String?,
+        @Valid @ParameterObject page: PageQuery,
     ): ResponseEntity<PagedResponse<ProjectListItemResponse>> {
         val actorId = CurrentUser.idOf(jwt)
         val params =
             ProjectSearchParams(
-                searchTerm = searchTerm,
+                searchTerm = q,
                 typeId = typeId,
                 onlyActive = onlyActive,
                 ownedOnly = ownedOnly,
-                sortBy = sortBy,
-                sortDescending = sortDescending,
-                page = page,
-                size = size,
+                sort = SortQuery.parse<ProjectSortField>(sort).map { ProjectSortOrder(it.field, it.descending) },
+                offset = page.offset,
+                limit = page.limit,
             )
         val projects = projectServiceQueries.searchProjects(params, actorId)
         return ResponseEntity.ok(projects)
@@ -82,7 +84,7 @@ internal class ProjectController(
         request: CreateProjectRequest,
     ): ResponseEntity<ProjectResponse> {
         val project = projectServiceCommands.createProject(request.toCommand(), CurrentUser.identityOf(jwt).toActor())
-        return ResponseEntity.status(HttpStatus.CREATED).body(project)
+        return ResponseEntity.created(URI.create("projects/${project.id}")).body(project)
     }
 
     @GetMapping("/{projectId}")
@@ -158,7 +160,7 @@ internal class ProjectController(
             actorId = CurrentUser.idOf(jwt),
             version = ETagUtils.parseIfMatchToVersion(ifMatch),
         )
-        return ResponseEntity.ok().build()
+        return ResponseEntity.noContent().build()
     }
 
     private fun <T : Any> withETag(
@@ -167,9 +169,5 @@ internal class ProjectController(
     ): ResponseEntity<T> {
         val etag = ETagUtils.buildWeakETag(version) ?: return ResponseEntity.ok(body)
         return ResponseEntity.ok().eTag(etag).body(body)
-    }
-
-    private companion object {
-        private const val DEFAULT_PAGE_SIZE = "20"
     }
 }

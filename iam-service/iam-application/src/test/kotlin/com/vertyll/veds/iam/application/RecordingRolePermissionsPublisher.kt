@@ -2,7 +2,6 @@ package com.vertyll.veds.iam.application
 
 import com.vertyll.veds.iam.application.port.outbound.RolePermissionsEventPublisherPort
 import com.vertyll.veds.iam.domain.model.Role
-import com.vertyll.veds.iam.domain.model.RoleScope
 
 internal class RecordingRolePermissionsPublisher : RolePermissionsEventPublisherPort {
     val changed = mutableListOf<Role>()
@@ -12,10 +11,7 @@ internal class RecordingRolePermissionsPublisher : RolePermissionsEventPublisher
         changed += role
     }
 
-    override fun publishRemoved(
-        roleName: String,
-        scope: RoleScope,
-    ) {
-        removed += roleName
+    override fun publishRemoved(role: Role) {
+        removed += role.name
     }
 }

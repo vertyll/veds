@@ -1,6 +1,6 @@
 package com.vertyll.veds.projectmanagement.task.application.service.command
 
-import com.vertyll.veds.projectmanagement.task.application.command.BatchDeleteTasksCommand
+import com.vertyll.veds.projectmanagement.task.application.command.ArchiveTasksCommand
 import com.vertyll.veds.projectmanagement.task.application.command.ChangeTaskAssigneesCommand
 import com.vertyll.veds.projectmanagement.task.application.command.ChangeTaskStatusCommand
 import com.vertyll.veds.projectmanagement.task.application.command.CreateTaskCommand
@@ -66,13 +66,7 @@ class TaskCommandService(
                 ),
             )
 
-        eventPublisher.publishTaskCreated(
-            taskId = task.id,
-            projectId = task.projectId,
-            name = task.name,
-            createdBy = actor.id,
-            assigneeIds = task.assigneeIds,
-        )
+        eventPublisher.publishTaskCreated(task)
 
         return TaskResponse.from(task)
     }
@@ -114,20 +108,10 @@ class TaskCommandService(
             releaseTasksOf(updated)
         }
         if (updated.assigneeIds != previousAssignees) {
-            eventPublisher.publishTaskAssigned(
-                taskId = updated.id,
-                projectId = updated.projectId,
-                assigneeIds = updated.assigneeIds,
-                assignedBy = actor.id,
-            )
+            eventPublisher.publishTaskAssigned(task = updated, assignedBy = actor.id)
         }
         if (updated.statusId != previousStatus) {
-            eventPublisher.publishTaskStatusChanged(
-                taskId = updated.id,
-                projectId = updated.projectId,
-                statusId = updated.statusId,
-                changedBy = actor.id,
-            )
+            eventPublisher.publishTaskStatusChanged(task = updated, changedBy = actor.id)
         }
 
         return TaskResponse.from(updated)
@@ -150,12 +134,7 @@ class TaskCommandService(
         }
 
         val saved = taskRepository.save(moved)
-        eventPublisher.publishTaskStatusChanged(
-            taskId = saved.id,
-            projectId = saved.projectId,
-            statusId = saved.statusId,
-            changedBy = actor.id,
-        )
+        eventPublisher.publishTaskStatusChanged(task = saved, changedBy = actor.id)
         return TaskResponse.from(saved)
     }
 
@@ -180,12 +159,7 @@ class TaskCommandService(
         )
 
         val saved = taskRepository.save(task.assignTo(command.assigneeIds))
-        eventPublisher.publishTaskAssigned(
-            taskId = saved.id,
-            projectId = saved.projectId,
-            assigneeIds = saved.assigneeIds,
-            assignedBy = actor.id,
-        )
+        eventPublisher.publishTaskAssigned(task = saved, assignedBy = actor.id)
         return TaskResponse.from(saved)
     }
 
@@ -214,12 +188,7 @@ class TaskCommandService(
             )
 
         if (placed.statusId != task.statusId) {
-            eventPublisher.publishTaskStatusChanged(
-                taskId = placed.id,
-                projectId = placed.projectId,
-                statusId = placed.statusId,
-                changedBy = actor.id,
-            )
+            eventPublisher.publishTaskStatusChanged(task = placed, changedBy = actor.id)
         }
 
         return TaskResponse.from(placed)
@@ -263,14 +232,14 @@ class TaskCommandService(
 
         VersionGuard.requireMatch(currentVersion = task.version, expectedVersion = version) { ApiException(TaskError.VERSION_MISMATCH) }
 
-        taskRepository.save(task.archive())
+        val archived = taskRepository.save(task.archive())
         releaseTasksOf(task)
         commentRepository.deleteAllByTaskId(task.id)
-        eventPublisher.publishTaskArchived(taskId = task.id, projectId = task.projectId)
+        eventPublisher.publishTaskArchived(archived)
     }
 
     override fun archiveTasks(
-        command: BatchDeleteTasksCommand,
+        command: ArchiveTasksCommand,
         actor: Actor,
     ): Int {
         val tasks =
@@ -280,11 +249,10 @@ class TaskCommandService(
 
         if (tasks.isEmpty()) return 0
 
-        taskRepository.saveAll(tasks.map { it.archive() })
-        tasks.forEach { task ->
+        taskRepository.saveAll(tasks.map { it.archive() }).forEach { task ->
             releaseTasksOf(task)
             commentRepository.deleteAllByTaskId(task.id)
-            eventPublisher.publishTaskArchived(taskId = task.id, projectId = task.projectId)
+            eventPublisher.publishTaskArchived(task)
         }
         return tasks.size
     }

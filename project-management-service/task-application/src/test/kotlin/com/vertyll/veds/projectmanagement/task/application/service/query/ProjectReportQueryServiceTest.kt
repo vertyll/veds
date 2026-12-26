@@ -119,7 +119,7 @@ internal class ProjectReportQueryServiceTest {
             FakeReports(days = listOf(PersonDay(ada, LocalDate.parse("2026-01-05"), 90), PersonDay(ada, LocalDate.parse("2026-01-06"), 30)))
         val period = ProjectTimeFilter(from = LocalDate.parse("2026-01-05"), to = LocalDate.parse("2026-01-11"))
 
-        val workLog = serviceOver(reports).getWorkLog(projectId, member, period, PageRequest(page = 0, size = 25))
+        val workLog = serviceOver(reports).getWorkLog(projectId, member, period, PageRequest(offset = 0, limit = 25))
 
         assertEquals(120, workLog.totalMinutes)
         assertEquals(false, reports.readsHidden)

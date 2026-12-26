@@ -39,10 +39,6 @@ data class KafkaInfraProperties(
     val autoRegisterSchemas: Boolean
         get() = properties.getValue(AUTO_REGISTER_SCHEMAS).toBooleanStrict()
 
-    /** Whether the serializer writes with the latest schema registered for the topic, rather than looking up its own. */
-    val useLatestSchemaVersion: Boolean
-        get() = properties.getValue(USE_LATEST_VERSION).toBooleanStrict()
-
     /** The settings of a service as a Kafka consumer. */
     data class Consumer(
         /** Kafka consumer group id used by this service. */
@@ -85,6 +81,5 @@ data class KafkaInfraProperties(
     private companion object {
         const val SCHEMA_REGISTRY_URL = "schema.registry.url"
         const val AUTO_REGISTER_SCHEMAS = "auto.register.schemas"
-        const val USE_LATEST_VERSION = "use.latest.version"
     }
 }

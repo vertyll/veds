@@ -88,11 +88,10 @@ class ProjectQueryService(
                 typeId = params.typeId,
                 onlyActive = params.onlyActive,
                 ownedOnly = params.ownedOnly,
-                sortBy = params.sortBy,
-                sortDescending = params.sortDescending,
+                sort = params.sort,
             )
 
-        val page = queryPort.searchProjects(criteria, PageRequest(page = params.page, size = params.size))
+        val page = queryPort.searchProjects(criteria, PageRequest(offset = params.offset, limit = params.limit))
         return PagedResponse(
             items = page.content.map { it.copy(permissions = authorization.effectivePermissions(it.id, actorId)) },
             pagination = PaginationMeta.of(page),

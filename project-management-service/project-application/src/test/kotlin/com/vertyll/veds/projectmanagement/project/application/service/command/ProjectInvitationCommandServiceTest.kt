@@ -178,11 +178,8 @@ internal class ProjectInvitationCommandServiceTest {
                 eventPublisher =
                     object : RecordingEventPublisher() {
                         override fun publishMemberInvited(
-                            projectId: UUID,
+                            invitation: ProjectInvitation,
                             projectName: String,
-                            invitationId: UUID,
-                            inviteeEmail: String,
-                            inviterId: UUID,
                             sagaId: String?,
                         ): Unit = throw ApiException(ProjectError.INVITATION_ALREADY_SENT)
                     },

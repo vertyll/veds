@@ -9,7 +9,7 @@ import com.vertyll.veds.projectmanagement.task.application.InMemorySprintReposit
 import com.vertyll.veds.projectmanagement.task.application.InMemoryTaskRepository
 import com.vertyll.veds.projectmanagement.task.application.InMemoryUserDirectory
 import com.vertyll.veds.projectmanagement.task.application.RecordingTaskEventPublisher
-import com.vertyll.veds.projectmanagement.task.application.command.BatchDeleteTasksCommand
+import com.vertyll.veds.projectmanagement.task.application.command.ArchiveTasksCommand
 import com.vertyll.veds.projectmanagement.task.application.command.ChangeTaskAssigneesCommand
 import com.vertyll.veds.projectmanagement.task.application.command.ChangeTaskStatusCommand
 import com.vertyll.veds.projectmanagement.task.application.command.CreateTaskCommand
@@ -326,7 +326,7 @@ internal class TaskCommandServiceTest {
         val first = givenTask()
         val second = givenTask()
 
-        val archived = service.archiveTasks(BatchDeleteTasksCommand(setOf(first.id, second.id)), actor)
+        val archived = service.archiveTasks(ArchiveTasksCommand(setOf(first.id, second.id)), actor)
 
         assertEquals(2, archived)
         assertTrue(tasks.stored.values.none { it.isActive })
@@ -335,7 +335,7 @@ internal class TaskCommandServiceTest {
 
     @Test
     fun `an empty batch does nothing`() {
-        assertEquals(0, service.archiveTasks(BatchDeleteTasksCommand(emptySet()), actor))
+        assertEquals(0, service.archiveTasks(ArchiveTasksCommand(emptySet()), actor))
         assertTrue(events.published.isEmpty())
     }
 
@@ -344,7 +344,7 @@ internal class TaskCommandServiceTest {
         val mine = givenTask()
         val elsewhere = task(Uuid.generateV7().toJavaUuid()).also { tasks.given(it) }
 
-        assertFailsWith<ApiException> { service.archiveTasks(BatchDeleteTasksCommand(setOf(mine.id, elsewhere.id)), actor) }
+        assertFailsWith<ApiException> { service.archiveTasks(ArchiveTasksCommand(setOf(mine.id, elsewhere.id)), actor) }
 
         assertTrue(tasks.findById(mine.id)!!.isActive)
         assertTrue(events.published.isEmpty())

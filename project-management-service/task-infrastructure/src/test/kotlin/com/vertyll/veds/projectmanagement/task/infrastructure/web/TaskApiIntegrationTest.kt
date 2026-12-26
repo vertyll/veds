@@ -20,7 +20,6 @@ import org.springframework.test.web.servlet.MvcResult
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
@@ -54,7 +53,7 @@ internal class TaskApiIntegrationTest(
     private fun createTask(name: String = "Ship it"): MvcResult =
         mockMvc
             .perform(
-                post("/tasks/project/{projectId}", projectId)
+                post("/projects/{projectId}/tasks", projectId)
                     .with(owner())
                     .json(
                         """
@@ -95,18 +94,18 @@ internal class TaskApiIntegrationTest(
 
         mockMvc
             .perform(
-                get("/tasks/project/{projectId}", projectId)
+                get("/projects/{projectId}/tasks", projectId)
                     .with(owner())
                     .header(HttpHeaders.ACCEPT_LANGUAGE, "en")
-                    .param("searchTerm", "Findable"),
+                    .param("q", "Findable"),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.items[0].name").value("Findable"))
         mockMvc
             .perform(
                 get(
-                    "/tasks/project/{projectId}",
+                    "/projects/{projectId}/tasks",
                     projectId,
-                ).with(owner()).header(HttpHeaders.ACCEPT_LANGUAGE, "en").param("searchTerm", "Nothing like it"),
+                ).with(owner()).header(HttpHeaders.ACCEPT_LANGUAGE, "en").param("q", "Nothing like it"),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.items").isEmpty)
     }
@@ -118,10 +117,10 @@ internal class TaskApiIntegrationTest(
 
         mockMvc
             .perform(
-                get("/tasks/project/{projectId}", projectId)
+                get("/projects/{projectId}/tasks", projectId)
                     .with(owner())
                     .header(HttpHeaders.ACCEPT_LANGUAGE, "en")
-                    .param("searchTerm", searchTerm),
+                    .param("q", searchTerm),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.items[0].name").value("Numbered"))
     }
@@ -178,7 +177,7 @@ internal class TaskApiIntegrationTest(
         val taskId = createTask().id()
 
         mockMvc
-            .perform(patch("/tasks/{id}/status", taskId).with(owner()).json("""{"status":{"id":"$otherStatus"}}"""))
+            .perform(put("/tasks/{id}/status", taskId).with(owner()).json("""{"status":{"id":"$otherStatus"}}"""))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.status.id").value(otherStatus.toString()))
 
@@ -189,10 +188,10 @@ internal class TaskApiIntegrationTest(
     fun `an archived task leaves the active list`() {
         val taskId = createTask().id()
 
-        mockMvc.perform(delete("/tasks/{id}", taskId).with(owner())).andExpect(status().isOk)
+        mockMvc.perform(delete("/tasks/{id}", taskId).with(owner())).andExpect(status().isNoContent)
 
         mockMvc
-            .perform(get("/tasks/project/{projectId}", projectId).with(owner()).header(HttpHeaders.ACCEPT_LANGUAGE, "en"))
+            .perform(get("/projects/{projectId}/tasks", projectId).with(owner()).header(HttpHeaders.ACCEPT_LANGUAGE, "en"))
             .andExpect(jsonPath("$.items").isEmpty)
         assertTrue(TaskKafkaTopics.TASK_ARCHIVED in outbox.findAll().map { it.topic })
     }
@@ -203,9 +202,8 @@ internal class TaskApiIntegrationTest(
         val second = createTask("Second").id()
 
         mockMvc
-            .perform(post("/tasks/batch-delete").with(owner()).json("""{"taskIds":["$first","$second"]}"""))
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$").value(2))
+            .perform(post("/tasks/archivals").with(owner()).json("""{"task_ids":["$first","$second"]}"""))
+            .andExpect(status().isNoContent)
     }
 
     @Test
@@ -219,14 +217,14 @@ internal class TaskApiIntegrationTest(
                 .andReturn()
                 .id()
         mockMvc
-            .perform(put("/tasks/comments/{id}", comment).with(owner()).json("""{"content":"Looks great"}"""))
+            .perform(put("/task-comments/{id}", comment).with(owner()).json("""{"content":"Looks great"}"""))
             .andExpect(status().isOk)
         mockMvc
             .perform(get("/tasks/{id}/comments", taskId).with(owner()))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.items[0].content").value("Looks great"))
             .andExpect(jsonPath("$.items[0].visibility").value("TEAM"))
-        mockMvc.perform(delete("/tasks/comments/{id}", comment).with(owner())).andExpect(status().is2xxSuccessful)
+        mockMvc.perform(delete("/task-comments/{id}", comment).with(owner())).andExpect(status().is2xxSuccessful)
 
         mockMvc.perform(get("/tasks/{id}/comments", taskId).with(owner())).andExpect(jsonPath("$.items").isEmpty)
         assertTrue(TaskKafkaTopics.TASK_COMMENT_ADDED in outbox.findAll().map { it.topic })
@@ -239,22 +237,22 @@ internal class TaskApiIntegrationTest(
         val entry =
             mockMvc
                 .perform(
-                    post("/tasks/{id}/worklog", taskId)
+                    post("/tasks/{id}/work-log-entries", taskId)
                         .with(owner())
-                        .json("""{"minutes":30,"workedOn":"2026-01-01","description":"Morning"}"""),
+                        .json("""{"minutes":30,"worked_on":"2026-01-01","description":"Morning"}"""),
                 ).andExpect(status().is2xxSuccessful)
                 .andReturn()
                 .id()
         mockMvc
             .perform(
-                put("/tasks/worklog/{id}", entry)
+                put("/work-log-entries/{id}", entry)
                     .with(owner())
-                    .json("""{"minutes":45,"workedOn":"2026-01-01","hidden":true}"""),
+                    .json("""{"minutes":45,"worked_on":"2026-01-01","hidden":true}"""),
             ).andExpect(status().isOk)
         mockMvc
-            .perform(get("/tasks/{id}/worklog", taskId).with(owner()))
+            .perform(get("/tasks/{id}/work-log-entries", taskId).with(owner()))
             .andExpect(status().isOk)
-        mockMvc.perform(delete("/tasks/worklog/{id}", entry).with(owner())).andExpect(status().is2xxSuccessful)
+        mockMvc.perform(delete("/work-log-entries/{id}", entry).with(owner())).andExpect(status().is2xxSuccessful)
     }
 
     @Test
@@ -263,21 +261,21 @@ internal class TaskApiIntegrationTest(
         seed.member(strict, ownerId, seed.role(ROLE, unrestricted = true))
         val taskId =
             mockMvc
-                .perform(post("/tasks/project/{projectId}", strict).with(owner()).json("""{"name":"Ship it","priority":"HIGH"}"""))
+                .perform(post("/projects/{projectId}/tasks", strict).with(owner()).json("""{"name":"Ship it","priority":"HIGH"}"""))
                 .andExpect(status().isCreated)
                 .andReturn()
                 .id()
 
-        fun log(body: String) = mockMvc.perform(post("/tasks/{id}/worklog", taskId).with(owner()).json(body))
+        fun log(body: String) = mockMvc.perform(post("/tasks/{id}/work-log-entries", taskId).with(owner()).json(body))
 
-        log("""{"minutes":30,"workedOn":"2026-01-01","description":" "}""").andExpect(status().isBadRequest)
-        log("""{"minutes":30,"workedOn":"2026-01-01","description":"Morning"}""").andExpect(status().is2xxSuccessful)
+        log("""{"minutes":30,"worked_on":"2026-01-01","description":" "}""").andExpect(status().isBadRequest)
+        log("""{"minutes":30,"worked_on":"2026-01-01","description":"Morning"}""").andExpect(status().is2xxSuccessful)
     }
 
     @Test
     fun `a member sees what the role allows`() {
         mockMvc
-            .perform(get("/tasks/project/{projectId}/permissions", projectId).with(owner()))
+            .perform(get("/projects/{projectId}/task-permissions", projectId).with(owner()))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.items").isNotEmpty)
     }
@@ -285,7 +283,7 @@ internal class TaskApiIntegrationTest(
     @Test
     fun `someone outside the project creates nothing`() {
         mockMvc
-            .perform(post("/tasks/project/{projectId}", projectId).with(stranger()).json("""{"name":"Intruder"}"""))
+            .perform(post("/projects/{projectId}/tasks", projectId).with(stranger()).json("""{"name":"Intruder"}"""))
             .andExpect(status().isForbidden)
     }
 

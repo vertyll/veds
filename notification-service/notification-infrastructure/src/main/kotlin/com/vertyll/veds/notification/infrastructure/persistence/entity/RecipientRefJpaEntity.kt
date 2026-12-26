@@ -21,6 +21,8 @@ internal class RecipientRefJpaEntity(
     var email: String,
     @Column(name = "display_name")
     var displayName: String? = null,
+    @Column(name = "version", nullable = false)
+    var version: Long,
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant = Instant.now(),
 )

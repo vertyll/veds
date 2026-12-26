@@ -18,7 +18,7 @@ class PermissionQueryService(
             .sortedWith(compareBy({ it.module }, { it.name }))
             .map { permission ->
                 PermissionResponse(
-                    id = permission.id ?: error("a stored permission has no id"),
+                    id = (permission.id ?: error("a stored permission has no id")).toString(),
                     name = permission.name,
                     module = permission.module,
                     scope = permission.scope.name,

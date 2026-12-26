@@ -18,7 +18,9 @@ class OutboxStateMachineTest {
         status: OutboxStatus = OutboxStatus.PENDING,
         retryCount: Int = 0,
     ) = OutboxEntity(
-        topic = "project-created",
+        type = "com.vertyll.veds.order.placed",
+        subject = "order-1",
+        topic = "order-placed",
         key = "project-1",
         payload = byteArrayOf(1, 2, 3),
         status = status,

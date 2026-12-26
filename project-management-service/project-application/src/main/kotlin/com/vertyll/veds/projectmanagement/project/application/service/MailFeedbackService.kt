@@ -8,10 +8,7 @@ class MailFeedbackService(
     private val sagaProcessPort: SagaProcessPort,
     private val logger: UseCaseLogger,
 ) : MailFeedbackUseCase {
-    override fun handleMailSent(
-        sagaId: String?,
-        to: String,
-    ) {
+    override fun handleMailSent(sagaId: String?) {
         if (sagaId == null) {
             logger.debug("MailSent without sagaId - skipping saga step recording")
             return
@@ -22,13 +19,11 @@ class MailFeedbackService(
             return
         }
         logger.info("MailSentEvent for saga: {}", sagaId)
-        logger.debug("MailSentEvent for saga {} was sent to {}", sagaId, to)
         sagaProcessPort.markSagaCompleted(sagaId)
     }
 
     override fun handleMailFailed(
         sagaId: String?,
-        to: String,
         error: String,
     ) {
         if (sagaId == null) {
@@ -41,7 +36,6 @@ class MailFeedbackService(
             return
         }
         logger.warn("MailFailedEvent for saga: {} (error: {})", sagaId, error)
-        logger.debug("MailFailedEvent for saga {} was meant for {}", sagaId, to)
         sagaProcessPort.markSagaFailed(sagaId, "Mail delivery failed: $error")
     }
 }
