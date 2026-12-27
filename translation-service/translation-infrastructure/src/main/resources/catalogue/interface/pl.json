@@ -568,6 +568,7 @@
   "interface.time.byDay": "Godziny według dnia",
   "interface.time.byPerson": "Czas według osoby",
   "interface.time.entries": "Wpisy czasu",
+  "interface.time.found": "{count, plural, one{# wpis} few{# wpisy} many{# wpisów} other{# wpisu}}",
   "interface.time.none": "W tych dniach nie zapisano czasu",
   "interface.time.noneHint": "Wybierz inne dni albo zapisz czas przy zadaniu.",
   "interface.time.person": "Osoba",

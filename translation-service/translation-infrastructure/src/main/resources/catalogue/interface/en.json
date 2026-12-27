@@ -568,6 +568,7 @@
   "interface.time.byDay": "Hours by day",
   "interface.time.byPerson": "Time by person",
   "interface.time.entries": "Time entries",
+  "interface.time.found": "{count, plural, one{# entry} other{# entries}}",
   "interface.time.none": "No time logged in these days",
   "interface.time.noneHint": "Choose other days, or log time on a task.",
   "interface.time.person": "Person",
