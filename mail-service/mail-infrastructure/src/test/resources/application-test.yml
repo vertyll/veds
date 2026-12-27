@@ -18,6 +18,9 @@ management:
       enabled: false
 
 application:
+  paging:
+    cursor-key: AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=
+    public-url: https://api.veds.test
   mail:
     from: no-reply@veds.test
   authz:

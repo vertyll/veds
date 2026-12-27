@@ -4,12 +4,12 @@ import com.vertyll.veds.mail.application.port.inbound.EmailUseCase
 import com.vertyll.veds.mail.application.port.outbound.MailFeedbackEventPublisherPort
 import com.vertyll.veds.mail.application.port.outbound.UseCaseLogger
 import com.vertyll.veds.mail.domain.model.EmailTemplate
-import com.vertyll.veds.mail.domain.model.PageRequest
 import com.vertyll.veds.shared.saga.SagaProcessPort
 import com.vertyll.veds.shared.saga.SagaSnapshot
 import com.vertyll.veds.shared.saga.SagaStatus
 import com.vertyll.veds.shared.saga.SagaStepStatus
 import com.vertyll.veds.shared.saga.SagaTypeValue
+import com.vertyll.veds.sharedpaging.PageRequest
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

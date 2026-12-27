@@ -2,8 +2,6 @@ package com.vertyll.veds.projectmanagement.task.application.service.query
 
 import com.vertyll.veds.projectmanagement.task.application.dto.AssignedTaskResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.ObjectReference
-import com.vertyll.veds.projectmanagement.task.application.dto.PagedResponse
-import com.vertyll.veds.projectmanagement.task.application.dto.PaginationMeta
 import com.vertyll.veds.projectmanagement.task.application.dto.SprintResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskCategoryView
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskDetailsResponse
@@ -18,7 +16,6 @@ import com.vertyll.veds.projectmanagement.task.application.port.outbound.TaskQue
 import com.vertyll.veds.projectmanagement.task.application.service.TaskAuthorizationService
 import com.vertyll.veds.projectmanagement.task.domain.error.TaskError
 import com.vertyll.veds.projectmanagement.task.domain.model.LanguageTag
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
 import com.vertyll.veds.projectmanagement.task.domain.model.ProjectRef
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPermission
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskSearchCriteria
@@ -26,6 +23,8 @@ import com.vertyll.veds.projectmanagement.task.domain.repository.ProjectDirector
 import com.vertyll.veds.projectmanagement.task.domain.repository.SprintRepository
 import com.vertyll.veds.projectmanagement.task.domain.repository.UserDirectoryRepository
 import com.vertyll.veds.sharederror.ApiException
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import java.util.UUID
 
 class TaskQueryService(
@@ -40,7 +39,7 @@ class TaskQueryService(
         params: TaskSearchParams,
         actorId: UUID,
         language: LanguageTag,
-    ): PagedResponse<TaskListItemResponse> {
+    ): PageResult<TaskListItemResponse> {
         authorization.requireProjectPermission(projectId, actorId, TaskPermission.VIEW_TASKS)
 
         val criteria =
@@ -61,12 +60,7 @@ class TaskQueryService(
                 sort = params.sort,
             )
 
-        val page = queryPort.searchTasks(criteria, PageRequest(offset = params.offset, limit = params.limit), language)
-
-        return PagedResponse(
-            items = page.content,
-            pagination = PaginationMeta.of(page),
-        )
+        return queryPort.searchTasks(criteria, params.page, language)
     }
 
     override fun getTaskDetails(
@@ -118,7 +112,7 @@ class TaskQueryService(
         actorId: UUID,
         pageRequest: PageRequest,
         language: LanguageTag,
-    ): PagedResponse<AssignedTaskResponse> {
+    ): PageResult<AssignedTaskResponse> {
         val projects =
             queryPort
                 .findProjectsWithOpenTasksOf(actorId)
@@ -132,19 +126,15 @@ class TaskQueryService(
                 .flatMap(projectDirectory::findStatuses)
                 .associateBy { it.statusId }
 
-        return PagedResponse(
-            items =
-                found.content.map { (projectId, task) ->
-                    AssignedTaskResponse(
-                        task = task.reference,
-                        project = TaskProjectView(id = projectId, name = projects.getValue(projectId).name),
-                        priority = task.priority,
-                        dueDate = task.dueDate,
-                        status = statuses[task.statusId]?.let { TaskStatusView.from(it, language) },
-                    )
-                },
-            pagination = PaginationMeta.of(found),
-        )
+        return found.map { (projectId, task) ->
+            AssignedTaskResponse(
+                task = task.reference,
+                project = TaskProjectView(id = projectId, name = projects.getValue(projectId).name),
+                priority = task.priority,
+                dueDate = task.dueDate,
+                status = statuses[task.statusId]?.let { TaskStatusView.from(it, language) },
+            )
+        }
     }
 
     override fun getEffectivePermissions(

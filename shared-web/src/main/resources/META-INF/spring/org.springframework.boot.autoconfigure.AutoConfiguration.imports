@@ -2,3 +2,4 @@ com.vertyll.veds.shared.web.config.SharedConfigAutoConfiguration
 com.vertyll.veds.shared.web.security.KeycloakSecurityAutoConfiguration
 com.vertyll.veds.shared.web.openapi.SharedOpenApiAutoConfiguration
 com.vertyll.veds.shared.web.error.ErrorHandlingAutoConfiguration
+com.vertyll.veds.shared.web.paging.PagingAutoConfiguration

@@ -141,19 +141,35 @@ creating transaction, guarded by `UNIQUE (project_id, number)`.
 
 ### Collections are paged
 
-A list that grows with use takes `offset`, how many entries to skip, and `limit`, how many to give, 1 to 100 and 20 by
-default, and answers a part of it with the total:
+A list that grows with use comes in pages of `limit` entries, 1 to 100 and 20 by default, each with the total and with
+the addresses of the pages one can go to from it:
 
 ```json
 {
   "items": [{ "id": "0197a3c4-5b1e-7c1a-9d0e-2f4b6a8c0e12", "due_date": null }],
-  "pagination": { "total": 57, "offset": 0, "limit": 20 }
+  "total": 57,
+  "self": "https://api.veds.vertyll.dev/users?q=ada&cursor=…",
+  "first": "https://api.veds.vertyll.dev/users?q=ada",
+  "prev": "https://api.veds.vertyll.dev/users?q=ada&cursor=…",
+  "next": "https://api.veds.vertyll.dev/users?q=ada&cursor=…",
+  "last": "https://api.veds.vertyll.dev/users?q=ada&cursor=…"
 }
 ```
 
+- A client follows a link as it is; `prev` is absent on the first page, and `next` on the last.
+- A page starts from a cursor, which holds the values the list is sorted by of the entry next to it, not a number of
+  entries to skip, so nothing repeats and nothing is left out while others change the list, and a page deep in the list
+  is found as fast as the first.
+- The cursor is encrypted with `CURSOR_KEY` and bound to the path, the filters and the order: with others it is refused
+  with `400`. Another `limit` is allowed.
+- The links begin with `API_PUBLIC_URL`, the address of the gateway, rather than with the host a request names, which a
+  client could forge.
+- The query of a page is made by `Keyset` in `shared-web`, and its links by `PagingAutoConfiguration` there, which a
+  service switches on with `application.paging`.
+
 `q` searches, and `sort` names the fields to sort by, separated by commas, with `-` before one to go from the last to
 the first, such as `sort=-priority,due_date`. An unknown field is a validation problem. Every order ends with the
-identifier, so no entry is given twice or left out between two parts. `PageQuery` and `SortQuery` in `shared-web` read
+identifier, so no entry loses its place between two pages. `PageQuery` and `SortQuery` in `shared-web` read
 the parameters; a list that stays short comes whole, as `{ "items": [...] }`.
 
 ## Components

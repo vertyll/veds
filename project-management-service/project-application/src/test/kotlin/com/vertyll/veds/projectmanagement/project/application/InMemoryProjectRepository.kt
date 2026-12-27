@@ -1,9 +1,6 @@
 package com.vertyll.veds.projectmanagement.project.application
 
-import com.vertyll.veds.projectmanagement.project.domain.model.PageRequest
-import com.vertyll.veds.projectmanagement.project.domain.model.PageResult
 import com.vertyll.veds.projectmanagement.project.domain.model.Project
-import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSearchCriteria
 import com.vertyll.veds.projectmanagement.project.domain.repository.ProjectRepository
 import java.util.UUID
 
@@ -17,11 +14,6 @@ internal class InMemoryProjectRepository : ProjectRepository {
     override fun findById(id: UUID) = stored[id]
 
     override fun findAllByIds(ids: Collection<UUID>) = ids.mapNotNull { stored[it] }
-
-    override fun search(
-        criteria: ProjectSearchCriteria,
-        pageRequest: PageRequest,
-    ) = PageResult(content = stored.values.toList(), offset = 0, limit = stored.size, totalElements = stored.size.toLong())
 
     override fun existsById(id: UUID) = stored.containsKey(id)
 }

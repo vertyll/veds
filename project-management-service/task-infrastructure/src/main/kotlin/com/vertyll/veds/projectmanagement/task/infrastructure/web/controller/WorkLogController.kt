@@ -1,17 +1,16 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.web.controller
 
 import com.vertyll.veds.projectmanagement.task.application.dto.WorkLogEntryResponse
-import com.vertyll.veds.projectmanagement.task.application.dto.WorkLogPageResponse
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.command.WorkLogCommandUseCase
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.query.WorkLogQueryUseCase
 import com.vertyll.veds.projectmanagement.task.domain.error.TaskError
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
 import com.vertyll.veds.projectmanagement.task.domain.model.WorkLogVisibility
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.LogWorkRequest
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.UpdateWorkLogRequest
+import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.WorkLogPageResponse
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
-import com.vertyll.veds.shared.web.http.PageQuery
+import com.vertyll.veds.shared.web.paging.PageQuery
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import com.vertyll.veds.sharederror.ApiException
 import io.swagger.v3.oas.annotations.Operation
@@ -53,8 +52,8 @@ internal class WorkLogController(
             WorkLogVisibility.fromString(visibility)
                 ?: throw ApiException(TaskError.INVALID_WORK_LOG_VISIBILITY, mapOf("visibility" to visibility))
         val entries =
-            workLogQueries.getEntries(taskId, CurrentUser.idOf(jwt), chosen, PageRequest(offset = page.offset, limit = page.limit))
-        return ResponseEntity.ok(entries)
+            workLogQueries.getEntries(taskId, CurrentUser.idOf(jwt), chosen, page.toPageRequest())
+        return ResponseEntity.ok(WorkLogPageResponse.from(entries))
     }
 
     @PostMapping("/tasks/{taskId}/work-log-entries")

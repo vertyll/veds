@@ -92,7 +92,7 @@ collection:
       sortKey: 300
       description: User management endpoints
     children:
-      - url: "{{ _.gateway_url }}/users?offset=0&limit=20"
+      - url: "{{ _.gateway_url }}/users?limit=20"
         name: get all users (admin)
         meta:
           id: req_0dce0e6c1b9148c6b12bba03b0d052a0
@@ -315,7 +315,7 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{ _.gateway_url }}/mail/logs?offset=0&limit=20"
+      - url: "{{ _.gateway_url }}/mail/logs?limit=20"
         name: get email logs (admin)
         meta:
           id: req_887efc2f98694eee935a74fde05928a0

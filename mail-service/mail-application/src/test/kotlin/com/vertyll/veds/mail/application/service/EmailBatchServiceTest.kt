@@ -2,7 +2,7 @@ package com.vertyll.veds.mail.application.service
 
 import com.vertyll.veds.mail.application.port.inbound.EmailUseCase
 import com.vertyll.veds.mail.domain.model.EmailTemplate
-import com.vertyll.veds.mail.domain.model.PageRequest
+import com.vertyll.veds.sharedpaging.PageRequest
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

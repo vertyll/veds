@@ -1,13 +1,13 @@
 package com.vertyll.veds.projectmanagement.task.application.port.inbound.query
 
 import com.vertyll.veds.projectmanagement.task.application.dto.AssignedTaskResponse
-import com.vertyll.veds.projectmanagement.task.application.dto.PagedResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskDetailsResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskListItemResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskSearchParams
 import com.vertyll.veds.projectmanagement.task.domain.model.LanguageTag
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPermission
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import java.util.UUID
 
 interface TaskQueryUseCase {
@@ -16,7 +16,7 @@ interface TaskQueryUseCase {
         params: TaskSearchParams,
         actorId: UUID,
         language: LanguageTag,
-    ): PagedResponse<TaskListItemResponse>
+    ): PageResult<TaskListItemResponse>
 
     fun getTaskDetails(
         taskId: UUID,
@@ -28,7 +28,7 @@ interface TaskQueryUseCase {
         actorId: UUID,
         pageRequest: PageRequest,
         language: LanguageTag,
-    ): PagedResponse<AssignedTaskResponse>
+    ): PageResult<AssignedTaskResponse>
 
     fun getEffectivePermissions(
         projectId: UUID,

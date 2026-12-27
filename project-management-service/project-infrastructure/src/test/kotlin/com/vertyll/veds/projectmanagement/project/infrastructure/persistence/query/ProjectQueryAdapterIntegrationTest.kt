@@ -11,11 +11,13 @@ import com.vertyll.veds.projectmanagement.project.application.port.inbound.comma
 import com.vertyll.veds.projectmanagement.project.application.port.inbound.command.ProjectStatusCommandUseCase
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectQueryPort
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
-import com.vertyll.veds.projectmanagement.project.domain.model.PageRequest
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSearchCriteria
+import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSortField
+import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSortOrder
 import com.vertyll.veds.projectmanagement.project.domain.model.StatusStage
 import com.vertyll.veds.projectmanagement.project.domain.model.Translation
 import com.vertyll.veds.projectmanagement.project.infrastructure.IntegrationTestBase
+import com.vertyll.veds.sharedpaging.PageRequest
 import org.junit.jupiter.api.Test
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -74,7 +76,7 @@ internal class ProjectQueryAdapterIntegrationTest(
             projectQueries
                 .searchProjects(
                     ProjectSearchCriteria(requesterId = requesterId, ownedOnly = ownedOnly),
-                    PageRequest(offset = 0, limit = 10),
+                    PageRequest(limit = 10),
                 ).content
                 .map { it.id }
         }
@@ -132,6 +134,22 @@ internal class ProjectQueryAdapterIntegrationTest(
         Translation(language = POLISH, name = polish, description = null),
         Translation(language = LanguageTag("en"), name = english, description = null),
     )
+
+    @Test
+    fun `projects of the same name keep their place from page to page`() {
+        val created = List(3) { project().id }
+        for (field in ProjectSortField.entries) {
+            val criteria = ProjectSearchCriteria(requesterId = owner.id, sort = listOf(ProjectSortOrder(field, descending = true)))
+
+            val pages =
+                generateSequence(projectQueries.searchProjects(criteria, PageRequest(limit = 1))) { page ->
+                    page.next?.let { projectQueries.searchProjects(criteria, PageRequest(it, limit = 1)) }
+                }.toList()
+
+            assertEquals(3, pages.size)
+            assertEquals(created.toSet(), pages.flatMap { it.content }.map { it.id }.toSet())
+        }
+    }
 
     private companion object {
         private val POLISH = LanguageTag("pl")

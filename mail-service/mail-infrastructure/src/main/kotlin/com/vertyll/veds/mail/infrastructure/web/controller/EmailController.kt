@@ -1,18 +1,17 @@
 package com.vertyll.veds.mail.infrastructure.web.controller
 
 import com.vertyll.veds.mail.application.dto.EmailLogResponse
-import com.vertyll.veds.mail.application.dto.PagedResponse
 import com.vertyll.veds.mail.application.dto.SendEmailResponse
 import com.vertyll.veds.mail.application.port.inbound.EmailBatchUseCase
 import com.vertyll.veds.mail.application.port.inbound.EmailUseCase
 import com.vertyll.veds.mail.domain.error.MailError
 import com.vertyll.veds.mail.domain.model.EmailTemplate
-import com.vertyll.veds.mail.domain.model.PageRequest
 import com.vertyll.veds.mail.infrastructure.web.dto.BatchItem
 import com.vertyll.veds.mail.infrastructure.web.dto.BatchResponse
 import com.vertyll.veds.mail.infrastructure.web.dto.SendBatchEmailRequest
 import com.vertyll.veds.mail.infrastructure.web.dto.SendEmailRequest
-import com.vertyll.veds.shared.web.http.PageQuery
+import com.vertyll.veds.shared.web.paging.PageQuery
+import com.vertyll.veds.shared.web.paging.PagedResponse
 import com.vertyll.veds.sharederror.ApiException
 import jakarta.validation.Valid
 import org.springdoc.core.annotations.ParameterObject
@@ -36,8 +35,8 @@ internal class EmailController(
     fun getEmailLogs(
         @Valid @ParameterObject page: PageQuery,
     ): ResponseEntity<PagedResponse<EmailLogResponse>> {
-        val logs = emailService.getEmailLogs(PageRequest(offset = page.offset, limit = page.limit))
-        return ResponseEntity.ok(logs)
+        val logs = emailService.getEmailLogs(page.toPageRequest())
+        return ResponseEntity.ok(PagedResponse.of(logs))
     }
 
     @PostMapping("/messages")

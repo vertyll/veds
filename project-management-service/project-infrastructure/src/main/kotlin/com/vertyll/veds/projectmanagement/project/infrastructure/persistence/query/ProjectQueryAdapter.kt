@@ -11,14 +11,15 @@ import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusR
 import com.vertyll.veds.projectmanagement.project.application.port.outbound.ProjectQueryPort
 import com.vertyll.veds.projectmanagement.project.domain.model.EstimationUnit
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
-import com.vertyll.veds.projectmanagement.project.domain.model.PageRequest
-import com.vertyll.veds.projectmanagement.project.domain.model.PageResult
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSearchCriteria
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSortField
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSortOrder
 import com.vertyll.veds.projectmanagement.project.domain.model.StatusStage
 import com.vertyll.veds.projectmanagement.project.domain.model.Translation
 import com.vertyll.veds.projectmanagement.project.domain.model.resolveFor
+import com.vertyll.veds.shared.web.paging.Keyset
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import jakarta.persistence.EntityManager
 import jakarta.persistence.PersistenceContext
 import jakarta.persistence.TypedQuery
@@ -89,50 +90,43 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
             )
             """.trimIndent()
 
-        val order = criteria.sort.ifEmpty { NEWEST_FIRST }.joinToString { it.toJpql() }
-
-        val rows =
-            entityManager
-                .createQuery(
-                    """
-                    SELECT p.id, p.name, p.description, p.isActive,
-                           p.iconFileId, p.typeId, p.createdAt, p.version,
-                           (SELECT COUNT(m) FROM ProjectMemberJpaEntity m WHERE m.projectId = p.id)
-                    FROM ProjectJpaEntity p
-                    $where
-                    ORDER BY $order, p.id
-                    """.trimIndent(),
-                    Array<Any>::class.java,
-                ).applyCriteria(criteria)
-                .setFirstResult(pageRequest.offset)
-                .setMaxResults(pageRequest.limit)
-                .resultList
-
+        val order = Keyset(criteria.sort.ifEmpty { NEWEST_FIRST }.map { it.toField() } + Keyset.Field(name = "id", expression = "p.id"))
         val total =
             entityManager
                 .createQuery("SELECT COUNT(p) FROM ProjectJpaEntity p $where", Long::class.javaObjectType)
                 .applyCriteria(criteria)
                 .singleResult
 
-        return PageResult(
-            content =
-                rows.map { r ->
-                    ProjectListItemResponse(
-                        id = r[0] as UUID,
-                        name = r[1] as String,
-                        description = r[2] as String?,
-                        isActive = r[3] as Boolean,
-                        icon = ObjectReference.ofNullable(r[LISTED_ICON_FILE_ID] as UUID?),
-                        type = ObjectReference.ofNullable(r[LISTED_TYPE_ID] as UUID?),
-                        memberCount = (r[8] as Long).toInt(),
-                        createdAt = r[6] as Instant,
-                        version = r[7] as Long?,
-                    )
-                },
-            offset = pageRequest.offset,
-            limit = pageRequest.limit,
-            totalElements = total,
-        )
+        return PageResult
+            .read(pageRequest, total, order::keysOf) { place, limit ->
+                val query =
+                    entityManager
+                        .createQuery(
+                            """
+                            SELECT p.id, p.name, p.description, p.isActive,
+                                   p.iconFileId, p.typeId, p.createdAt, p.version,
+                                   (SELECT COUNT(m) FROM ProjectMemberJpaEntity m WHERE m.projectId = p.id),
+                                   ${order.columns}
+                            FROM ProjectJpaEntity p
+                            $where AND ${order.isBeyond(place)}
+                            ORDER BY ${order.orderFrom(place)}
+                            """.trimIndent(),
+                            Array<Any>::class.java,
+                        ).applyCriteria(criteria)
+                order.read(query, place, limit)
+            }.map { r ->
+                ProjectListItemResponse(
+                    id = r[0] as UUID,
+                    name = r[1] as String,
+                    description = r[2] as String?,
+                    isActive = r[3] as Boolean,
+                    icon = ObjectReference.ofNullable(r[LISTED_ICON_FILE_ID] as UUID?),
+                    type = ObjectReference.ofNullable(r[LISTED_TYPE_ID] as UUID?),
+                    memberCount = (r[8] as Long).toInt(),
+                    createdAt = r[6] as Instant,
+                    version = r[7] as Long?,
+                )
+            }
     }
 
     override fun findMembers(
@@ -301,15 +295,12 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
             .setParameter("typeId", criteria.typeId)
             .setParameter("searchTerm", criteria.searchTerm)
 
-    private fun ProjectSortOrder.toJpql(): String {
-        val column =
-            when (field) {
-                ProjectSortField.NAME -> "p.name"
-                ProjectSortField.CREATED_AT -> "p.createdAt"
-                ProjectSortField.UPDATED_AT -> "p.updatedAt"
-            }
-        return if (descending) "$column DESC" else "$column ASC"
-    }
+    private fun ProjectSortOrder.toField(): Keyset.Field =
+        when (field) {
+            ProjectSortField.NAME -> Keyset.Field(name = "name", expression = "p.name", descending = descending)
+            ProjectSortField.CREATED_AT -> Keyset.Field(name = "createdAt", expression = "p.createdAt", descending = descending)
+            ProjectSortField.UPDATED_AT -> Keyset.Field(name = "updatedAt", expression = "p.updatedAt", descending = descending)
+        }
 
     private companion object {
         private val NEWEST_FIRST = listOf(ProjectSortOrder(ProjectSortField.CREATED_AT, descending = true))

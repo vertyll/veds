@@ -1,7 +1,7 @@
 package com.vertyll.veds.translation.domain.repository
 
-import com.vertyll.veds.translation.domain.model.PageRequest
-import com.vertyll.veds.translation.domain.model.PageResult
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import com.vertyll.veds.translation.domain.model.TranslationKey
 import com.vertyll.veds.translation.domain.model.TranslationStatus
 

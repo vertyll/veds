@@ -1,17 +1,17 @@
 package com.vertyll.veds.iam.application.port.inbound.query
 
-import com.vertyll.veds.iam.application.dto.PagedResponse
 import com.vertyll.veds.iam.application.dto.UserResponse
-import com.vertyll.veds.iam.domain.model.PageRequest
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import java.util.UUID
 
 interface UserQueryUseCase {
-    fun getAllUsers(pageRequest: PageRequest): PagedResponse<UserResponse>
+    fun getAllUsers(pageRequest: PageRequest): PageResult<UserResponse>
 
     fun searchUsers(
         term: String,
         pageRequest: PageRequest,
-    ): PagedResponse<UserResponse>
+    ): PageResult<UserResponse>
 
     fun getUserById(id: Long): UserResponse
 

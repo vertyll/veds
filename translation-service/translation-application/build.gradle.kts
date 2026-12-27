@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation("com.vertyll.veds:shared-error")
+    implementation("com.vertyll.veds:shared-paging")
     implementation(project(":translation-domain"))
     implementation("com.vertyll.veds:shared-translation")
 

@@ -57,12 +57,15 @@ dependencies {
     // Security, part of this module's public surface
     api("com.vertyll.veds:shared-authz")
     api("com.vertyll.veds:shared-error")
+    api("com.vertyll.veds:shared-paging")
     api(libs.bundles.web.api)
     api(libs.springframework.tx)
 
     // OpenAPI: only contributes a bean when the service already brings springdoc
     compileOnly(libs.swagger.core)
     compileOnly(libs.swagger.core.models)
+    // JPA: only a service with a database reads a list from it
+    compileOnly(libs.jakarta.persistence.api)
     // Reactor: only ReactiveKeycloakJwtAuthenticationConverter needs it, and the gateway brings it
     compileOnly("io.projectreactor:reactor-core")
     // The service brings these: the container's mapper, which a problem document is serialized with,
@@ -78,6 +81,7 @@ dependencies {
     testImplementation(libs.swagger.core.models)
     testImplementation(libs.jackson.databind)
     testImplementation(libs.jakarta.servlet.api)
+    testImplementation(libs.jakarta.persistence.api)
     testImplementation("io.projectreactor:reactor-core")
 }
 

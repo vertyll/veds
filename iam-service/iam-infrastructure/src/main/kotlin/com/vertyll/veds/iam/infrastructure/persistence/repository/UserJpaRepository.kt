@@ -30,10 +30,5 @@ internal interface UserJpaRepository : JpaRepository<UserJpaEntity, Long> {
     fun countByRoleName(roleName: String): Long
 
     @EntityGraph(attributePaths = ["roles"])
-    fun findByEmailContainingIgnoreCaseOrFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCase(
-        email: String,
-        firstName: String,
-        lastName: String,
-        pageable: Pageable,
-    ): Page<UserJpaEntity>
+    fun findAllByIdIn(ids: Collection<Long>): List<UserJpaEntity>
 }

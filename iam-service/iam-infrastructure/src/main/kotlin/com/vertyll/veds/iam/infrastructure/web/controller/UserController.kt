@@ -1,14 +1,13 @@
 package com.vertyll.veds.iam.infrastructure.web.controller
 
-import com.vertyll.veds.iam.application.dto.PagedResponse
 import com.vertyll.veds.iam.application.dto.UserResponse
 import com.vertyll.veds.iam.application.port.inbound.command.UserCommandUseCase
 import com.vertyll.veds.iam.application.port.inbound.query.UserQueryUseCase
-import com.vertyll.veds.iam.domain.model.PageRequest
 import com.vertyll.veds.iam.infrastructure.web.dto.UpdateProfileRequest
 import com.vertyll.veds.iam.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
-import com.vertyll.veds.shared.web.http.PageQuery
+import com.vertyll.veds.shared.web.paging.PageQuery
+import com.vertyll.veds.shared.web.paging.PagedResponse
 import com.vertyll.veds.shared.web.security.ScopedToCaller
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -43,8 +42,8 @@ internal class UserController(
         @Valid @ParameterObject page: PageQuery,
         @RequestParam(required = false) q: String?,
     ): ResponseEntity<PagedResponse<UserResponse>> {
-        val users = userServiceQueries.searchUsers(q.orEmpty(), PageRequest(offset = page.offset, limit = page.limit))
-        return ResponseEntity.ok(users)
+        val users = userServiceQueries.searchUsers(q.orEmpty(), page.toPageRequest())
+        return ResponseEntity.ok(PagedResponse.of(users))
     }
 
     @PreAuthorize("@authz.has('USERS_VIEW')")

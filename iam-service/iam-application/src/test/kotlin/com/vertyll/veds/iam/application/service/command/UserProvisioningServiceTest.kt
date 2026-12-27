@@ -7,10 +7,10 @@ import com.vertyll.veds.iam.application.InMemoryUserRepository
 import com.vertyll.veds.iam.application.RecordingAuthEventPublisher
 import com.vertyll.veds.iam.application.dto.AuthenticatedIdentity
 import com.vertyll.veds.iam.domain.error.IamError
-import com.vertyll.veds.iam.domain.model.PageRequest
 import com.vertyll.veds.iam.domain.model.Role
 import com.vertyll.veds.iam.domain.model.RoleType
 import com.vertyll.veds.sharederror.ApiException
+import com.vertyll.veds.sharedpaging.PageRequest
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -66,7 +66,7 @@ internal class UserProvisioningServiceTest {
         service.provision(identity)
         service.provision(identity)
 
-        assertEquals(1, users.findAll(PageRequest(0, 10)).totalElements.toInt())
+        assertEquals(1, users.findAll(PageRequest(limit = 10)).totalElements.toInt())
         assertEquals(1, events.published.size)
     }
 

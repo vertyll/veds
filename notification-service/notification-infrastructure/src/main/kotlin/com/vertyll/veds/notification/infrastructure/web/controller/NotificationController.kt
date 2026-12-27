@@ -5,17 +5,16 @@ import com.vertyll.veds.notification.application.command.MarkReadCommand
 import com.vertyll.veds.notification.application.dto.NotificationResponse
 import com.vertyll.veds.notification.application.dto.NotificationSearchParams
 import com.vertyll.veds.notification.application.dto.NotificationSettingsResponse
-import com.vertyll.veds.notification.application.dto.PagedResponse
 import com.vertyll.veds.notification.application.dto.UnreadCountResponse
 import com.vertyll.veds.notification.application.port.inbound.command.NotificationCommandUseCase
 import com.vertyll.veds.notification.application.port.inbound.query.NotificationQueryUseCase
 import com.vertyll.veds.notification.domain.model.NotificationType
-import com.vertyll.veds.notification.domain.model.PageRequest
 import com.vertyll.veds.notification.infrastructure.web.dto.ChooseNotificationsRequest
 import com.vertyll.veds.notification.infrastructure.web.dto.UpdateSettingsRequest
 import com.vertyll.veds.notification.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
-import com.vertyll.veds.shared.web.http.PageQuery
+import com.vertyll.veds.shared.web.paging.PageQuery
+import com.vertyll.veds.shared.web.paging.PagedResponse
 import com.vertyll.veds.shared.web.security.ScopedToCaller
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -58,9 +57,9 @@ internal class NotificationController(
             queries.list(
                 params = NotificationSearchParams(onlyUnread, projectId, type),
                 actorId = CurrentUser.idOf(jwt),
-                pageRequest = PageRequest(offset = page.offset, limit = page.limit),
+                pageRequest = page.toPageRequest(),
             )
-        return ResponseEntity.ok(notifications)
+        return ResponseEntity.ok(PagedResponse.of(notifications))
     }
 
     @GetMapping("/unread-count")

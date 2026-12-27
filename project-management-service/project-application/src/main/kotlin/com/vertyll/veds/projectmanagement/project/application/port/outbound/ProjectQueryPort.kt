@@ -6,9 +6,9 @@ import com.vertyll.veds.projectmanagement.project.application.dto.ProjectMemberR
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectStatusResponse
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
-import com.vertyll.veds.projectmanagement.project.domain.model.PageRequest
-import com.vertyll.veds.projectmanagement.project.domain.model.PageResult
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSearchCriteria
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import java.util.UUID
 
 interface ProjectQueryPort {

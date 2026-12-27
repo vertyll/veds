@@ -1,7 +1,7 @@
 package com.vertyll.veds.translation.application
 
-import com.vertyll.veds.translation.domain.model.PageRequest
-import com.vertyll.veds.translation.domain.model.PageResult
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import com.vertyll.veds.translation.domain.model.TranslationKey
 import com.vertyll.veds.translation.domain.model.TranslationStatus
 import com.vertyll.veds.translation.domain.repository.TranslationKeyRepository
@@ -22,7 +22,7 @@ internal class InMemoryKeyRepository : TranslationKeyRepository {
         sourceService: String?,
         status: TranslationStatus?,
         pageRequest: PageRequest,
-    ) = PageResult(content = stored.values.toList(), offset = 0, limit = stored.size, totalElements = stored.size.toLong())
+    ) = PageResult(content = stored.values.toList(), totalElements = stored.size.toLong())
 
     override fun findAll() = stored.values.toList()
 }

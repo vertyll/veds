@@ -2,12 +2,14 @@ package com.vertyll.veds.mail.infrastructure.persistence.adapter
 
 import com.vertyll.veds.mail.domain.model.EmailLog
 import com.vertyll.veds.mail.domain.model.EmailStatus
-import com.vertyll.veds.mail.domain.model.PageRequest
-import com.vertyll.veds.mail.domain.model.PageResult
 import com.vertyll.veds.mail.domain.repository.EmailLogRepository
 import com.vertyll.veds.mail.infrastructure.persistence.entity.EmailLogJpaEntity
 import com.vertyll.veds.mail.infrastructure.persistence.repository.EmailLogJpaRepository
-import org.springframework.data.domain.Sort
+import com.vertyll.veds.shared.web.paging.Keyset
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
+import jakarta.persistence.EntityManager
+import jakarta.persistence.PersistenceContext
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Component
 import java.time.Instant
@@ -16,25 +18,27 @@ import java.time.Instant
 internal class EmailLogPersistenceAdapter(
     private val repository: EmailLogJpaRepository,
 ) : EmailLogRepository {
+    @PersistenceContext
+    private lateinit var entityManager: EntityManager
+
     override fun save(emailLog: EmailLog): EmailLog = repository.save(emailLog.toJpaEntity()).toDomain()
 
     override fun findById(id: Long): EmailLog? = repository.findByIdOrNull(id)?.toDomain()
 
-    override fun findAll(pageRequest: PageRequest): PageResult<EmailLog> {
-        val newestFirst =
-            OffsetPageRequest(
-                offset = pageRequest.offset,
-                limit = pageRequest.limit,
-                sort = Sort.by(Sort.Direction.DESC, "createdAt", "id"),
-            )
-        val found = repository.findAll(newestFirst)
-        return PageResult(
-            content = found.content.map { it.toDomain() },
-            offset = pageRequest.offset,
-            limit = pageRequest.limit,
-            totalElements = found.totalElements,
-        )
-    }
+    override fun findAll(pageRequest: PageRequest): PageResult<EmailLog> =
+        PageResult
+            .read(pageRequest, repository.count(), EmailLogJpaEntity::keys) { place, limit ->
+                val query =
+                    entityManager.createQuery(
+                        """
+                        SELECT e FROM EmailLogJpaEntity e
+                        WHERE ${NEWEST_FIRST.isBeyond(place)}
+                        ORDER BY ${NEWEST_FIRST.orderFrom(place)}
+                        """.trimIndent(),
+                        EmailLogJpaEntity::class.java,
+                    )
+                NEWEST_FIRST.read(query, place, limit)
+            }.map { it.toDomain() }
 
     override fun findByRecipient(recipient: String): List<EmailLog> = repository.findByRecipient(recipient).map { it.toDomain() }
 
@@ -56,7 +60,20 @@ internal class EmailLogPersistenceAdapter(
     ): Long = repository.countByStatusAndSentAtBetween(status, start, end)
 
     override fun findRecentFailedEmails(limit: Int): List<EmailLog> = repository.findRecentFailedEmails().take(limit).map { it.toDomain() }
+
+    private companion object {
+        val NEWEST_FIRST =
+            Keyset(
+                Keyset.Field(name = CREATED_AT, expression = "e.createdAt", descending = true),
+                Keyset.Field(name = ID, expression = "e.id", descending = true),
+            )
+    }
 }
+
+private const val CREATED_AT = "createdAt"
+private const val ID = "id"
+
+private fun EmailLogJpaEntity.keys(): Map<String, Any> = mapOf(CREATED_AT to createdAt, ID to requireNotNull(id))
 
 private fun EmailLog.toJpaEntity() =
     EmailLogJpaEntity(

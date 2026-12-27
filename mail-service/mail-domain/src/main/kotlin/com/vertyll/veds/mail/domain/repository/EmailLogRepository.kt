@@ -2,8 +2,8 @@ package com.vertyll.veds.mail.domain.repository
 
 import com.vertyll.veds.mail.domain.model.EmailLog
 import com.vertyll.veds.mail.domain.model.EmailStatus
-import com.vertyll.veds.mail.domain.model.PageRequest
-import com.vertyll.veds.mail.domain.model.PageResult
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import java.time.Instant
 
 interface EmailLogRepository {

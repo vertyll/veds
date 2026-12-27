@@ -5,13 +5,13 @@ import com.vertyll.veds.projectmanagement.task.application.dto.TaskCommentRespon
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskLinkView
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskListItemResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskReferenceView
-import com.vertyll.veds.projectmanagement.task.application.dto.WorkLogPageResponse
+import com.vertyll.veds.projectmanagement.task.application.dto.WorkLogPage
 import com.vertyll.veds.projectmanagement.task.domain.model.LanguageTag
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
-import com.vertyll.veds.projectmanagement.task.domain.model.PageResult
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskReader
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskSearchCriteria
 import com.vertyll.veds.projectmanagement.task.domain.model.WorkLogVisibility
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import java.util.UUID
 
 interface TaskQueryPort {
@@ -55,5 +55,5 @@ interface TaskQueryPort {
         readsHidden: Boolean,
         visibility: WorkLogVisibility,
         pageRequest: PageRequest,
-    ): WorkLogPageResponse
+    ): WorkLogPage
 }

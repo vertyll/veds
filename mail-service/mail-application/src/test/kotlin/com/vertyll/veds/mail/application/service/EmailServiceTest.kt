@@ -6,10 +6,10 @@ import com.vertyll.veds.mail.application.port.outbound.UseCaseLogger
 import com.vertyll.veds.mail.domain.model.EmailLog
 import com.vertyll.veds.mail.domain.model.EmailStatus
 import com.vertyll.veds.mail.domain.model.EmailTemplate
-import com.vertyll.veds.mail.domain.model.PageRequest
-import com.vertyll.veds.mail.domain.model.PageResult
 import com.vertyll.veds.mail.domain.model.SenderAddress
 import com.vertyll.veds.mail.domain.repository.EmailLogRepository
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import org.junit.jupiter.api.Test
 import java.time.Instant
 import kotlin.test.assertEquals
@@ -27,8 +27,7 @@ class EmailServiceTest {
 
             override fun findById(id: Long): EmailLog? = null
 
-            override fun findAll(pageRequest: PageRequest): PageResult<EmailLog> =
-                PageResult(saved.toList(), pageRequest.offset, pageRequest.limit, saved.size.toLong())
+            override fun findAll(pageRequest: PageRequest): PageResult<EmailLog> = PageResult(saved.toList(), saved.size.toLong())
 
             override fun findByRecipient(recipient: String): List<EmailLog> = emptyList()
 

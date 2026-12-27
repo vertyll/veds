@@ -1,5 +1,6 @@
 package com.vertyll.veds.mail.infrastructure.web
 
+import com.jayway.jsonpath.JsonPath
 import com.vertyll.veds.mail.domain.model.EmailLog
 import com.vertyll.veds.mail.domain.model.EmailStatus
 import com.vertyll.veds.mail.domain.repository.EmailLogRepository
@@ -19,6 +20,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.net.URI
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import kotlin.test.assertEquals
@@ -88,15 +90,31 @@ internal class EmailApiIntegrationTest(
         logs.save(log(recipient = "older@example.com", createdAt = later))
         logs.save(log(recipient = "newer@example.com", createdAt = later.plusSeconds(60)))
 
+        val firstPage =
+            mockMvc
+                .perform(get("/mail/logs?limit=1").with(postman()))
+                .andExpect(status().isOk)
+                .andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].recipient").value("newer@example.com"))
+                .andExpect(jsonPath("$.first").value("https://api.veds.test/mail/logs?limit=1"))
+                .andExpect(jsonPath("$.prev").doesNotExist())
+                .andReturn()
+                .response.contentAsString
+        val next = JsonPath.read<String>(firstPage, "$.next").removePrefix("https://api.veds.test")
+
         mockMvc
-            .perform(get("/mail/logs").param("offset", "0").param("limit", "1").with(postman()))
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.items.length()").value(1))
-            .andExpect(jsonPath("$.items[0].recipient").value("newer@example.com"))
-        mockMvc
-            .perform(get("/mail/logs").param("offset", "1").param("limit", "1").with(postman()))
+            .perform(get(URI(next)).with(postman()))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.items[0].recipient").value("older@example.com"))
+            .andExpect(jsonPath("$.prev").exists())
+    }
+
+    @Test
+    fun `a cursor nobody was given is refused`() {
+        mockMvc
+            .perform(get("/mail/logs?cursor=42").with(postman()))
+            .andExpect(status().isBadRequest)
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
     }
 
     @Test

@@ -1,8 +1,8 @@
 package com.vertyll.veds.iam.domain.repository
 
-import com.vertyll.veds.iam.domain.model.PageRequest
-import com.vertyll.veds.iam.domain.model.PageResult
 import com.vertyll.veds.iam.domain.model.User
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import java.util.UUID
 
 interface UserRepository {

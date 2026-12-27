@@ -1,7 +1,6 @@
 package com.vertyll.veds.mail.application.service
 
 import com.vertyll.veds.mail.application.dto.EmailLogResponse
-import com.vertyll.veds.mail.application.dto.PagedResponse
 import com.vertyll.veds.mail.application.port.inbound.EmailUseCase
 import com.vertyll.veds.mail.application.port.outbound.MailSenderPort
 import com.vertyll.veds.mail.application.port.outbound.TemplateRendererPort
@@ -9,9 +8,10 @@ import com.vertyll.veds.mail.application.port.outbound.UseCaseLogger
 import com.vertyll.veds.mail.domain.model.EmailLog
 import com.vertyll.veds.mail.domain.model.EmailStatus
 import com.vertyll.veds.mail.domain.model.EmailTemplate
-import com.vertyll.veds.mail.domain.model.PageRequest
 import com.vertyll.veds.mail.domain.model.SenderAddress
 import com.vertyll.veds.mail.domain.repository.EmailLogRepository
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import java.time.Instant
 
 class EmailService(
@@ -108,8 +108,8 @@ class EmailService(
         emailLogRepository.save(emailLog)
     }
 
-    override fun getEmailLogs(pageRequest: PageRequest): PagedResponse<EmailLogResponse> =
-        PagedResponse.from(emailLogRepository.findAll(pageRequest)) { log ->
+    override fun getEmailLogs(pageRequest: PageRequest): PageResult<EmailLogResponse> =
+        emailLogRepository.findAll(pageRequest).map { log ->
             EmailLogResponse(
                 id = requireNotNull(log.id) { "a stored email log has an id" }.toString(),
                 recipient = log.recipient,

@@ -10,6 +10,9 @@ spring:
       schema.registry.url: mock://iam-service-test
 
 application:
+  paging:
+    cursor-key: AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=
+    public-url: https://api.veds.test
   translation:
     client:
       base-url: http://localhost:1

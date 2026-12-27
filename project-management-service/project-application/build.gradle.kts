@@ -5,6 +5,7 @@ plugins {
 dependencies {
     implementation(project(":project-domain"))
     implementation("com.vertyll.veds:shared-error")
+    implementation("com.vertyll.veds:shared-paging")
     implementation("com.vertyll.veds:shared-saga-api")
 
     testImplementation(libs.bundles.test.unit)

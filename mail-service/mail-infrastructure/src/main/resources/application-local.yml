@@ -37,6 +37,9 @@ springdoc:
     config-url: /api-docs/swagger-config
 
 application:
+  paging:
+    cursor-key: AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=
+    public-url: http://localhost:8080
   mail:
     from: no-reply@veds.local
   authz:

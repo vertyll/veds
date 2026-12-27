@@ -5,6 +5,7 @@ plugins {
 dependencies {
     implementation(project(":iam-domain"))
     implementation("com.vertyll.veds:shared-error")
+    implementation("com.vertyll.veds:shared-paging")
 
     testImplementation(libs.bundles.test.unit)
     testRuntimeOnly(libs.junit.platform.launcher)

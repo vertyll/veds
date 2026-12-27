@@ -29,23 +29,24 @@ these two rules already settle.
 
 Kotlin standard library only. Safe to name from an application layer.
 
-| Module               | Responsibility                                                                                 |
-|----------------------|------------------------------------------------------------------------------------------------|
-| `shared-saga-api`    | The saga vocabulary, plus `SagaProcessPort` and the `SagaSnapshot` an application service sees |
-| `shared-translation` | The key-declaration DSL, the ICU renderer and pattern validation (ICU4J is its one dependency) |
-| `shared-authz`       | The permission-declaration DSL, role scopes, and the projection port every service implements  |
-| `shared-error`       | `DomainError` and `ApiException`: the contract each service's error catalog implements         |
+| Module               | Responsibility                                                                                     |
+|----------------------|----------------------------------------------------------------------------------------------------|
+| `shared-saga-api`    | The saga vocabulary, plus `SagaProcessPort` and the `SagaSnapshot` an application service sees     |
+| `shared-translation` | The key-declaration DSL, the ICU renderer and pattern validation (ICU4J is its one dependency)     |
+| `shared-authz`       | The permission-declaration DSL, role scopes, and the projection port every service implements      |
+| `shared-error`       | `DomainError` and `ApiException`: the contract each service's error catalog implements             |
+| `shared-paging`      | `PageRequest`, `PageCursor` and `PageResult`: a page of a list, and where the ones around it start |
 
 ### Spring
 
-| Module                      | Responsibility                                                                                             |
-|-----------------------------|------------------------------------------------------------------------------------------------------------|
-| `shared-web`                | Keycloak JWT converters (servlet and reactive), the error-to-HTTP mapping, ETag helpers, config defaults   |
-| `shared-messaging-kafka`    | Transactional outbox and inbox — contract, JPA mapping and adapters — plus Avro and Schema Registry wiring |
-| `shared-saga-engine`        | One service's local saga: the state machine, compensation, the watchdog, and the JPA flavor of its ports   |
-| `shared-translation-client` | Start-up registration of a service's translation keys with `translation-service`                           |
-| `shared-authz-client`       | Start-up registration of a service's permission catalog with `iam-service`                                 |
-| `shared-archunit`           | The architecture rules every service is checked against, as executable tests                               |
+| Module                      | Responsibility                                                                                                                |
+|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| `shared-web`                | Keycloak JWT converters (servlet and reactive), the error-to-HTTP mapping, ETag helpers, links between pages, config defaults |
+| `shared-messaging-kafka`    | Transactional outbox and inbox — contract, JPA mapping and adapters — plus Avro and Schema Registry wiring                    |
+| `shared-saga-engine`        | One service's local saga: the state machine, compensation, the watchdog, and the JPA flavor of its ports                      |
+| `shared-translation-client` | Start-up registration of a service's translation keys with `translation-service`                                              |
+| `shared-authz-client`       | Start-up registration of a service's permission catalog with `iam-service`                                                    |
+| `shared-archunit`           | The architecture rules every service is checked against, as executable tests                                                  |
 
 ## The dependency graph
 
@@ -63,6 +64,7 @@ graph TD
     az[shared-authz]:::pure
     azc[shared-authz-client]
     err[shared-error]:::pure
+    pag[shared-paging]:::pure
 
     eng --> api
     eng --> msg
@@ -70,15 +72,20 @@ graph TD
     azc --> az
     web --> az
     web --> err
+    web --> pag
 
     classDef pure fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20;
 ```
 
-`shared-messaging-kafka` depends on no other shared module. `shared-web` takes two:
-`shared-authz`, for the `@authz.has('…')` guard every servlet service writes, and `shared-error`,
-whose `DomainError` the single `@RestControllerAdvice` turns into a status and a body. Both stay
-framework-free and add nothing the reactive gateway cannot carry — `shared-web` is the only
-library the gateway takes, so anything heavier added to it is added to the gateway too.
+`shared-messaging-kafka` depends on no other shared module. `shared-web` takes three:
+`shared-authz`, for the `@authz.has('…')` guard every servlet service writes; `shared-error`,
+whose `DomainError` the single `@RestControllerAdvice` turns into a status and a body; and
+`shared-paging`, whose cursors it writes as links and reads back. All stay
+framework-free and add nothing the reactive gateway cannot carry — `shared-web` is the only library
+the gateway takes, so anything heavier added to it is added to the gateway too.
+
+`shared-paging` is apart from `shared-error` because `file-service` and `template-service` give no lists in pages, and
+take only the latter.
 
 ## Who takes what
 
@@ -88,11 +95,12 @@ Every service takes the same four: `shared-web`, `shared-error`, `shared-transla
 | Service                  | Beyond those four                                                    |
 |--------------------------|----------------------------------------------------------------------|
 | api-gateway              | none — and none of the four either, only `shared-web`                |
-| translation-service      | `shared-authz`, `shared-authz-client`                                |
-| file, task, notification | `shared-translation-client`                                          |
+| translation-service      | `shared-authz`, `shared-authz-client`, `shared-paging`               |
+| file-service             | `shared-translation-client`                                          |
+| notification-service     | `shared-translation-client`, `shared-paging`                         |
 | template-service         | `shared-translation-client`, `shared-saga-api`, `shared-saga-engine` |
-| iam-service              | `shared-translation-client`, `shared-authz`                          |
-| mail, project            | everything                                                           |
+| iam-service              | `shared-translation-client`, `shared-authz`, `shared-paging`         |
+| mail, project-management | everything                                                           |
 
 Three of these are worth reading as evidence that the boundaries are real rather than decorative:
 
@@ -106,7 +114,7 @@ Three of these are worth reading as evidence that the boundaries are real rather
 
 ## Writing a new service: what do I take?
 
-Answer three questions. `template-service` is the worked example — it takes all six.
+Answer three questions. `template-service` is the worked example — it takes all but `shared-paging`.
 
 1. **Does it serve HTTP and authenticate callers?** Take `shared-web`. Every service does, including the gateway.
 2. **Does it publish or consume integration events?** Take `shared-messaging-kafka`, copy the `kafka_outbox` and
@@ -121,7 +129,9 @@ Answer three questions. `template-service` is the worked example — it takes al
    `notification-service` consumes and relays, and `iam-service` does both — none of them takes the engine. A
    consumer has nothing to compensate, because re-reading the event is the recovery.
 
-If the service declares translation keys, add `shared-translation-client`; the DSL itself arrives with it.
+If it gives a list in pages, take `shared-paging` in the domain and the application layer, and set
+`application.paging`. If the service declares translation keys, add `shared-translation-client`; the DSL
+itself arrives with it.
 
 Every service also takes `shared-archunit` on its **test** classpath. It ships no production code — it is
 the rule set above, executable.

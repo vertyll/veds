@@ -1,9 +1,9 @@
 package com.vertyll.veds.iam.application
 
-import com.vertyll.veds.iam.domain.model.PageRequest
-import com.vertyll.veds.iam.domain.model.PageResult
 import com.vertyll.veds.iam.domain.model.User
 import com.vertyll.veds.iam.domain.repository.UserRepository
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import java.util.UUID
 
 internal class InMemoryUserRepository : UserRepository {
@@ -26,8 +26,7 @@ internal class InMemoryUserRepository : UserRepository {
 
     override fun existsByEmail(email: String) = findByEmail(email) != null
 
-    override fun findAll(pageRequest: PageRequest) =
-        PageResult(content = stored.values.toList(), offset = 0, limit = stored.size, totalElements = stored.size.toLong())
+    override fun findAll(pageRequest: PageRequest) = PageResult(content = stored.values.toList(), totalElements = stored.size.toLong())
 
     override fun search(
         term: String,
@@ -39,7 +38,7 @@ internal class InMemoryUserRepository : UserRepository {
                     user.firstName.contains(term, ignoreCase = true) ||
                     user.lastName.contains(term, ignoreCase = true)
             }
-        return PageResult(content = matching, offset = 0, limit = matching.size, totalElements = matching.size.toLong())
+        return PageResult(content = matching, totalElements = matching.size.toLong())
     }
 
     override fun countByRole(roleName: String) = stored.values.count { user -> roleName in user.roles }.toLong()

@@ -7,9 +7,9 @@ import com.vertyll.veds.projectmanagement.task.application.dto.ProjectWorkLogEnt
 import com.vertyll.veds.projectmanagement.task.application.dto.ReportedTask
 import com.vertyll.veds.projectmanagement.task.application.dto.WorkLogEntryResponse
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.ReportQueryPort
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
-import com.vertyll.veds.projectmanagement.task.domain.model.PageResult
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskReader
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import jakarta.persistence.EntityManager
 import jakarta.persistence.PersistenceContext
 import jakarta.persistence.TypedQuery
@@ -55,51 +55,47 @@ internal class ReportQueryAdapter(
         pageRequest: PageRequest,
     ): PageResult<ProjectWorkLogEntry> {
         val entries = entriesIn(readsHidden, filter)
-        val rows =
-            entityManager
-                .createQuery(
-                    """
-                    SELECT t.id, t.number, t.name, t.type, t.completedAt,
-                           e.id, e.authorId, e.minutes, e.workedOn, e.description, e.hidden, e.createdAt, e.updatedAt, e.version
-                    $entries
-                    ORDER BY e.workedOn DESC, e.createdAt DESC, e.id
-                    """.trimIndent(),
-                    Array<Any>::class.java,
-                ).bind(projectId, reader, filter)
-                .setFirstResult(pageRequest.offset)
-                .setMaxResults(pageRequest.limit)
-                .resultList
         val total =
             entityManager
                 .createQuery("SELECT COUNT(e) $entries", Long::class.javaObjectType)
                 .bind(projectId, reader, filter)
                 .singleResult
+        val page =
+            PageResult.read(pageRequest, total, NEWEST_WORK_FIRST::keysOf) { place, limit ->
+                val query =
+                    entityManager
+                        .createQuery(
+                            """
+                            SELECT t.id, t.number, t.name, t.type, t.completedAt, e.id, e.authorId, e.minutes,
+                                   e.workedOn, e.description, e.hidden, e.createdAt, e.updatedAt, e.version,
+                                   ${NEWEST_WORK_FIRST.columns}
+                            $entries AND ${NEWEST_WORK_FIRST.isBeyond(place)}
+                            ORDER BY ${NEWEST_WORK_FIRST.orderFrom(place)}
+                            """.trimIndent(),
+                            Array<Any>::class.java,
+                        ).bind(projectId, reader, filter)
+                NEWEST_WORK_FIRST.read(query, place, limit)
+            }
 
-        val authors = people.peopleOf(rows.map { it[ENTRY_AUTHOR_ID] as UUID })
-        return PageResult(
-            content =
-                rows.map { r ->
-                    ProjectWorkLogEntry(
-                        task = r.toReference(),
-                        entry =
-                            WorkLogEntryResponse(
-                                id = r[ENTRY_ID] as UUID,
-                                task = ObjectReference(r[0] as UUID),
-                                author = authors.getValue(r[ENTRY_AUTHOR_ID] as UUID),
-                                minutes = r[ENTRY_MINUTES] as Int,
-                                workedOn = r[ENTRY_WORKED_ON] as LocalDate,
-                                description = r[ENTRY_DESCRIPTION] as String?,
-                                hidden = r[ENTRY_HIDDEN] as Boolean,
-                                createdAt = r[ENTRY_CREATED_AT] as Instant,
-                                updatedAt = r[ENTRY_UPDATED_AT] as Instant,
-                                version = r[ENTRY_VERSION] as Long?,
-                            ),
-                    )
-                },
-            offset = pageRequest.offset,
-            limit = pageRequest.limit,
-            totalElements = total,
-        )
+        val authors = people.peopleOf(page.content.map { it[ENTRY_AUTHOR_ID] as UUID })
+        return page.map { r ->
+            ProjectWorkLogEntry(
+                task = r.toReference(),
+                entry =
+                    WorkLogEntryResponse(
+                        id = r[ENTRY_ID] as UUID,
+                        task = ObjectReference(r[0] as UUID),
+                        author = authors.getValue(r[ENTRY_AUTHOR_ID] as UUID),
+                        minutes = r[ENTRY_MINUTES] as Int,
+                        workedOn = r[ENTRY_WORKED_ON] as LocalDate,
+                        description = r[ENTRY_DESCRIPTION] as String?,
+                        hidden = r[ENTRY_HIDDEN] as Boolean,
+                        createdAt = r[ENTRY_CREATED_AT] as Instant,
+                        updatedAt = r[ENTRY_UPDATED_AT] as Instant,
+                        version = r[ENTRY_VERSION] as Long?,
+                    ),
+            )
+        }
     }
 
     override fun findTimeByPersonAndDay(

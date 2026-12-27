@@ -1,12 +1,12 @@
 package com.vertyll.veds.projectmanagement.task.application.service.query
 
-import com.vertyll.veds.projectmanagement.task.application.dto.WorkLogPageResponse
+import com.vertyll.veds.projectmanagement.task.application.dto.WorkLogPage
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.query.WorkLogQueryUseCase
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.TaskQueryPort
 import com.vertyll.veds.projectmanagement.task.application.service.TaskAuthorizationService
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPermission
 import com.vertyll.veds.projectmanagement.task.domain.model.WorkLogVisibility
+import com.vertyll.veds.sharedpaging.PageRequest
 import java.util.UUID
 
 class WorkLogQueryService(
@@ -18,7 +18,7 @@ class WorkLogQueryService(
         actorId: UUID,
         visibility: WorkLogVisibility,
         pageRequest: PageRequest,
-    ): WorkLogPageResponse {
+    ): WorkLogPage {
         val task = authorization.requireTaskPermission(taskId, actorId, TaskPermission.VIEW_TASKS)
         val readsHidden =
             authorization.effectivePermissions(task.projectId, actorId).contains(TaskPermission.VIEW_HIDDEN_WORK_LOG)

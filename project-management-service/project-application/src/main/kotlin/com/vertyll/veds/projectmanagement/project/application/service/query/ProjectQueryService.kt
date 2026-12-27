@@ -1,8 +1,6 @@
 package com.vertyll.veds.projectmanagement.project.application.service.query
 
 import com.vertyll.veds.projectmanagement.project.application.dto.ObjectReference
-import com.vertyll.veds.projectmanagement.project.application.dto.PagedResponse
-import com.vertyll.veds.projectmanagement.project.application.dto.PaginationMeta
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectCategoryFormResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectDetailsResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectFormResponse
@@ -16,13 +14,13 @@ import com.vertyll.veds.projectmanagement.project.application.port.outbound.Proj
 import com.vertyll.veds.projectmanagement.project.application.service.ProjectAuthorizationService
 import com.vertyll.veds.projectmanagement.project.domain.error.ProjectError
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
-import com.vertyll.veds.projectmanagement.project.domain.model.PageRequest
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectPermission
 import com.vertyll.veds.projectmanagement.project.domain.model.ProjectSearchCriteria
 import com.vertyll.veds.projectmanagement.project.domain.repository.ProjectCategoryRepository
 import com.vertyll.veds.projectmanagement.project.domain.repository.ProjectStatusRepository
 import com.vertyll.veds.projectmanagement.project.domain.repository.ProjectTypeRepository
 import com.vertyll.veds.sharederror.ApiException
+import com.vertyll.veds.sharedpaging.PageResult
 import java.util.UUID
 
 class ProjectQueryService(
@@ -80,7 +78,7 @@ class ProjectQueryService(
     override fun searchProjects(
         params: ProjectSearchParams,
         actorId: UUID,
-    ): PagedResponse<ProjectListItemResponse> {
+    ): PageResult<ProjectListItemResponse> {
         val criteria =
             ProjectSearchCriteria(
                 requesterId = actorId,
@@ -91,10 +89,8 @@ class ProjectQueryService(
                 sort = params.sort,
             )
 
-        val page = queryPort.searchProjects(criteria, PageRequest(offset = params.offset, limit = params.limit))
-        return PagedResponse(
-            items = page.content.map { it.copy(permissions = authorization.effectivePermissions(it.id, actorId)) },
-            pagination = PaginationMeta.of(page),
-        )
+        return queryPort
+            .searchProjects(criteria, params.page)
+            .map { it.copy(permissions = authorization.effectivePermissions(it.id, actorId)) }
     }
 }

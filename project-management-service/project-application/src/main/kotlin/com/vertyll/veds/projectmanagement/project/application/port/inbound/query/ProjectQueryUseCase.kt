@@ -1,12 +1,12 @@
 package com.vertyll.veds.projectmanagement.project.application.port.inbound.query
 
-import com.vertyll.veds.projectmanagement.project.application.dto.PagedResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectDetailsResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectFormResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectListItemResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectSearchParams
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
+import com.vertyll.veds.sharedpaging.PageResult
 import java.util.UUID
 
 interface ProjectQueryUseCase {
@@ -31,5 +31,5 @@ interface ProjectQueryUseCase {
     fun searchProjects(
         params: ProjectSearchParams,
         actorId: UUID,
-    ): PagedResponse<ProjectListItemResponse>
+    ): PageResult<ProjectListItemResponse>
 }

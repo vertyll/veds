@@ -2,8 +2,6 @@ package com.vertyll.veds.projectmanagement.task.infrastructure.persistence.query
 
 import com.vertyll.veds.projectmanagement.task.application.dto.ObjectReference
 import com.vertyll.veds.projectmanagement.task.application.dto.OpenTask
-import com.vertyll.veds.projectmanagement.task.application.dto.PagedResponse
-import com.vertyll.veds.projectmanagement.task.application.dto.PaginationMeta
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskCategoryView
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskCommentResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskLinkView
@@ -11,12 +9,10 @@ import com.vertyll.veds.projectmanagement.task.application.dto.TaskListItemRespo
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskReferenceView
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskStatusView
 import com.vertyll.veds.projectmanagement.task.application.dto.WorkLogEntryResponse
-import com.vertyll.veds.projectmanagement.task.application.dto.WorkLogPageResponse
+import com.vertyll.veds.projectmanagement.task.application.dto.WorkLogPage
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.TaskQueryPort
 import com.vertyll.veds.projectmanagement.task.domain.model.CommentVisibility
 import com.vertyll.veds.projectmanagement.task.domain.model.LanguageTag
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
-import com.vertyll.veds.projectmanagement.task.domain.model.PageResult
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskLinkType
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskReader
@@ -26,6 +22,9 @@ import com.vertyll.veds.projectmanagement.task.domain.model.TaskSortOrder
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
 import com.vertyll.veds.projectmanagement.task.domain.model.WorkLogVisibility
 import com.vertyll.veds.projectmanagement.task.domain.repository.ProjectDirectoryRepository
+import com.vertyll.veds.shared.web.paging.Keyset
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import jakarta.persistence.EntityManager
 import jakarta.persistence.PersistenceContext
 import jakarta.persistence.TypedQuery
@@ -81,70 +80,68 @@ internal class TaskQueryAdapter(
             )
             """.trimIndent()
 
-        val order = criteria.sort.ifEmpty { NEWEST_FIRST }.joinToString { it.toJpql() }
-
-        val rows =
-            entityManager
-                .createQuery(
-                    """
-                    SELECT t.id, t.projectId, t.number, t.name, t.priority, t.statusId,
-                           t.workedMinutes, t.createdAt, t.updatedAt, t.version,
-                           (SELECT COUNT(c) FROM TaskCommentJpaEntity c WHERE c.taskId = t.id AND $READABLE_COMMENT),
-                           t.type, t.epicId, t.sprintId, t.storyPoints, t.estimateMinutes, t.dueDate, t.completedAt
-                    FROM TaskJpaEntity t
-                    $where
-                    ORDER BY $order, t.number
-                    """.trimIndent(),
-                    Array<Any>::class.java,
-                ).applyCriteria(criteria)
-                .setParameter("seesTeamComments", criteria.reader.seesTeamComments)
-                .setFirstResult(pageRequest.offset)
-                .setMaxResults(pageRequest.limit)
-                .resultList
-
+        val order =
+            Keyset(
+                criteria.sort.ifEmpty { NEWEST_FIRST }.map { it.toField() } + Keyset.Field(name = "number", expression = "t.number"),
+            )
         val total =
             entityManager
                 .createQuery("SELECT COUNT(t) FROM TaskJpaEntity t $where", Long::class.javaObjectType)
                 .applyCriteria(criteria)
                 .singleResult
+        val page =
+            PageResult.read(pageRequest, total, order::keysOf) { place, limit ->
+                val query =
+                    entityManager
+                        .createQuery(
+                            """
+                            SELECT t.id, t.projectId, t.number, t.name, t.priority, t.statusId,
+                                   t.workedMinutes, t.createdAt, t.updatedAt, t.version,
+                                   (SELECT COUNT(c) FROM TaskCommentJpaEntity c WHERE c.taskId = t.id AND $READABLE_COMMENT),
+                                   t.type, t.epicId, t.sprintId, t.storyPoints, t.estimateMinutes, t.dueDate, t.completedAt,
+                                   ${order.columns}
+                            FROM TaskJpaEntity t
+                            $where AND ${order.isBeyond(place)}
+                            ORDER BY ${order.orderFrom(place)}
+                            """.trimIndent(),
+                            Array<Any>::class.java,
+                        ).applyCriteria(criteria)
+                        .setParameter("seesTeamComments", criteria.reader.seesTeamComments)
+                order.read(query, place, limit)
+            }
 
+        val rows = page.content
         val taskIds = rows.map { it[0] as UUID }
         val categoriesByTask = categoriesFor(taskIds, criteria.projectId, language)
         val assigneesByTask = people.assigneesFor(taskIds)
         val epics = findReferences(rows.mapNotNull { it[12] as UUID? }.toSet(), criteria.reader).associateBy { it.id }
         val statuses = projectDirectory.findStatuses(criteria.projectId).associateBy { it.statusId }
 
-        return PageResult(
-            content =
-                rows.map { r ->
-                    val id = r[0] as UUID
-                    TaskListItemResponse(
-                        id = id,
-                        project = ObjectReference(r[1] as UUID),
-                        number = r[2] as Int,
-                        name = r[3] as String,
-                        priority = r[4] as TaskPriority,
-                        type = r[11] as TaskType,
-                        epic = (r[12] as UUID?)?.let { epics[it] },
-                        sprint = ObjectReference.ofNullable(r[LISTED_SPRINT_ID] as UUID?),
-                        storyPoints = r[14] as Int?,
-                        estimateMinutes = r[15] as Int?,
-                        dueDate = r[16] as LocalDate?,
-                        status = (r[5] as UUID?)?.let { statuses[it] }?.let { TaskStatusView.from(it, language) },
-                        categories = categoriesByTask[id].orEmpty(),
-                        assignees = assigneesByTask[id].orEmpty(),
-                        completedAt = r[17] as Instant?,
-                        commentCount = (r[10] as Long).toInt(),
-                        workedMinutes = r[6] as Int,
-                        createdAt = r[7] as Instant,
-                        updatedAt = r[8] as Instant,
-                        version = r[9] as Long?,
-                    )
-                },
-            offset = pageRequest.offset,
-            limit = pageRequest.limit,
-            totalElements = total,
-        )
+        return page.map { r ->
+            val id = r[0] as UUID
+            TaskListItemResponse(
+                id = id,
+                project = ObjectReference(r[1] as UUID),
+                number = r[2] as Int,
+                name = r[3] as String,
+                priority = r[4] as TaskPriority,
+                type = r[11] as TaskType,
+                epic = (r[12] as UUID?)?.let { epics[it] },
+                sprint = ObjectReference.ofNullable(r[LISTED_SPRINT_ID] as UUID?),
+                storyPoints = r[14] as Int?,
+                estimateMinutes = r[15] as Int?,
+                dueDate = r[16] as LocalDate?,
+                status = (r[5] as UUID?)?.let { statuses[it] }?.let { TaskStatusView.from(it, language) },
+                categories = categoriesByTask[id].orEmpty(),
+                assignees = assigneesByTask[id].orEmpty(),
+                completedAt = r[17] as Instant?,
+                commentCount = (r[10] as Long).toInt(),
+                workedMinutes = r[6] as Int,
+                createdAt = r[7] as Instant,
+                updatedAt = r[8] as Instant,
+                version = r[9] as Long?,
+            )
+        }
     }
 
     override fun findReferences(
@@ -212,28 +209,22 @@ internal class TaskQueryAdapter(
                 .setParameter(USER_ID_PARAM, userId)
                 .setParameter(PROJECT_IDS_PARAM, projectIds)
                 .singleResult
-        val rows =
-            entityManager
-                .createQuery(
-                    """
-                    SELECT $REPORTED_TASK_COLUMNS
-                    FROM TaskJpaEntity t
-                    WHERE $where
-                    ORDER BY t.dueDate NULLS LAST, t.createdAt, t.id
-                    """.trimIndent(),
-                    Array<Any>::class.java,
-                ).setParameter(USER_ID_PARAM, userId)
-                .setParameter(PROJECT_IDS_PARAM, projectIds)
-                .setFirstResult(pageRequest.offset)
-                .setMaxResults(pageRequest.limit)
-                .resultList
-
-        return PageResult(
-            content = rows.map { OpenTask(it[REPORTED_TASK_PROJECT_ID] as UUID, it.toReportedTask(assignees = emptyList())) },
-            offset = pageRequest.offset,
-            limit = pageRequest.limit,
-            totalElements = total,
-        )
+        return PageResult
+            .read(pageRequest, total, DUE_FIRST::keysOf) { place, limit ->
+                val query =
+                    entityManager
+                        .createQuery(
+                            """
+                            SELECT $REPORTED_TASK_COLUMNS, ${DUE_FIRST.columns}
+                            FROM TaskJpaEntity t
+                            WHERE $where AND ${DUE_FIRST.isBeyond(place)}
+                            ORDER BY ${DUE_FIRST.orderFrom(place)}
+                            """.trimIndent(),
+                            Array<Any>::class.java,
+                        ).setParameter(USER_ID_PARAM, userId)
+                        .setParameter(PROJECT_IDS_PARAM, projectIds)
+                DUE_FIRST.read(query, place, limit)
+            }.map { OpenTask(it[REPORTED_TASK_PROJECT_ID] as UUID, it.toReportedTask(assignees = emptyList())) }
     }
 
     override fun findComments(
@@ -280,7 +271,7 @@ internal class TaskQueryAdapter(
         readsHidden: Boolean,
         visibility: WorkLogVisibility,
         pageRequest: PageRequest,
-    ): WorkLogPageResponse {
+    ): WorkLogPage {
         val chosen =
             when (visibility) {
                 WorkLogVisibility.ALL -> ""
@@ -305,42 +296,39 @@ internal class TaskQueryAdapter(
                 .singleResult
                 .map { it as Long }
 
-        val rows =
-            entityManager
-                .createQuery(
-                    """
-                    SELECT e.id, e.taskId, e.authorId, e.minutes, e.workedOn, e.description,
-                           e.createdAt, e.updatedAt, e.version, e.hidden
-                    $entries
-                    ORDER BY e.workedOn DESC, e.createdAt DESC, e.id
-                    """.trimIndent(),
-                    Array<Any>::class.java,
-                ).bind()
-                .setFirstResult(pageRequest.offset)
-                .setMaxResults(pageRequest.limit)
-                .resultList
-
-        val authors = people.peopleOf(rows.map { it[WORK_LOG_AUTHOR_ID] as UUID })
-        val content =
-            rows.map { r ->
-                WorkLogEntryResponse(
-                    id = r[WORK_LOG_ID] as UUID,
-                    task = ObjectReference(r[WORK_LOG_TASK_ID] as UUID),
-                    author = authors.getValue(r[WORK_LOG_AUTHOR_ID] as UUID),
-                    minutes = r[WORK_LOG_MINUTES] as Int,
-                    workedOn = r[WORK_LOG_WORKED_ON] as LocalDate,
-                    description = r[WORK_LOG_DESCRIPTION] as String?,
-                    hidden = r[WORK_LOG_HIDDEN] as Boolean,
-                    createdAt = r[WORK_LOG_CREATED_AT] as Instant,
-                    updatedAt = r[WORK_LOG_UPDATED_AT] as Instant,
-                    version = r[WORK_LOG_VERSION] as Long?,
-                )
+        val page =
+            PageResult.read(pageRequest, total, NEWEST_WORK_FIRST::keysOf) { place, limit ->
+                val query =
+                    entityManager
+                        .createQuery(
+                            """
+                            SELECT e.id, e.taskId, e.authorId, e.minutes, e.workedOn, e.description,
+                                   e.createdAt, e.updatedAt, e.version, e.hidden, ${NEWEST_WORK_FIRST.columns}
+                            $entries AND ${NEWEST_WORK_FIRST.isBeyond(place)}
+                            ORDER BY ${NEWEST_WORK_FIRST.orderFrom(place)}
+                            """.trimIndent(),
+                            Array<Any>::class.java,
+                        ).bind()
+                NEWEST_WORK_FIRST.read(query, place, limit)
             }
 
-        val page = PageResult(content = content, offset = pageRequest.offset, limit = pageRequest.limit, totalElements = total)
-
-        return WorkLogPageResponse(
-            entries = PagedResponse(items = page.content, pagination = PaginationMeta.of(page)),
+        val authors = people.peopleOf(page.content.map { it[WORK_LOG_AUTHOR_ID] as UUID })
+        return WorkLogPage(
+            entries =
+                page.map { r ->
+                    WorkLogEntryResponse(
+                        id = r[WORK_LOG_ID] as UUID,
+                        task = ObjectReference(r[WORK_LOG_TASK_ID] as UUID),
+                        author = authors.getValue(r[WORK_LOG_AUTHOR_ID] as UUID),
+                        minutes = r[WORK_LOG_MINUTES] as Int,
+                        workedOn = r[WORK_LOG_WORKED_ON] as LocalDate,
+                        description = r[WORK_LOG_DESCRIPTION] as String?,
+                        hidden = r[WORK_LOG_HIDDEN] as Boolean,
+                        createdAt = r[WORK_LOG_CREATED_AT] as Instant,
+                        updatedAt = r[WORK_LOG_UPDATED_AT] as Instant,
+                        version = r[WORK_LOG_VERSION] as Long?,
+                    )
+                },
             totalMinutes = totalMinutes.toInt(),
         )
     }
@@ -399,20 +387,51 @@ internal class TaskQueryAdapter(
             .setParameter("completedSince", criteria.completedSince ?: Instant.EPOCH)
             .readBy(criteria.reader)
 
-    private fun TaskSortOrder.toJpql(): String {
-        val direction = if (descending) "DESC" else "ASC"
-        return when (field) {
-            TaskSortField.CREATED_AT -> "t.createdAt $direction"
-            TaskSortField.UPDATED_AT -> "t.updatedAt $direction"
-            TaskSortField.PRIORITY -> "CASE t.priority WHEN 'LOW' THEN 0 WHEN 'MEDIUM' THEN 1 ELSE 2 END $direction"
-            TaskSortField.NAME -> "t.name $direction"
-            TaskSortField.RANK -> "t.rank $direction"
-            TaskSortField.DUE_DATE -> "t.dueDate $direction NULLS LAST"
+    private fun TaskSortOrder.toField(): Keyset.Field =
+        when (field) {
+            TaskSortField.CREATED_AT -> {
+                Keyset.Field(name = "createdAt", expression = "t.createdAt", descending = descending)
+            }
+
+            TaskSortField.UPDATED_AT -> {
+                Keyset.Field(name = "updatedAt", expression = "t.updatedAt", descending = descending)
+            }
+
+            TaskSortField.PRIORITY -> {
+                Keyset.Field(name = "priority", expression = PRIORITY_RANK, descending = descending)
+            }
+
+            TaskSortField.NAME -> {
+                Keyset.Field(name = "name", expression = "t.name", descending = descending)
+            }
+
+            TaskSortField.RANK -> {
+                Keyset.Field(name = "rank", expression = "t.rank", descending = descending)
+            }
+
+            TaskSortField.DUE_DATE -> {
+                Keyset.Field(
+                    name = DUE_DATE,
+                    expression = if (descending) DUE_OR_FIRST_DAY else DUE_OR_LAST_DAY,
+                    descending = descending,
+                )
+            }
         }
-    }
 
     private companion object {
         private val NEWEST_FIRST = listOf(TaskSortOrder(TaskSortField.CREATED_AT, descending = true))
+        private const val PRIORITY_RANK = "CASE t.priority WHEN 'LOW' THEN 0 WHEN 'MEDIUM' THEN 1 ELSE 2 END"
+        private const val DUE_DATE = "dueDate"
+
+        // A task without a due date comes after the others either way, and a cursor cannot point next to a null.
+        private const val DUE_OR_LAST_DAY = "COALESCE(t.dueDate, LOCAL DATE 9999-12-31)"
+        private const val DUE_OR_FIRST_DAY = "COALESCE(t.dueDate, LOCAL DATE 0001-01-01)"
+        private val DUE_FIRST =
+            Keyset(
+                Keyset.Field(name = DUE_DATE, expression = DUE_OR_LAST_DAY),
+                Keyset.Field(name = "createdAt", expression = "t.createdAt"),
+                Keyset.Field(name = "id", expression = "t.id"),
+            )
         private const val LISTED_SPRINT_ID = 13
 
         private const val COMMENT_ID = 0

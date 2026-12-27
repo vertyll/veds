@@ -5,9 +5,9 @@ import com.vertyll.veds.projectmanagement.task.application.dto.ProjectTimeFilter
 import com.vertyll.veds.projectmanagement.task.application.dto.ProjectWorkLogEntry
 import com.vertyll.veds.projectmanagement.task.application.dto.ReportedTask
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.ReportQueryPort
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
-import com.vertyll.veds.projectmanagement.task.domain.model.PageResult
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskReader
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import java.util.UUID
 
 internal class FakeReports(
@@ -29,7 +29,7 @@ internal class FakeReports(
         pageRequest: PageRequest,
     ): PageResult<ProjectWorkLogEntry> {
         this.readsHidden = readsHidden
-        return PageResult(content = emptyList(), offset = pageRequest.offset, limit = pageRequest.limit, totalElements = 0)
+        return PageResult(content = emptyList(), totalElements = 0)
     }
 
     override fun findTimeByPersonAndDay(

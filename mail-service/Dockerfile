@@ -8,6 +8,7 @@ COPY shared-translation/ ./shared-translation/
 COPY shared-web/ ./shared-web/
 COPY shared-authz/ ./shared-authz/
 COPY shared-error/ ./shared-error/
+COPY shared-paging/ ./shared-paging/
 COPY shared-translation-client/ ./shared-translation-client/
 COPY shared-authz-client/ ./shared-authz-client/
 COPY shared-saga-engine/ ./shared-saga-engine/

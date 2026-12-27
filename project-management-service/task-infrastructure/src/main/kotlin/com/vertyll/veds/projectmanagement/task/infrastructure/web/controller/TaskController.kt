@@ -2,14 +2,12 @@ package com.vertyll.veds.projectmanagement.task.infrastructure.web.controller
 
 import com.vertyll.veds.projectmanagement.task.application.dto.AssignedTaskResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.ListResponse
-import com.vertyll.veds.projectmanagement.task.application.dto.PagedResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskDetailsResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskListItemResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskSearchParams
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.command.TaskCommandUseCase
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.query.TaskQueryUseCase
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPermission
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskSortField
@@ -23,8 +21,9 @@ import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.PlaceTaskR
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.UpdateTaskRequest
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
-import com.vertyll.veds.shared.web.http.PageQuery
 import com.vertyll.veds.shared.web.http.SortQuery
+import com.vertyll.veds.shared.web.paging.PageQuery
+import com.vertyll.veds.shared.web.paging.PagedResponse
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
@@ -92,8 +91,7 @@ internal class TaskController(
                 completedSince = completedSince,
                 onlyActive = onlyActive,
                 sort = SortQuery.parse<TaskSortField>(sort).map { TaskSortOrder(it.field, it.descending) },
-                offset = page.offset,
-                limit = page.limit,
+                page = page.toPageRequest(),
             )
         val tasks =
             taskQueries.searchTasks(
@@ -102,7 +100,7 @@ internal class TaskController(
                 actorId = CurrentUser.idOf(jwt),
                 language = CurrentUser.languageOf(locale),
             )
-        return ResponseEntity.ok(tasks)
+        return ResponseEntity.ok(PagedResponse.of(tasks))
     }
 
     @PostMapping("/projects/{projectId}/tasks")
@@ -125,12 +123,9 @@ internal class TaskController(
         locale: Locale,
     ): ResponseEntity<PagedResponse<AssignedTaskResponse>> =
         ResponseEntity.ok(
-            taskQueries
-                .getAssignedTasks(
-                    CurrentUser.idOf(jwt),
-                    PageRequest(offset = page.offset, limit = page.limit),
-                    CurrentUser.languageOf(locale),
-                ),
+            PagedResponse.of(
+                taskQueries.getAssignedTasks(CurrentUser.idOf(jwt), page.toPageRequest(), CurrentUser.languageOf(locale)),
+            ),
         )
 
     @GetMapping("/tasks/{taskId}")

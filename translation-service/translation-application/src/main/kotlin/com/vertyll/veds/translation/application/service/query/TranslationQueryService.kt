@@ -1,16 +1,15 @@
 package com.vertyll.veds.translation.application.service.query
 
 import com.vertyll.veds.sharederror.ApiException
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import com.vertyll.veds.translation.application.dto.LanguageResponse
-import com.vertyll.veds.translation.application.dto.PagedResponse
-import com.vertyll.veds.translation.application.dto.PaginationMeta
 import com.vertyll.veds.translation.application.dto.TranslationKeyDetailsResponse
 import com.vertyll.veds.translation.application.dto.TranslationSnapshotResponse
 import com.vertyll.veds.translation.application.mapper.TranslationValueMapper
 import com.vertyll.veds.translation.application.port.inbound.query.TranslationQueryUseCase
 import com.vertyll.veds.translation.domain.error.TranslationError
 import com.vertyll.veds.translation.domain.model.LanguageTag
-import com.vertyll.veds.translation.domain.model.PageRequest
 import com.vertyll.veds.translation.domain.model.TranslationKey
 import com.vertyll.veds.translation.domain.model.TranslationStatus
 import com.vertyll.veds.translation.domain.model.TranslationValue
@@ -49,7 +48,7 @@ class TranslationQueryService(
         sourceService: String?,
         status: TranslationStatus?,
         pageRequest: PageRequest,
-    ): PagedResponse<TranslationKeyDetailsResponse> {
+    ): PageResult<TranslationKeyDetailsResponse> {
         val allLanguages = languageRepository.findAll().map { it.tag }
         val result =
             keyRepository.search(
@@ -60,18 +59,7 @@ class TranslationQueryService(
             )
         val valuesByKey = valueRepository.findAllForKeys(result.content.map { it.key }).groupBy { it.key }
 
-        val items =
-            result.content.map { key -> details(key, valuesByKey[key.key].orEmpty(), allLanguages) }
-
-        return PagedResponse(
-            items = items,
-            pagination =
-                PaginationMeta(
-                    total = result.totalElements,
-                    offset = result.offset,
-                    limit = result.limit,
-                ),
-        )
+        return result.map { key -> details(key, valuesByKey[key.key].orEmpty(), allLanguages) }
     }
 
     override fun keyDetails(key: String): TranslationKeyDetailsResponse {

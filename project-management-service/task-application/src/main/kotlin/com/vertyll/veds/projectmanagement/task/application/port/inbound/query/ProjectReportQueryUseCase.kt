@@ -2,9 +2,9 @@ package com.vertyll.veds.projectmanagement.task.application.port.inbound.query
 
 import com.vertyll.veds.projectmanagement.task.application.dto.ProjectSummaryResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.ProjectTimeFilter
-import com.vertyll.veds.projectmanagement.task.application.dto.ProjectWorkLogResponse
+import com.vertyll.veds.projectmanagement.task.application.dto.ProjectWorkLog
 import com.vertyll.veds.projectmanagement.task.domain.model.LanguageTag
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
+import com.vertyll.veds.sharedpaging.PageRequest
 import java.util.UUID
 
 interface ProjectReportQueryUseCase {
@@ -19,5 +19,5 @@ interface ProjectReportQueryUseCase {
         actorId: UUID,
         filter: ProjectTimeFilter,
         pageRequest: PageRequest,
-    ): ProjectWorkLogResponse
+    ): ProjectWorkLog
 }

@@ -2,8 +2,8 @@ package com.vertyll.veds.notification.domain.repository
 
 import com.vertyll.veds.notification.domain.model.Notification
 import com.vertyll.veds.notification.domain.model.NotificationSearchCriteria
-import com.vertyll.veds.notification.domain.model.PageRequest
-import com.vertyll.veds.notification.domain.model.PageResult
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import java.util.UUID
 
 interface NotificationRepository {

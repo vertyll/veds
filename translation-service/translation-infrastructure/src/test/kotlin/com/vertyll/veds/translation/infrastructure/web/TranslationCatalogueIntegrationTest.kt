@@ -1,11 +1,11 @@
 package com.vertyll.veds.translation.infrastructure.web
 
+import com.vertyll.veds.sharedpaging.PageRequest
 import com.vertyll.veds.translation.application.command.CatalogueEntryCommand
 import com.vertyll.veds.translation.application.command.OverrideTranslationCommand
 import com.vertyll.veds.translation.application.command.RegisterCatalogueCommand
 import com.vertyll.veds.translation.application.port.inbound.command.TranslationCommandUseCase
 import com.vertyll.veds.translation.application.port.inbound.query.TranslationQueryUseCase
-import com.vertyll.veds.translation.domain.model.PageRequest
 import com.vertyll.veds.translation.domain.model.TranslationStatus
 import com.vertyll.veds.translation.infrastructure.IntegrationTestBase
 import org.junit.jupiter.api.Test
@@ -20,6 +20,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPat
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.util.UUID
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 
 @AutoConfigureMockMvc
 internal class TranslationCatalogueIntegrationTest(
@@ -110,10 +111,13 @@ internal class TranslationCatalogueIntegrationTest(
         assertEquals(listOf("lookup.worded", "lookup.wordedBefore"), keysIn(TranslationStatus.OVERRIDDEN))
         assertEquals(listOf("lookup.wordedBefore"), keysIn(TranslationStatus.OUTDATED))
 
-        val firstPage = queries.searchKeys(LOOKUP, null, TranslationStatus.OVERRIDDEN, PageRequest(offset = 0, limit = 1))
-        assertEquals(2, firstPage.pagination.total)
-        assertEquals(1, firstPage.items.size)
-        assertEquals(4, queries.searchKeys(LOOKUP, null, null, PageRequest(offset = 0, limit = 10)).pagination.total)
+        val firstPage = queries.searchKeys(LOOKUP, null, TranslationStatus.OVERRIDDEN, PageRequest(limit = 1))
+        assertEquals(2, firstPage.totalElements)
+        assertEquals(listOf("lookup.worded"), firstPage.content.map { it.key })
+        val secondPage =
+            queries.searchKeys(LOOKUP, null, TranslationStatus.OVERRIDDEN, PageRequest(assertNotNull(firstPage.next), limit = 1))
+        assertEquals(listOf("lookup.wordedBefore"), secondPage.content.map { it.key })
+        assertEquals(4, queries.searchKeys(LOOKUP, null, null, PageRequest(limit = 10)).totalElements)
     }
 
     private fun ship(entry: Pair<String, Map<String, String>>) =
@@ -124,8 +128,7 @@ internal class TranslationCatalogueIntegrationTest(
             ),
         )
 
-    private fun keysIn(status: TranslationStatus) =
-        queries.searchKeys(LOOKUP, null, status, PageRequest(offset = 0, limit = 10)).items.map { it.key }
+    private fun keysIn(status: TranslationStatus) = queries.searchKeys(LOOKUP, null, status, PageRequest(limit = 10)).content.map { it.key }
 
     @Test
     fun `the administration needs a token`() {

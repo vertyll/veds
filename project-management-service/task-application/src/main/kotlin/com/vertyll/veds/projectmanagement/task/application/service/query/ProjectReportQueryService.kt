@@ -2,11 +2,9 @@ package com.vertyll.veds.projectmanagement.task.application.service.query
 
 import com.vertyll.veds.projectmanagement.task.application.dto.AssigneeLoad
 import com.vertyll.veds.projectmanagement.task.application.dto.EpicProgress
-import com.vertyll.veds.projectmanagement.task.application.dto.PagedResponse
-import com.vertyll.veds.projectmanagement.task.application.dto.PaginationMeta
 import com.vertyll.veds.projectmanagement.task.application.dto.ProjectSummaryResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.ProjectTimeFilter
-import com.vertyll.veds.projectmanagement.task.application.dto.ProjectWorkLogResponse
+import com.vertyll.veds.projectmanagement.task.application.dto.ProjectWorkLog
 import com.vertyll.veds.projectmanagement.task.application.dto.ReportedTask
 import com.vertyll.veds.projectmanagement.task.application.dto.StatusCount
 import com.vertyll.veds.projectmanagement.task.application.dto.TaskStatusView
@@ -16,11 +14,11 @@ import com.vertyll.veds.projectmanagement.task.application.port.inbound.query.Pr
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.ReportQueryPort
 import com.vertyll.veds.projectmanagement.task.application.service.TaskAuthorizationService
 import com.vertyll.veds.projectmanagement.task.domain.model.LanguageTag
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPermission
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
 import com.vertyll.veds.projectmanagement.task.domain.repository.ProjectDirectoryRepository
+import com.vertyll.veds.sharedpaging.PageRequest
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.Instant
@@ -67,15 +65,15 @@ class ProjectReportQueryService(
         actorId: UUID,
         filter: ProjectTimeFilter,
         pageRequest: PageRequest,
-    ): ProjectWorkLogResponse {
+    ): ProjectWorkLog {
         authorization.requireProjectPermission(projectId, actorId, TaskPermission.VIEW_TASKS)
         val reader = authorization.readerOf(projectId, actorId)
         val readsHidden = TaskPermission.VIEW_HIDDEN_WORK_LOG in authorization.effectivePermissions(projectId, actorId)
 
         val page = reports.findProjectWorkLog(projectId, reader, readsHidden, filter, pageRequest)
         val days = reports.findTimeByPersonAndDay(projectId, reader, readsHidden, filter)
-        return ProjectWorkLogResponse(
-            entries = PagedResponse(items = page.content, pagination = PaginationMeta.of(page)),
+        return ProjectWorkLog(
+            entries = page,
             totalMinutes = days.sumOf { it.minutes },
             days = days,
         )

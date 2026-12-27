@@ -1,15 +1,14 @@
 package com.vertyll.veds.translation.infrastructure.web.controller
 
 import com.vertyll.veds.shared.web.http.ETagUtils
-import com.vertyll.veds.shared.web.http.PageQuery
+import com.vertyll.veds.shared.web.paging.PageQuery
+import com.vertyll.veds.shared.web.paging.PagedResponse
 import com.vertyll.veds.translation.application.command.ClearOverrideCommand
 import com.vertyll.veds.translation.application.command.OverrideTranslationCommand
-import com.vertyll.veds.translation.application.dto.PagedResponse
 import com.vertyll.veds.translation.application.dto.TranslationKeyDetailsResponse
 import com.vertyll.veds.translation.application.dto.TranslationValueResponse
 import com.vertyll.veds.translation.application.port.inbound.command.TranslationCommandUseCase
 import com.vertyll.veds.translation.application.port.inbound.query.TranslationQueryUseCase
-import com.vertyll.veds.translation.domain.model.PageRequest
 import com.vertyll.veds.translation.domain.model.TranslationStatus
 import com.vertyll.veds.translation.infrastructure.web.dto.OverrideTranslationRequest
 import com.vertyll.veds.translation.infrastructure.web.security.CurrentUser
@@ -48,8 +47,8 @@ internal class TranslationAdminController(
         @RequestParam(required = false) status: TranslationStatus?,
         @Valid @ParameterObject page: PageQuery,
     ): ResponseEntity<PagedResponse<TranslationKeyDetailsResponse>> {
-        val keys = queries.searchKeys(q, sourceService, status, PageRequest(offset = page.offset, limit = page.limit))
-        return ResponseEntity.ok(keys)
+        val keys = queries.searchKeys(q, sourceService, status, page.toPageRequest())
+        return ResponseEntity.ok(PagedResponse.of(keys))
     }
 
     @GetMapping("/keys/{key}")

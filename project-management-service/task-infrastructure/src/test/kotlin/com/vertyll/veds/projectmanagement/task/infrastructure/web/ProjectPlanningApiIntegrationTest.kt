@@ -184,7 +184,7 @@ internal class ProjectPlanningApiIntegrationTest(
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.items[0].task.name").value("Work"))
             .andExpect(jsonPath("$.items[0].project.name").value("Apollo"))
-            .andExpect(jsonPath("$.pagination.total").value(1))
+            .andExpect(jsonPath("$.total").value(1))
     }
 
     @Test

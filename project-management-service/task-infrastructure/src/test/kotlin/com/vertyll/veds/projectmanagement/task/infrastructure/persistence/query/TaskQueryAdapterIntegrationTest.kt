@@ -7,7 +7,6 @@ import com.vertyll.veds.projectmanagement.task.application.dto.TaskStatusView
 import com.vertyll.veds.projectmanagement.task.application.port.outbound.TaskQueryPort
 import com.vertyll.veds.projectmanagement.task.domain.model.CommentVisibility
 import com.vertyll.veds.projectmanagement.task.domain.model.LanguageTag
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
 import com.vertyll.veds.projectmanagement.task.domain.model.Sprint
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskRank
@@ -27,6 +26,9 @@ import com.vertyll.veds.projectmanagement.task.infrastructure.persistence.entity
 import com.vertyll.veds.projectmanagement.task.infrastructure.persistence.repository.TaskCommentJpaRepository
 import com.vertyll.veds.projectmanagement.task.infrastructure.persistence.repository.TaskJpaRepository
 import com.vertyll.veds.projectmanagement.task.infrastructure.persistence.repository.WorkLogEntryJpaRepository
+import com.vertyll.veds.sharedpaging.PageCursor
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.transaction.annotation.Transactional
@@ -76,7 +78,7 @@ internal class TaskQueryAdapterIntegrationTest(
                     projectId = projectId,
                     reader = TaskReader(assigneeId, seesRestricted = false, seesTeamComments = false),
                 ),
-                PageRequest(offset = 0, limit = 25),
+                PageRequest(limit = 25),
                 LanguageTag("pl"),
             )
 
@@ -113,7 +115,7 @@ internal class TaskQueryAdapterIntegrationTest(
                         projectId = projectId,
                         reader = TaskReader(assigneeId, seesRestricted = false, seesTeamComments = false),
                     ),
-                    PageRequest(offset = 0, limit = 25),
+                    PageRequest(limit = 25),
                     LanguageTag("pl"),
                 ).content
                 .single()
@@ -148,8 +150,8 @@ internal class TaskQueryAdapterIntegrationTest(
                     author,
                     readsHidden = false,
                     visibility = WorkLogVisibility.ALL,
-                    pageRequest = PageRequest(offset = 0, limit = 25),
-                ).entries.items
+                    pageRequest = PageRequest(limit = 25),
+                ).entries.content
                 .single()
 
         assertEquals(author.toString(), comment.author.displayName)
@@ -228,7 +230,7 @@ internal class TaskQueryAdapterIntegrationTest(
                 val listed =
                     taskQueries.searchTasks(
                         TaskSearchCriteria(projectId = projectId, reader = reader),
-                        PageRequest(offset = 0, limit = 25),
+                        PageRequest(limit = 25),
                         LanguageTag("en"),
                     )
                 taskQueries.findComments(taskId, reader).size to listed.content.single { it.id == taskId }.commentCount
@@ -252,14 +254,14 @@ internal class TaskQueryAdapterIntegrationTest(
                 reader,
                 readsHidden = false,
                 visibility = WorkLogVisibility.ALL,
-                pageRequest = PageRequest(offset = 0, limit = 25),
+                pageRequest = PageRequest(limit = 25),
             )
 
-        assertEquals(2, page.entries.pagination.total)
+        assertEquals(2, page.entries.totalElements)
         assertEquals(75, page.totalMinutes)
         assertEquals(
             setOf(30, 45),
-            page.entries.items
+            page.entries.content
                 .map { it.minutes }
                 .toSet(),
         )
@@ -278,14 +280,14 @@ internal class TaskQueryAdapterIntegrationTest(
                 reader,
                 readsHidden = true,
                 visibility = WorkLogVisibility.HIDDEN,
-                pageRequest = PageRequest(offset = 0, limit = 25),
+                pageRequest = PageRequest(limit = 25),
             )
 
-        assertEquals(1, page.entries.pagination.total)
+        assertEquals(1, page.entries.totalElements)
         assertEquals(60, page.totalMinutes)
         assertEquals(
             true,
-            page.entries.items
+            page.entries.content
                 .single()
                 .hidden,
         )
@@ -320,7 +322,7 @@ internal class TaskQueryAdapterIntegrationTest(
                     sort = listOf(TaskSortOrder(TaskSortField.RANK)),
                 ),
             ),
-            PageRequest(offset = 0, limit = 25),
+            PageRequest(limit = 25),
             LanguageTag("en"),
         ).content
         .map { it.name }
@@ -392,5 +394,75 @@ internal class TaskQueryAdapterIntegrationTest(
         assertEquals(TaskRank.STEP, repository.findById(first)?.rank)
         assertEquals(2 * TaskRank.STEP, repository.findById(second)?.rank)
         assertEquals(TaskRank.STEP, repository.highestRankBelow(projectId, 2 * TaskRank.STEP))
+    }
+
+    private fun <T> readForwardAndBackward(read: (PageRequest) -> PageResult<T>): Pair<List<T>, List<T>> {
+        val there = generateSequence(read(PageRequest(limit = 2))) { page -> page.next?.let { read(PageRequest(it, limit = 2)) } }
+        val back =
+            generateSequence(read(PageRequest(PageCursor.LAST, limit = 2))) { page ->
+                page.prev?.let { read(PageRequest(it, limit = 2)) }
+            }
+        return there.flatMap { it.content }.toList() to back.fold(emptyList()) { after, page -> page.content + after }
+    }
+
+    @Test
+    fun `every order is the same page by page as at once, both ways`() {
+        planned(1, "Beta") { priority = TaskPriority.HIGH }
+        planned(2, "Alpha") { dueDate = LocalDate.parse("2026-02-01") }
+        planned(3, "Beta") { dueDate = LocalDate.parse("2026-01-01") }
+        planned(4, "alpha") { priority = TaskPriority.LOW }
+        planned(5, "Gamma") { dueDate = LocalDate.parse("2026-01-01") }
+
+        for (order in TaskSortField.entries.flatMap { listOf(TaskSortOrder(it), TaskSortOrder(it, descending = true)) }) {
+            val criteria =
+                TaskSearchCriteria(
+                    projectId = projectId,
+                    reader = TaskReader(assigneeId, seesRestricted = false, seesTeamComments = false),
+                    sort = listOf(order),
+                )
+            val atOnce = taskQueries.searchTasks(criteria, PageRequest(limit = 10), LanguageTag("en")).content.map { it.number }
+
+            val (there, back) = readForwardAndBackward { taskQueries.searchTasks(criteria, it, LanguageTag("en")) }
+
+            assertEquals(5, atOnce.size)
+            assertEquals(atOnce, there.map { it.number }, "$order")
+            assertEquals(atOnce, back.map { it.number }, "$order")
+            if (order.field == TaskSortField.DUE_DATE) assertEquals(setOf(1, 4), atOnce.takeLast(2).toSet(), "$order")
+        }
+    }
+
+    @Test
+    fun `the tasks of a person come page by page, the ones due first ahead`() {
+        val assigned: TaskJpaEntity.() -> Unit = { assigneeIds = mutableSetOf(assigneeId) }
+        planned(1, "Some day", assigned)
+        planned(2, "Later") {
+            assigned()
+            dueDate = LocalDate.parse("2026-02-01")
+        }
+        planned(3, "Sooner") {
+            assigned()
+            dueDate = LocalDate.parse("2026-01-01")
+        }
+
+        val (there, back) = readForwardAndBackward { taskQueries.findOpenTasksOf(assigneeId, setOf(projectId), it) }
+
+        assertEquals(listOf("Sooner", "Later", "Some day"), there.map { it.task.reference.name })
+        assertEquals(there, back)
+    }
+
+    @Test
+    fun `a work log comes page by page`() {
+        val author = Uuid.generateV7().toJavaUuid()
+        val taskId = savedTask()
+        repeat(5) { logged(taskId, author, minutes = it + 1) }
+
+        val (there, back) =
+            readForwardAndBackward {
+                taskQueries.findWorkLog(taskId, author, readsHidden = true, visibility = WorkLogVisibility.ALL, pageRequest = it).entries
+            }
+
+        assertEquals(setOf(1, 2, 3, 4, 5), there.map { it.minutes }.toSet())
+        assertEquals(5, there.size)
+        assertEquals(there, back)
     }
 }

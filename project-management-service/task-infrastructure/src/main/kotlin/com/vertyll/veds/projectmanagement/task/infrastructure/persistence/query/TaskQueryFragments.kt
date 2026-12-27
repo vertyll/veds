@@ -6,6 +6,7 @@ import com.vertyll.veds.projectmanagement.task.application.dto.TaskUserView
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskReader
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
+import com.vertyll.veds.shared.web.paging.Keyset
 import jakarta.persistence.TypedQuery
 import java.time.Instant
 import java.time.LocalDate
@@ -48,4 +49,12 @@ internal fun Array<Any>.toReportedTask(assignees: List<TaskUserView>): ReportedT
         createdAt = this[12] as Instant,
         completedAt = this[4] as Instant?,
         assignees = assignees,
+    )
+
+/** The order of a work log, in the tasks' and in the project's register. */
+internal val NEWEST_WORK_FIRST =
+    Keyset(
+        Keyset.Field(name = "workedOn", expression = "e.workedOn", descending = true),
+        Keyset.Field(name = "createdAt", expression = "e.createdAt", descending = true),
+        Keyset.Field(name = "id", expression = "e.id"),
     )

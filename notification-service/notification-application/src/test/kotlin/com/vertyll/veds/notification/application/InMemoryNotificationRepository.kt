@@ -2,9 +2,9 @@ package com.vertyll.veds.notification.application
 
 import com.vertyll.veds.notification.domain.model.Notification
 import com.vertyll.veds.notification.domain.model.NotificationSearchCriteria
-import com.vertyll.veds.notification.domain.model.PageRequest
-import com.vertyll.veds.notification.domain.model.PageResult
 import com.vertyll.veds.notification.domain.repository.NotificationRepository
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import java.util.UUID
 
 internal class InMemoryNotificationRepository : NotificationRepository {
@@ -21,7 +21,7 @@ internal class InMemoryNotificationRepository : NotificationRepository {
     override fun search(
         criteria: NotificationSearchCriteria,
         pageRequest: PageRequest,
-    ) = PageResult(content = stored.values.toList(), offset = 0, limit = stored.size, totalElements = stored.size.toLong())
+    ) = PageResult(content = stored.values.toList(), totalElements = stored.size.toLong())
 
     override fun countUnread(recipientId: UUID) =
         stored.values.count { it.recipientId == recipientId && !it.isRead && it.isActive }.toLong()

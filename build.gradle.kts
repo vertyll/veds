@@ -110,6 +110,7 @@ val documentedLibraries =
         DocumentedLibrary("shared-translation", "Translation key DSL and the ICU message renderer", true),
         DocumentedLibrary("shared-authz", "Permission catalogue DSL, role scopes and the projection port", true),
         DocumentedLibrary("shared-error", "The error contract every service's catalogue implements", true),
+        DocumentedLibrary("shared-paging", "Pages of a list read by cursor", true),
         DocumentedLibrary("shared-web", "Keycloak authentication, HTTP concurrency helpers and shared configuration", false),
         DocumentedLibrary("shared-messaging-kafka", "Transactional outbox, idempotent consumption and Avro over Kafka", false),
         DocumentedLibrary(

@@ -1,6 +1,5 @@
 package com.vertyll.veds.projectmanagement.project.infrastructure.web.controller
 
-import com.vertyll.veds.projectmanagement.project.application.dto.PagedResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectDetailsResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectFormResponse
 import com.vertyll.veds.projectmanagement.project.application.dto.ProjectListItemResponse
@@ -14,8 +13,9 @@ import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.CreateP
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.dto.UpdateProjectRequest
 import com.vertyll.veds.projectmanagement.project.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
-import com.vertyll.veds.shared.web.http.PageQuery
 import com.vertyll.veds.shared.web.http.SortQuery
+import com.vertyll.veds.shared.web.paging.PageQuery
+import com.vertyll.veds.shared.web.paging.PagedResponse
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
@@ -69,11 +69,10 @@ internal class ProjectController(
                 onlyActive = onlyActive,
                 ownedOnly = ownedOnly,
                 sort = SortQuery.parse<ProjectSortField>(sort).map { ProjectSortOrder(it.field, it.descending) },
-                offset = page.offset,
-                limit = page.limit,
+                page = page.toPageRequest(),
             )
         val projects = projectServiceQueries.searchProjects(params, actorId)
-        return ResponseEntity.ok(projects)
+        return ResponseEntity.ok(PagedResponse.of(projects))
     }
 
     @PostMapping

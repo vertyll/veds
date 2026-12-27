@@ -4,9 +4,9 @@ import com.vertyll.veds.projectmanagement.task.application.dto.PersonDay
 import com.vertyll.veds.projectmanagement.task.application.dto.ProjectTimeFilter
 import com.vertyll.veds.projectmanagement.task.application.dto.ProjectWorkLogEntry
 import com.vertyll.veds.projectmanagement.task.application.dto.ReportedTask
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
-import com.vertyll.veds.projectmanagement.task.domain.model.PageResult
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskReader
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import java.util.UUID
 
 interface ReportQueryPort {

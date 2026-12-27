@@ -17,6 +17,9 @@ springdoc:
     enabled: false
 
 application:
+  paging:
+    cursor-key: ${CURSOR_KEY}
+    public-url: ${API_PUBLIC_URL}
   authz:
     client:
       base-url: ${IAM_SERVICE_URL}

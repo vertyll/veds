@@ -1,10 +1,10 @@
 package com.vertyll.veds.translation.application.port.inbound.query
 
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import com.vertyll.veds.translation.application.dto.LanguageResponse
-import com.vertyll.veds.translation.application.dto.PagedResponse
 import com.vertyll.veds.translation.application.dto.TranslationKeyDetailsResponse
 import com.vertyll.veds.translation.application.dto.TranslationSnapshotResponse
-import com.vertyll.veds.translation.domain.model.PageRequest
 import com.vertyll.veds.translation.domain.model.TranslationStatus
 
 interface TranslationQueryUseCase {
@@ -17,7 +17,7 @@ interface TranslationQueryUseCase {
         sourceService: String?,
         status: TranslationStatus?,
         pageRequest: PageRequest,
-    ): PagedResponse<TranslationKeyDetailsResponse>
+    ): PageResult<TranslationKeyDetailsResponse>
 
     fun keyDetails(key: String): TranslationKeyDetailsResponse
 }

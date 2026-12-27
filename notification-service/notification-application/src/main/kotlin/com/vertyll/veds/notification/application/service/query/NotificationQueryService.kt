@@ -3,13 +3,12 @@ package com.vertyll.veds.notification.application.service.query
 import com.vertyll.veds.notification.application.dto.NotificationResponse
 import com.vertyll.veds.notification.application.dto.NotificationSearchParams
 import com.vertyll.veds.notification.application.dto.NotificationSettingsResponse
-import com.vertyll.veds.notification.application.dto.PagedResponse
-import com.vertyll.veds.notification.application.dto.PaginationMeta
 import com.vertyll.veds.notification.application.port.inbound.query.NotificationQueryUseCase
 import com.vertyll.veds.notification.domain.model.NotificationSearchCriteria
-import com.vertyll.veds.notification.domain.model.PageRequest
 import com.vertyll.veds.notification.domain.repository.NotificationRepository
 import com.vertyll.veds.notification.domain.repository.NotificationSettingsRepository
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
 import java.util.UUID
 
 class NotificationQueryService(
@@ -20,7 +19,7 @@ class NotificationQueryService(
         params: NotificationSearchParams,
         actorId: UUID,
         pageRequest: PageRequest,
-    ): PagedResponse<NotificationResponse> {
+    ): PageResult<NotificationResponse> {
         val criteria =
             NotificationSearchCriteria(
                 recipientId = actorId,
@@ -28,17 +27,7 @@ class NotificationQueryService(
                 projectId = params.projectId,
                 type = params.type,
             )
-        val result = notificationRepository.search(criteria, pageRequest)
-
-        return PagedResponse(
-            items = result.content.map(NotificationResponse::from),
-            pagination =
-                PaginationMeta(
-                    total = result.totalElements,
-                    offset = result.offset,
-                    limit = result.limit,
-                ),
-        )
+        return notificationRepository.search(criteria, pageRequest).map(NotificationResponse::from)
     }
 
     override fun unreadCount(actorId: UUID): Long = notificationRepository.countUnread(actorId)

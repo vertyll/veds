@@ -15,11 +15,11 @@ Dependencies point inwards only:
 infrastructure ──► application ──► domain
 ```
 
-| Layer            | May depend on                               | Contains                                                   |
-|------------------|---------------------------------------------|------------------------------------------------------------|
-| `domain`         | Kotlin stdlib, `shared-error`               | Aggregates, value objects, repository *ports*, policies    |
-| `application`    | `domain` plus the framework-free `shared-*` | Use cases, commands, response DTOs, inbound/outbound ports |
-| `infrastructure` | everything                                  | JPA, Kafka, Avro, web, Spring wiring, adapters             |
+| Layer            | May depend on                                  | Contains                                                   |
+|------------------|------------------------------------------------|------------------------------------------------------------|
+| `domain`         | Kotlin stdlib, `shared-error`, `shared-paging` | Aggregates, value objects, repository *ports*, policies    |
+| `application`    | `domain` plus the framework-free `shared-*`    | Use cases, commands, response DTOs, inbound/outbound ports |
+| `infrastructure` | everything                                     | JPA, Kafka, Avro, web, Spring wiring, adapters             |
 
 Each layer of a service is a Gradle project in a folder of the same name, prefixed with the service's context:
 `iam-service/iam-domain`, `iam-service/iam-application` and `iam-service/iam-infrastructure`, so a project's path, its
@@ -94,10 +94,11 @@ framework — but it makes the dependency rule a single sentence with no excepti
 `VersionGuard.requireMatch` lives in the domain and the caller supplies the exception to throw. A shared helper
 throwing Spring's `OptimisticLockingFailureException` would pull the framework back in through the back door.
 
-### Paging is the domain's
+### Paging is not Spring Data's
 
-A use case takes the domain's own `PageRequest` and returns a `PageResult`; the conversion to and from Spring Data's
-`Pageable` / `Page` happens in the controller.
+A repository port or a use case takes a `PageRequest` and returns a `PageResult` of the framework-free `shared-paging`,
+which know where a page starts and where the ones around it do. The web adapter turns a cursor into the first and the
+second into a `PagedResponse` with links, and the persistence adapter reads the page.
 
 ### Spring configuration out of the use cases
 
@@ -112,7 +113,8 @@ reaches its resolved compile classpath. `template-service` carries the shape a n
 catalog, the logging port, the transactional decorator, the bean configuration and the CQRS port split.
 
 What an application layer may import from outside its own service is the framework-free shared modules —
-`shared-saga-api`, `shared-error`, `shared-translation` — plus `java.time`, `java.util` and `kotlin.uuid`.
+`shared-saga-api`, `shared-error`, `shared-paging`, `shared-translation` — plus `java.time`, `java.util` and
+`kotlin.uuid`.
 
 ## Error catalogs
 

@@ -1,22 +1,27 @@
 package com.vertyll.veds.iam.infrastructure.persistence.adapter
 
-import com.vertyll.veds.iam.domain.model.PageResult
 import com.vertyll.veds.iam.domain.model.User
 import com.vertyll.veds.iam.domain.repository.UserRepository
 import com.vertyll.veds.iam.infrastructure.persistence.entity.RoleJpaEntity
 import com.vertyll.veds.iam.infrastructure.persistence.entity.UserJpaEntity
 import com.vertyll.veds.iam.infrastructure.persistence.repository.RoleJpaRepository
 import com.vertyll.veds.iam.infrastructure.persistence.repository.UserJpaRepository
-import org.springframework.data.domain.Sort
+import com.vertyll.veds.shared.web.paging.Keyset
+import com.vertyll.veds.sharedpaging.PageRequest
+import com.vertyll.veds.sharedpaging.PageResult
+import jakarta.persistence.EntityManager
+import jakarta.persistence.PersistenceContext
 import org.springframework.stereotype.Component
 import java.util.UUID
-import com.vertyll.veds.iam.domain.model.PageRequest as DomainPageRequest
 
 @Component
 internal class UserPersistenceAdapter(
     private val repository: UserJpaRepository,
     private val roleJpaRepository: RoleJpaRepository,
 ) : UserRepository {
+    @PersistenceContext
+    private lateinit var entityManager: EntityManager
+
     override fun save(user: User): User {
         val managedRoles: MutableSet<RoleJpaEntity> = roleJpaRepository.findByNameIn(user.roles).toMutableSet()
         val missing = user.roles - managedRoles.mapTo(mutableSetOf()) { it.name }
@@ -47,34 +52,39 @@ internal class UserPersistenceAdapter(
 
     override fun existsByEmail(email: String): Boolean = repository.existsByEmail(email)
 
-    override fun findAll(pageRequest: DomainPageRequest): PageResult<User> {
-        val springPage =
-            repository.findAll(OffsetPageRequest(offset = pageRequest.offset, limit = pageRequest.limit, sort = BY_ID))
-        return PageResult(
-            content = springPage.content.map { it.toDomain() },
-            offset = pageRequest.offset,
-            limit = pageRequest.limit,
-            totalElements = springPage.totalElements,
-        )
-    }
+    override fun findAll(pageRequest: PageRequest): PageResult<User> = read(pageRequest, term = "")
 
     override fun search(
         term: String,
-        pageRequest: DomainPageRequest,
+        pageRequest: PageRequest,
+    ): PageResult<User> = read(pageRequest, term)
+
+    private fun read(
+        pageRequest: PageRequest,
+        term: String,
     ): PageResult<User> {
-        val springPage =
-            repository.findByEmailContainingIgnoreCaseOrFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCase(
-                email = term,
-                firstName = term,
-                lastName = term,
-                pageable = OffsetPageRequest(offset = pageRequest.offset, limit = pageRequest.limit, sort = BY_ID),
-            )
-        return PageResult(
-            content = springPage.content.map { it.toDomain() },
-            offset = pageRequest.offset,
-            limit = pageRequest.limit,
-            totalElements = springPage.totalElements,
-        )
+        val total =
+            entityManager
+                .createQuery("SELECT COUNT(u) FROM UserJpaEntity u WHERE $MATCHES", Long::class.javaObjectType)
+                .setParameter(TERM, term)
+                .singleResult
+        val page =
+            PageResult.read(pageRequest, total, { id: Long -> mapOf(ID to id) }) { place, limit ->
+                val query =
+                    entityManager
+                        .createQuery(
+                            """
+                            SELECT u.id FROM UserJpaEntity u
+                            WHERE $MATCHES AND ${BY_ID.isBeyond(place)}
+                            ORDER BY ${BY_ID.orderFrom(place)}
+                            """.trimIndent(),
+                            Long::class.javaObjectType,
+                        ).setParameter(TERM, term)
+                BY_ID.read(query, place, limit)
+            }
+        // Read apart from the page, which a join with the roles would cut short.
+        val users = repository.findAllByIdIn(page.content).associateBy { it.id }
+        return page.map { users.getValue(it).toDomain() }
     }
 
     override fun countByRole(roleName: String): Long = repository.countByRoleName(roleName)
@@ -84,8 +94,15 @@ internal class UserPersistenceAdapter(
     }
 
     private companion object {
-        // Without an order, two parts of a list may repeat an account or leave one out.
-        val BY_ID: Sort = Sort.by("id")
+        const val ID = "id"
+        const val TERM = "term"
+        const val MATCHES =
+            """
+            (LOWER(u.email) LIKE LOWER(CONCAT('%', :term, '%'))
+            OR LOWER(u.firstName) LIKE LOWER(CONCAT('%', :term, '%'))
+            OR LOWER(u.lastName) LIKE LOWER(CONCAT('%', :term, '%')))
+            """
+        val BY_ID = Keyset(Keyset.Field(name = ID, expression = "u.id"))
     }
 }
 

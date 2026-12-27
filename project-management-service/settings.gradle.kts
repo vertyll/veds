@@ -19,6 +19,7 @@ include(
 
 includeBuild("../shared-saga-api")
 includeBuild("../shared-error")
+includeBuild("../shared-paging")
 includeBuild("../shared-web")
 includeBuild("../shared-archunit")
 includeBuild("../shared-authz")

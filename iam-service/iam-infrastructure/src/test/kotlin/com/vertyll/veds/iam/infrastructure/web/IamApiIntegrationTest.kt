@@ -24,6 +24,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.net.URI
 import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -124,7 +125,7 @@ internal class IamApiIntegrationTest(
             .perform(get("/users").asAdmin())
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.items").isNotEmpty)
-            .andExpect(jsonPath("$.pagination.offset").value(0))
+            .andExpect(jsonPath("$.first").value("https://api.veds.test/users"))
     }
 
     @Test
@@ -194,4 +195,37 @@ internal class IamApiIntegrationTest(
                 ),
             ).andExpect(status().isBadRequest)
     }
+
+    @Test
+    fun `people are found page by page, each with their roles`() {
+        val name = "Page${UUID.randomUUID().toString().take(8)}"
+        repeat(3) { number ->
+            mockMvc
+                .perform(
+                    get("/auth/me").with(
+                        jwt().jwt { token ->
+                            token
+                                .subject(UUID.randomUUID().toString())
+                                .claim("email", "$name-$number@example.com")
+                                .claim("given_name", name)
+                                .claim("family_name", "Lovelace")
+                        },
+                    ),
+                ).andExpect(status().isOk)
+        }
+
+        val first = page("/users?q=$name&limit=2")
+        assertEquals(3, JsonPath.read(first, "$.total"))
+        val second = page(JsonPath.read<String>(first, "$.next").removePrefix("https://api.veds.test"))
+
+        val emails = listOf(first, second).flatMap { JsonPath.read<List<String>>(it, "$.items[*].email") }
+        assertEquals(List(3) { "$name-$it@example.com".lowercase() }, emails.map { it.lowercase() })
+    }
+
+    private fun page(link: String): String =
+        mockMvc
+            .perform(get(URI(link)).asAdmin())
+            .andExpect(status().isOk)
+            .andReturn()
+            .response.contentAsString
 }

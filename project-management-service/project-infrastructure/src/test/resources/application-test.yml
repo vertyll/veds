@@ -10,6 +10,9 @@ spring:
       schema.registry.url: mock://project-management-service-test
 
 application:
+  paging:
+    cursor-key: AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=
+    public-url: https://api.veds.test
   authz:
     client:
       base-url: http://localhost:1

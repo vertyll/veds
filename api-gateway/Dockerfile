@@ -6,6 +6,7 @@ WORKDIR /workspace
 COPY shared-web/ ./shared-web/
 COPY shared-authz/ ./shared-authz/
 COPY shared-error/ ./shared-error/
+COPY shared-paging/ ./shared-paging/
 COPY api-gateway/ ./api-gateway/
 WORKDIR /workspace/api-gateway
 RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon bootJar

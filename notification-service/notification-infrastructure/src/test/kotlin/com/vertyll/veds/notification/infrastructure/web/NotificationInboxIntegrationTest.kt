@@ -1,5 +1,6 @@
 package com.vertyll.veds.notification.infrastructure.web
 
+import com.jayway.jsonpath.JsonPath
 import com.vertyll.veds.notification.domain.model.Notification
 import com.vertyll.veds.notification.domain.model.NotificationType
 import com.vertyll.veds.notification.domain.repository.NotificationRepository
@@ -13,7 +14,9 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import java.net.URI
 import java.util.UUID
+import kotlin.test.assertEquals
 
 @AutoConfigureMockMvc
 internal class NotificationInboxIntegrationTest(
@@ -38,7 +41,7 @@ internal class NotificationInboxIntegrationTest(
         mockMvc
             .perform(get("/notifications").with(caller(reader)))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.pagination.total").value(1))
+            .andExpect(jsonPath("$.total").value(1))
             .andExpect(jsonPath("$.items[0].id").value(own.id.toString()))
     }
 
@@ -57,7 +60,7 @@ internal class NotificationInboxIntegrationTest(
                     .param("type", NotificationType.TASK_CREATED.name)
                     .with(caller(reader)),
             ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.pagination.total").value(1))
+            .andExpect(jsonPath("$.total").value(1))
             .andExpect(jsonPath("$.items[0].id").value(wanted.id.toString()))
     }
 
@@ -70,7 +73,7 @@ internal class NotificationInboxIntegrationTest(
         mockMvc
             .perform(get("/notifications").param("only_unread", "true").with(caller(reader)))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.pagination.total").value(1))
+            .andExpect(jsonPath("$.total").value(1))
             .andExpect(jsonPath("$.items[0].id").value(unread.id.toString()))
     }
 
@@ -80,5 +83,33 @@ internal class NotificationInboxIntegrationTest(
             .perform(get("/notifications").with(jwt().jwt { it.subject("not-a-uuid") }))
             .andExpect(status().isForbidden)
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+    }
+
+    @Test
+    fun `the older notifications are reached by the links, once each`() {
+        val reader = UUID.randomUUID()
+        val saved = List(5) { notifications.save(Notification.create(reader, NotificationType.TASK_CREATED)).id.toString() }
+
+        val read =
+            generateSequence("/notifications?limit=2" to emptyList<String>()) { (link, _) ->
+                link.takeIf { it.isNotEmpty() }?.let { followed(it, reader) }
+            }.flatMap { (_, ids) -> ids }.toList()
+
+        assertEquals(5, read.size)
+        assertEquals(saved.toSet(), read.toSet())
+    }
+
+    private fun followed(
+        link: String,
+        reader: UUID,
+    ): Pair<String, List<String>> {
+        val page =
+            mockMvc
+                .perform(get(URI(link)).with(caller(reader)))
+                .andExpect(status().isOk)
+                .andReturn()
+                .response.contentAsString
+        val next = JsonPath.read<List<String>>(page, "$[?(@.next)].next").firstOrNull().orEmpty()
+        return next.removePrefix("https://api.veds.test") to JsonPath.read(page, "$.items[*].id")
     }
 }

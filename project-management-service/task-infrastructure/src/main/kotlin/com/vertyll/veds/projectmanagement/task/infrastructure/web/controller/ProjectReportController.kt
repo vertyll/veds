@@ -2,11 +2,10 @@ package com.vertyll.veds.projectmanagement.task.infrastructure.web.controller
 
 import com.vertyll.veds.projectmanagement.task.application.dto.ProjectSummaryResponse
 import com.vertyll.veds.projectmanagement.task.application.dto.ProjectTimeFilter
-import com.vertyll.veds.projectmanagement.task.application.dto.ProjectWorkLogResponse
 import com.vertyll.veds.projectmanagement.task.application.port.inbound.query.ProjectReportQueryUseCase
-import com.vertyll.veds.projectmanagement.task.domain.model.PageRequest
+import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.ProjectWorkLogResponse
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.security.CurrentUser
-import com.vertyll.veds.shared.web.http.PageQuery
+import com.vertyll.veds.shared.web.paging.PageQuery
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -57,8 +56,8 @@ internal class ProjectReportController(
                 projectId = projectId,
                 actorId = CurrentUser.idOf(jwt),
                 filter = ProjectTimeFilter(from = from, to = to, authorId = authorId),
-                pageRequest = PageRequest(offset = page.offset, limit = page.limit),
+                pageRequest = page.toPageRequest(),
             )
-        return ResponseEntity.ok(workLog)
+        return ResponseEntity.ok(ProjectWorkLogResponse.from(workLog))
     }
 }
