@@ -40,6 +40,11 @@ management:
     metrics:
       access: read-only
 
+application:
+  shared:
+    openapi:
+      api-id: 99fd72a7-c1e1-4fc5-99a5-a79f4a1e894a
+
 logging:
   level:
     org.springframework.kafka: INFO

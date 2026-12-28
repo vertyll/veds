@@ -54,7 +54,7 @@ internal fun Array<Any>.toReportedTask(assignees: List<TaskUserView>): ReportedT
 /** The order of a work log, in the tasks' and in the project's register. */
 internal val NEWEST_WORK_FIRST =
     Keyset(
-        Keyset.Field(name = "workedOn", expression = "e.workedOn", descending = true),
+        Keyset.Field(name = "workDate", expression = "e.workDate", descending = true),
         Keyset.Field(name = "createdAt", expression = "e.createdAt", descending = true),
         Keyset.Field(name = "id", expression = "e.id"),
     )

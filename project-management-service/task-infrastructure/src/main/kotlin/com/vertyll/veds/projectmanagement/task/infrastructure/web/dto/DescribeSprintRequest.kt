@@ -11,17 +11,17 @@ data class DescribeSprintRequest(
     @field:Size(max = 255, message = "validation.task.sprint.nameTooLong")
     val name: String = "",
     val goal: String? = null,
-    val startsOn: LocalDate? = null,
-    val endsOn: LocalDate? = null,
+    val startDate: LocalDate? = null,
+    val endDate: LocalDate? = null,
 ) {
     @AssertTrue(message = "validation.task.sprint.datesInOrder")
-    fun isInOrder(): Boolean = startsOn == null || endsOn == null || !endsOn.isBefore(startsOn)
+    fun isInOrder(): Boolean = startDate == null || endDate == null || !endDate.isBefore(startDate)
 
     fun toCommand(): DescribeSprintCommand =
         DescribeSprintCommand(
             name = name.trim(),
             goal = goal?.trim()?.takeIf { it.isNotEmpty() },
-            startsOn = startsOn,
-            endsOn = endsOn,
+            startDate = startDate,
+            endDate = endDate,
         )
 }

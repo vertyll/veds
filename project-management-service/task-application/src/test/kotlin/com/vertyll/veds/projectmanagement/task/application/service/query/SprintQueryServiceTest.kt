@@ -39,7 +39,7 @@ internal class SprintQueryServiceTest {
 
     private val projectId = projectRef().also { directory.saveProject(it) }.projectId
     private val reader = membership(projectId).also { directory.saveMembership(it) }.userId
-    private val planned = Sprint.create(projectId, "Sprint 1", goal = null, startsOn = null, endsOn = null)
+    private val planned = Sprint.create(projectId, "Sprint 1", goal = null, startDate = null, endDate = null)
 
     private fun taskIn(
         sprint: Sprint,

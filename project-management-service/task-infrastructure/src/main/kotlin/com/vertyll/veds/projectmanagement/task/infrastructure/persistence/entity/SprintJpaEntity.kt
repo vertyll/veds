@@ -30,9 +30,9 @@ internal class SprintJpaEntity(
     @Column(name = "goal", columnDefinition = "TEXT")
     var goal: String?,
     @Column(name = "starts_on")
-    var startsOn: LocalDate?,
+    var startDate: LocalDate?,
     @Column(name = "ends_on")
-    var endsOn: LocalDate?,
+    var endDate: LocalDate?,
     @Enumerated(EnumType.STRING)
     @Column(name = "state", nullable = false, length = 16)
     var state: SprintState,

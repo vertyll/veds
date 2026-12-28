@@ -23,6 +23,7 @@ import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
 import com.vertyll.veds.sharedpaging.PageRequest
 import org.junit.jupiter.api.Test
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -116,12 +117,18 @@ internal class ProjectReportQueryServiceTest {
     @Test
     fun `the time register sums its days and hides what the reader may not see`() {
         val reports =
-            FakeReports(days = listOf(PersonDay(ada, LocalDate.parse("2026-01-05"), 90), PersonDay(ada, LocalDate.parse("2026-01-06"), 30)))
+            FakeReports(
+                days =
+                    listOf(
+                        PersonDay(ada, LocalDate.parse("2026-01-05"), Duration.ofMinutes(90)),
+                        PersonDay(ada, LocalDate.parse("2026-01-06"), Duration.ofMinutes(30)),
+                    ),
+            )
         val period = ProjectTimeFilter(from = LocalDate.parse("2026-01-05"), to = LocalDate.parse("2026-01-11"))
 
         val workLog = serviceOver(reports).getWorkLog(projectId, member, period, PageRequest(limit = 25))
 
-        assertEquals(120, workLog.totalMinutes)
+        assertEquals(Duration.ofMinutes(120), workLog.totalDuration)
         assertEquals(false, reports.readsHidden)
     }
 }

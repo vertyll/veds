@@ -11,7 +11,7 @@ data class BatchItem(
     val description: String? = null,
 ) {
     companion object {
-        fun sent(recipient: String): BatchItem = BatchItem(recipient, HttpStatus.OK.value())
+        fun sent(recipient: String): BatchItem = BatchItem(recipient, HttpStatus.NO_CONTENT.value())
 
         fun failed(recipient: String): BatchItem = BatchItem(recipient, HttpStatus.BAD_GATEWAY.value(), "mail.delivery.failed")
     }

@@ -41,6 +41,9 @@ management:
       access: read-only
 
 application:
+  shared:
+    openapi:
+      api-id: 1368993e-f23b-414b-b6fe-e0267138db37
   file:
     storage:
       upload-url-validity: 15m

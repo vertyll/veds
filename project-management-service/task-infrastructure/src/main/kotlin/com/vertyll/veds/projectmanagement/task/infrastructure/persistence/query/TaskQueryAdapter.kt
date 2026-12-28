@@ -29,6 +29,7 @@ import jakarta.persistence.EntityManager
 import jakarta.persistence.PersistenceContext
 import jakarta.persistence.TypedQuery
 import org.springframework.stereotype.Component
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -129,14 +130,14 @@ internal class TaskQueryAdapter(
                 epic = (r[12] as UUID?)?.let { epics[it] },
                 sprint = ObjectReference.ofNullable(r[LISTED_SPRINT_ID] as UUID?),
                 storyPoints = r[14] as Int?,
-                estimateMinutes = r[15] as Int?,
+                estimatedDuration = (r[LISTED_ESTIMATED_MINUTES] as Int?)?.let { Duration.ofMinutes(it.toLong()) },
                 dueDate = r[16] as LocalDate?,
                 status = (r[5] as UUID?)?.let { statuses[it] }?.let { TaskStatusView.from(it, language) },
                 categories = categoriesByTask[id].orEmpty(),
                 assignees = assigneesByTask[id].orEmpty(),
                 completedAt = r[17] as Instant?,
                 commentCount = (r[10] as Long).toInt(),
-                workedMinutes = r[6] as Int,
+                workedDuration = Duration.ofMinutes((r[LISTED_WORKED_MINUTES] as Int).toLong()),
                 createdAt = r[7] as Instant,
                 updatedAt = r[8] as Instant,
                 version = r[9] as Long?,
@@ -302,7 +303,7 @@ internal class TaskQueryAdapter(
                     entityManager
                         .createQuery(
                             """
-                            SELECT e.id, e.taskId, e.authorId, e.minutes, e.workedOn, e.description,
+                            SELECT e.id, e.taskId, e.authorId, e.minutes, e.workDate, e.description,
                                    e.createdAt, e.updatedAt, e.version, e.hidden, ${NEWEST_WORK_FIRST.columns}
                             $entries AND ${NEWEST_WORK_FIRST.isBeyond(place)}
                             ORDER BY ${NEWEST_WORK_FIRST.orderFrom(place)}
@@ -320,8 +321,8 @@ internal class TaskQueryAdapter(
                         id = r[WORK_LOG_ID] as UUID,
                         task = ObjectReference(r[WORK_LOG_TASK_ID] as UUID),
                         author = authors.getValue(r[WORK_LOG_AUTHOR_ID] as UUID),
-                        minutes = r[WORK_LOG_MINUTES] as Int,
-                        workedOn = r[WORK_LOG_WORKED_ON] as LocalDate,
+                        duration = Duration.ofMinutes((r[WORK_LOG_MINUTES] as Int).toLong()),
+                        workDate = r[WORK_LOG_WORK_DATE] as LocalDate,
                         description = r[WORK_LOG_DESCRIPTION] as String?,
                         hidden = r[WORK_LOG_HIDDEN] as Boolean,
                         createdAt = r[WORK_LOG_CREATED_AT] as Instant,
@@ -329,7 +330,7 @@ internal class TaskQueryAdapter(
                         version = r[WORK_LOG_VERSION] as Long?,
                     )
                 },
-            totalMinutes = totalMinutes.toInt(),
+            totalDuration = Duration.ofMinutes(totalMinutes),
         )
     }
 
@@ -432,7 +433,9 @@ internal class TaskQueryAdapter(
                 Keyset.Field(name = "createdAt", expression = "t.createdAt"),
                 Keyset.Field(name = "id", expression = "t.id"),
             )
+        private const val LISTED_WORKED_MINUTES = 6
         private const val LISTED_SPRINT_ID = 13
+        private const val LISTED_ESTIMATED_MINUTES = 15
 
         private const val COMMENT_ID = 0
         private const val COMMENT_TASK_ID = 1
@@ -450,7 +453,7 @@ internal class TaskQueryAdapter(
         private const val WORK_LOG_TASK_ID = 1
         private const val WORK_LOG_AUTHOR_ID = 2
         private const val WORK_LOG_MINUTES = 3
-        private const val WORK_LOG_WORKED_ON = 4
+        private const val WORK_LOG_WORK_DATE = 4
         private const val WORK_LOG_DESCRIPTION = 5
         private const val WORK_LOG_CREATED_AT = 6
         private const val WORK_LOG_UPDATED_AT = 7

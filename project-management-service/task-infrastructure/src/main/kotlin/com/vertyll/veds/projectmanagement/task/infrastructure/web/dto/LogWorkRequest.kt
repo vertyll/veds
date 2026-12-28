@@ -2,26 +2,29 @@ package com.vertyll.veds.projectmanagement.task.infrastructure.web.dto
 
 import com.vertyll.veds.projectmanagement.task.application.command.LogWorkCommand
 import com.vertyll.veds.projectmanagement.task.domain.model.WorkLogEntry
-import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.NotNull
-import jakarta.validation.constraints.Positive
 import jakarta.validation.constraints.Size
+import org.hibernate.validator.constraints.time.DurationMax
+import org.hibernate.validator.constraints.time.DurationMin
+import java.time.Duration
 import java.time.LocalDate
 
 data class LogWorkRequest(
-    @field:Positive(message = "validation.task.workLog.minutesPositive")
-    @field:Max(value = WorkLogEntry.MAX_MINUTES_PER_ENTRY.toLong(), message = "validation.task.workLog.minutesTooLarge")
-    val minutes: Int = 0,
-    @field:NotNull(message = "validation.task.workLog.workedOnRequired")
-    val workedOn: LocalDate? = null,
+    @field:NotNull(message = "validation.task.workLog.durationPositive")
+    @field:DurationMin(minutes = 1, message = "validation.task.workLog.durationPositive")
+    @field:DurationMax(minutes = WorkLogEntry.MAX_MINUTES_PER_ENTRY.toLong(), message = "validation.task.workLog.durationTooLarge")
+    @field:WholeMinutes
+    val duration: Duration? = null,
+    @field:NotNull(message = "validation.task.workLog.workDateRequired")
+    val workDate: LocalDate? = null,
     @field:Size(max = 500, message = "validation.task.workLog.descriptionTooLong")
     val description: String? = null,
     val hidden: Boolean = false,
 ) {
     fun toCommand(): LogWorkCommand =
         LogWorkCommand(
-            minutes = minutes,
-            workedOn = requireNotNull(workedOn),
+            minutes = requireNotNull(duration).toMinutes().toInt(),
+            workDate = requireNotNull(workDate),
             description = description?.takeIf { it.isNotBlank() },
             hidden = hidden,
         )

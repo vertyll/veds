@@ -7,6 +7,8 @@ import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
+import org.hibernate.validator.constraints.time.DurationMin
+import java.time.Duration
 import java.time.LocalDate
 
 data class UpdateTaskRequest(
@@ -20,8 +22,9 @@ data class UpdateTaskRequest(
     val sprint: ObjectReference? = null,
     @field:Min(value = 0, message = "validation.task.pointsNegative")
     val storyPoints: Int? = null,
-    @field:Min(value = 0, message = "validation.task.estimateNegative")
-    val estimateMinutes: Int? = null,
+    @field:DurationMin(message = "validation.task.estimateNegative")
+    @field:WholeMinutes
+    val estimatedDuration: Duration? = null,
     val dueDate: LocalDate? = null,
     val status: ObjectReference? = null,
     val categories: Set<ObjectReference> = emptySet(),
@@ -40,7 +43,7 @@ data class UpdateTaskRequest(
                     epicId = epic?.id,
                     sprintId = sprint?.id,
                     storyPoints = storyPoints,
-                    estimateMinutes = estimateMinutes,
+                    estimateMinutes = estimatedDuration?.toMinutes()?.toInt(),
                     dueDate = dueDate,
                 ),
             statusId = status?.id,

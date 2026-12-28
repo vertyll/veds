@@ -51,8 +51,8 @@ class SprintQueryService(
     }
 
     private fun daysOf(sprint: Sprint): List<LocalDate> {
-        val first = sprint.startsOn ?: return emptyList()
-        val planned = sprint.endsOn ?: return emptyList()
+        val first = sprint.startDate ?: return emptyList()
+        val planned = sprint.endDate ?: return emptyList()
         if (sprint.isPlanned) return emptyList()
         // A sprint that ran over its end is drawn until it was completed, or until today.
         val closed = sprint.completedAt?.let { LocalDate.ofInstant(it, clock.zone) } ?: LocalDate.now(clock)

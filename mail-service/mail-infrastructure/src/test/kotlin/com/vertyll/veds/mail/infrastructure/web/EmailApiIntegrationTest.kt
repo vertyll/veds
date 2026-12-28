@@ -77,8 +77,7 @@ internal class EmailApiIntegrationTest(
                     .with(postman())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(send("reader@example.com")),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.success").value(true))
+            ).andExpect(status().isNoContent)
 
         assertEquals(1, mailServer.deliveredTo("reader@example.com").size)
         assertEquals(listOf(EmailStatus.SENT), logs.findByRecipient("reader@example.com").map { it.status })
@@ -118,7 +117,7 @@ internal class EmailApiIntegrationTest(
     }
 
     @Test
-    fun `a refused delivery answers that it failed`() {
+    fun `a refused delivery is an error, and is logged as failed`() {
         mailServer.refused += "bounces@example.com"
 
         mockMvc
@@ -127,8 +126,11 @@ internal class EmailApiIntegrationTest(
                     .with(postman())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(send("bounces@example.com")),
-            ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.success").value(false))
+            ).andExpect(status().isBadGateway)
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.code").value("mail.delivery.failed"))
+
+        assertEquals(listOf(EmailStatus.FAILED), logs.findByRecipient("bounces@example.com").map { it.status })
     }
 
     @Test
@@ -174,7 +176,7 @@ internal class EmailApiIntegrationTest(
                     ),
             ).andExpect(status().isMultiStatus)
             .andExpect(jsonPath("$.items[0].id").value("batch-reader@example.com"))
-            .andExpect(jsonPath("$.items[0].status").value(200))
+            .andExpect(jsonPath("$.items[0].status").value(204))
             .andExpect(jsonPath("$.items[1].status").value(502))
             .andExpect(jsonPath("$.items[1].description").value("mail.delivery.failed"))
     }

@@ -415,7 +415,7 @@ internal class TaskCommandServiceTest {
     @Test
     fun `an epic cannot be placed in a sprint`() {
         val epic = ranked(number = 1, rank = 1, plan = TaskPlan(type = TaskType.EPIC))
-        val sprint = sprints.given(Sprint.create(projectId, "Sprint 1", goal = null, startsOn = null, endsOn = null))
+        val sprint = sprints.given(Sprint.create(projectId, "Sprint 1", goal = null, startDate = null, endDate = null))
 
         val error =
             assertFailsWith<ApiException> {
@@ -438,7 +438,7 @@ internal class TaskCommandServiceTest {
     @Test
     fun `a sprint of another project is refused`() {
         val elsewhere =
-            sprints.given(Sprint.create(Uuid.generateV7().toJavaUuid(), "Sprint 1", goal = null, startsOn = null, endsOn = null))
+            sprints.given(Sprint.create(Uuid.generateV7().toJavaUuid(), "Sprint 1", goal = null, startDate = null, endDate = null))
 
         val error =
             assertFailsWith<ApiException> { service.createTask(createCommand(plan = TaskPlan(sprintId = elsewhere.id)), actor) }

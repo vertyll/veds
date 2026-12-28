@@ -13,13 +13,23 @@ class SharedOpenApiAutoConfigurationTest {
     private fun environment(applicationName: String? = null) =
         MockEnvironment().apply { if (applicationName != null) setProperty("spring.application.name", applicationName) }
 
+    private fun properties() = SharedOpenApiProperties(API_ID)
+
+    @Test
+    fun `says which API it is and who it is for`() {
+        val info = configuration.sharedOpenApi(properties(), environment("iam-service")).info
+
+        assertEquals(mapOf<String, Any>("x-api-id" to API_ID, "x-audience" to "component-internal"), info.extensions)
+        assertNotNull(info.contact)
+    }
+
     /**
      * Left to spring doc's defaults every service publishes a document called `OpenAPI definition`,
      * so no two of them can be told apart in a browser tab or a generated client.
      */
     @Test
     fun `names the document after the service when nothing is configured`() {
-        val api = configuration.sharedOpenApi(SharedOpenApiProperties(), environment("iam-service"))
+        val api = configuration.sharedOpenApi(properties(), environment("iam-service"))
 
         assertEquals("iam-service", api.info.title)
         assertTrue(api.info.description.contains("iam-service"))
@@ -29,7 +39,7 @@ class SharedOpenApiAutoConfigurationTest {
     fun `prefers an explicitly configured title and version`() {
         val api =
             configuration.sharedOpenApi(
-                SharedOpenApiProperties(title = "Identity API", version = "2.1.0", description = "Custom"),
+                SharedOpenApiProperties(API_ID, title = "Identity API", version = "2.1.0", description = "Custom"),
                 environment("iam-service"),
             )
 
@@ -44,7 +54,7 @@ class SharedOpenApiAutoConfigurationTest {
      */
     @Test
     fun `declares a bearer JWT scheme and applies it to the document`() {
-        val api = configuration.sharedOpenApi(SharedOpenApiProperties(), environment("file-service"))
+        val api = configuration.sharedOpenApi(properties(), environment("file-service"))
 
         val scheme = api.components.securitySchemes["bearer-jwt"]
         assertNotNull(scheme)
@@ -55,7 +65,7 @@ class SharedOpenApiAutoConfigurationTest {
 
     @Test
     fun `falls back to a generic name when the application is unnamed`() {
-        val api = configuration.sharedOpenApi(SharedOpenApiProperties(), environment())
+        val api = configuration.sharedOpenApi(properties(), environment())
 
         assertEquals("veds-service", api.info.title)
     }
@@ -65,7 +75,7 @@ class SharedOpenApiAutoConfigurationTest {
         val converters = ModelConverters().apply { addConverter(configuration.modelResolver()) }
 
         assertEquals(
-            setOf("starts_on"),
+            setOf("start_date"),
             converters
                 .read(Described::class.java)
                 .getValue("Described")
@@ -74,6 +84,10 @@ class SharedOpenApiAutoConfigurationTest {
     }
 
     private data class Described(
-        val startsOn: String,
+        val startDate: String,
     )
+
+    private companion object {
+        private const val API_ID = "d0184f38-b98d-11e7-9c56-68f728c1ba70"
+    }
 }

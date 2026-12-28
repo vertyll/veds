@@ -64,7 +64,7 @@ Each service documents its own decisions in its `README.md`; this page covers wh
 | `AuthController.session`                | Answering `401` instead of `204` is indistinguishable from an unreachable session store, and signs the reader out on a blip |
 | `ObjectStoragePort` presigned `PUT`     | A presigned URL is signed over key and content type only, so a size limit written here would not hold                       |
 | `LanguageSeeder` order                  | Registering a catalog before its languages exist writes the keys, drops every value, and never repairs them                 |
-| `LogWorkRequest.workedOn` nullable      | Making it non-null moves the refusal from the catalog key to Jackson's own message                                          |
+| `LogWorkRequest.workDate` nullable      | Making it non-null moves the refusal from the catalog key to Jackson's own message                                          |
 | `EmailTemplate.subject`                 | Moving it to the producer makes a service that only asks for mail write prose about sending it                              |
 
 Anything that is merely *interesting* goes in a README instead.
@@ -128,6 +128,10 @@ creating transaction, guarded by `UNIQUE (project_id, number)`.
 - The paths stand at the root of the API's own host, without a version or an `/api` prefix.
 - Fields, query parameters and the fields a problem document names are in `snake_case`, set once in
   `shared-web-config.yml`; the constants of an enumeration are in `UPPER_SNAKE_CASE`.
+- A date's name says that it is one, `start_date` or `due_date`, and a moment's ends in `_at`. A length of time is a
+  duration of ISO 8601 in whole minutes, `"duration": "PT1H30M"`; the database keeps the minutes.
+- The description of each service's API, at `/api-docs` in the local profile, has an `x-api-id` of its own, set in the
+  service's `application.yml` and never changed, and an `x-audience` of `component-internal`.
 - An identifier is a string in JSON, whatever the database keeps. A path whose identifier is none answers `404`, the
   same identifier in a query or a body `400`.
 - `PUT` takes a whole resource. What a request does to a resource is a resource of its own, a noun, and `PUT` where
@@ -137,7 +141,7 @@ creating transaction, guarded by `UNIQUE (project_id, number)`.
   fail while others succeed, `POST /mail/message-batches`, is the answer `207`, with an `id`, a `status` and a
   `description` for each.
 - A new resource with an address of its own is named in `Location`, relative to the request. An answer without a body is
-  `204`.
+  `204`. What another system refused, such as the mail server a message of `POST /mail/messages`, is a `502`.
 
 ### Collections are paged
 

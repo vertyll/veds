@@ -114,6 +114,10 @@ internal class TaskTranslationCatalogueConfig {
                 pl("Szacowany czas nie może być ujemny.")
                 en("The estimated time cannot be negative.")
             }
+            key("validation.task.durationInMinutes") {
+                pl("Czas podaje się w pełnych minutach.")
+                en("Time is given in whole minutes.")
+            }
             key("validation.task.sprint.nameRequired") {
                 pl("Nazwa sprintu jest wymagana.")
                 en("The name of the sprint is required.")
@@ -150,15 +154,15 @@ internal class TaskTranslationCatalogueConfig {
                 pl("Nazwa zadania może mieć najwyżej 255 znaków.")
                 en("The name of a task may be at most 255 characters.")
             }
-            key("validation.task.workLog.minutesPositive") {
+            key("validation.task.workLog.durationPositive") {
                 pl("Zalogowany czas musi być większy od zera.")
                 en("Logged time must be greater than zero.")
             }
-            key("validation.task.workLog.minutesTooLarge") {
+            key("validation.task.workLog.durationTooLarge") {
                 pl("Pojedynczy wpis nie może przekraczać 24 godzin.")
                 en("A single entry cannot exceed 24 hours.")
             }
-            key("validation.task.workLog.workedOnRequired") {
+            key("validation.task.workLog.workDateRequired") {
                 pl("Data wykonania pracy jest wymagana.")
                 en("The date the work was done is required.")
             }

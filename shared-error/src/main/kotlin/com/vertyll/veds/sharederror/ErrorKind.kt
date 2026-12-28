@@ -30,6 +30,9 @@ enum class ErrorKind {
     /** What was asked for existed, and no longer does. */
     GONE,
 
+    /** A system the service relies on, such as the mail server, failed or refused what it was given. */
+    UPSTREAM_FAILED,
+
     /** The service is set up wrongly; the caller can do nothing about it. */
     MISCONFIGURED,
 }

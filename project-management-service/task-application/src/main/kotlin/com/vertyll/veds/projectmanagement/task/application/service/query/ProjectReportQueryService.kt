@@ -21,6 +21,7 @@ import com.vertyll.veds.projectmanagement.task.domain.repository.ProjectDirector
 import com.vertyll.veds.sharedpaging.PageRequest
 import java.time.Clock
 import java.time.DayOfWeek
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
@@ -49,8 +50,8 @@ class ProjectReportQueryService(
             overdue = open.count { it.dueDate?.isBefore(today) == true },
             totalPoints = tasks.sumOf { it.storyPoints },
             completedPoints = completed.sumOf { it.storyPoints },
-            estimateMinutes = tasks.sumOf { it.estimateMinutes },
-            workedMinutes = all.sumOf { it.workedMinutes },
+            estimatedDuration = Duration.ofMinutes(tasks.sumOf { it.estimateMinutes }.toLong()),
+            workedDuration = Duration.ofMinutes(all.sumOf { it.workedMinutes }.toLong()),
             byStatus = byStatus(projectId, tasks, language),
             byPriority = TaskPriority.entries.associateWith { priority -> open.count { it.priority == priority } },
             byType = (TaskType.entries - TaskType.EPIC).associateWith { type -> tasks.count { it.reference.type == type } },
@@ -74,7 +75,7 @@ class ProjectReportQueryService(
         val days = reports.findTimeByPersonAndDay(projectId, reader, readsHidden, filter)
         return ProjectWorkLog(
             entries = page,
-            totalMinutes = days.sumOf { it.minutes },
+            totalDuration = days.fold(Duration.ZERO) { sum, day -> sum + day.duration },
             days = days,
         )
     }
@@ -139,7 +140,7 @@ class ProjectReportQueryService(
         val current = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         return (WEEKS_SHOWN - 1 downTo 0).map { ago ->
             val week = current.minusWeeks(ago.toLong())
-            WeekFlow(startsOn = week, created = created[week] ?: 0, completed = completed[week] ?: 0)
+            WeekFlow(startDate = week, created = created[week] ?: 0, completed = completed[week] ?: 0)
         }
     }
 

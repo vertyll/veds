@@ -239,7 +239,7 @@ internal class TaskApiIntegrationTest(
                 .perform(
                     post("/tasks/{id}/work-log-entries", taskId)
                         .with(owner())
-                        .json("""{"minutes":30,"worked_on":"2026-01-01","description":"Morning"}"""),
+                        .json("""{"duration":"PT30M","work_date":"2026-01-01","description":"Morning"}"""),
                 ).andExpect(status().is2xxSuccessful)
                 .andReturn()
                 .id()
@@ -247,12 +247,29 @@ internal class TaskApiIntegrationTest(
             .perform(
                 put("/work-log-entries/{id}", entry)
                     .with(owner())
-                    .json("""{"minutes":45,"worked_on":"2026-01-01","hidden":true}"""),
+                    .json("""{"duration":"PT45M","work_date":"2026-01-01","hidden":true}"""),
             ).andExpect(status().isOk)
         mockMvc
             .perform(get("/tasks/{id}/work-log-entries", taskId).with(owner()))
             .andExpect(status().isOk)
         mockMvc.perform(delete("/work-log-entries/{id}", entry).with(owner())).andExpect(status().is2xxSuccessful)
+    }
+
+    @Test
+    fun `logged time is a duration of whole minutes, from one to a day`() {
+        val taskId = createTask().id()
+
+        fun log(duration: String) =
+            mockMvc.perform(
+                post("/tasks/{id}/work-log-entries", taskId).with(owner()).json("""{"duration":"$duration","work_date":"2026-01-01"}"""),
+            )
+
+        listOf("PT0S", "PT90S", "PT24H1M", "90").forEach { log(it).andExpect(status().isBadRequest) }
+        log("PT24H").andExpect(status().is2xxSuccessful)
+        mockMvc
+            .perform(get("/tasks/{id}/work-log-entries", taskId).with(owner()))
+            .andExpect(jsonPath("$.total_duration").value("PT24H"))
+            .andExpect(jsonPath("$.entries.items[0].duration").value("PT24H"))
     }
 
     @Test
@@ -268,8 +285,8 @@ internal class TaskApiIntegrationTest(
 
         fun log(body: String) = mockMvc.perform(post("/tasks/{id}/work-log-entries", taskId).with(owner()).json(body))
 
-        log("""{"minutes":30,"worked_on":"2026-01-01","description":" "}""").andExpect(status().isBadRequest)
-        log("""{"minutes":30,"worked_on":"2026-01-01","description":"Morning"}""").andExpect(status().is2xxSuccessful)
+        log("""{"duration":"PT30M","work_date":"2026-01-01","description":" "}""").andExpect(status().isBadRequest)
+        log("""{"duration":"PT30M","work_date":"2026-01-01","description":"Morning"}""").andExpect(status().is2xxSuccessful)
     }
 
     @Test

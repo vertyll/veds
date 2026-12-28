@@ -3,12 +3,13 @@ package com.vertyll.veds.shared.web.openapi
 import io.swagger.v3.core.jackson.ModelResolver
 import io.swagger.v3.oas.models.Components
 import io.swagger.v3.oas.models.OpenAPI
+import io.swagger.v3.oas.models.info.Contact
 import io.swagger.v3.oas.models.info.Info
 import io.swagger.v3.oas.models.security.SecurityRequirement
 import io.swagger.v3.oas.models.security.SecurityScheme
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -28,6 +29,7 @@ import tools.jackson.databind.json.JsonMapper
  */
 @Configuration
 @ConditionalOnClass(OpenAPI::class)
+@ConditionalOnBooleanProperty("springdoc.api-docs.enabled")
 @EnableConfigurationProperties(SharedOpenApiProperties::class)
 internal class SharedOpenApiAutoConfiguration {
     /**
@@ -47,6 +49,8 @@ internal class SharedOpenApiAutoConfiguration {
                 Info()
                     .title(name)
                     .version(properties.version)
+                    .contact(Contact().name("Vertyll").url("https://github.com/vertyll/veds"))
+                    .extensions(mapOf("x-api-id" to properties.apiId, "x-audience" to ONLY_THIS_PRODUCT))
                     .description(
                         properties.description
                             ?: "REST API of $name. Endpoints require a Keycloak-issued bearer token unless stated otherwise.",
@@ -64,7 +68,6 @@ internal class SharedOpenApiAutoConfiguration {
 
     /** Names the fields in the description as the API writes them; springdoc reads the models with a mapper of its own. */
     @Bean
-    @ConditionalOnProperty("springdoc.api-docs.enabled")
     @ConditionalOnClass(ModelResolver::class)
     @ConditionalOnMissingBean
     fun modelResolver(): ModelResolver =
@@ -77,6 +80,7 @@ internal class SharedOpenApiAutoConfiguration {
 
     private companion object {
         private const val BEARER_SCHEME = "bearer-jwt"
+        private const val ONLY_THIS_PRODUCT = "component-internal"
         private const val FALLBACK_NAME = "veds-service"
     }
 }

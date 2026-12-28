@@ -65,7 +65,7 @@ internal class WorkLogCommandServiceTest {
         assertEquals(existingTask.id, stored.taskId)
         assertEquals(author.id, stored.authorId)
         assertEquals(90, stored.minutes)
-        assertEquals(day, stored.workedOn)
+        assertEquals(day, stored.workDate)
         assertEquals("Pair session", stored.description)
     }
 

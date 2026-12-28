@@ -44,7 +44,7 @@ class WorkLogCommandService(
                     taskId = taskId,
                     authorId = actor.id,
                     minutes = command.minutes,
-                    workedOn = command.workedOn,
+                    workDate = command.workDate,
                     description = command.description,
                     hidden = command.hidden && project.hiddenWorkLogEnabled,
                 ),
@@ -70,7 +70,7 @@ class WorkLogCommandService(
                 entry.editedBy(
                     editorId = actor.id,
                     newMinutes = command.minutes,
-                    newWorkedOn = command.workedOn,
+                    newWorkDate = command.workDate,
                     newDescription = command.description,
                     newHidden = command.hidden && project.hiddenWorkLogEnabled,
                 ),

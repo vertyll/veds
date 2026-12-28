@@ -15,8 +15,8 @@ data class Sprint(
     val projectId: UUID,
     val name: String,
     val goal: String? = null,
-    val startsOn: LocalDate? = null,
-    val endsOn: LocalDate? = null,
+    val startDate: LocalDate? = null,
+    val endDate: LocalDate? = null,
     val state: SprintState = SprintState.PLANNED,
     val committedPoints: Int? = null,
     val outcome: SprintOutcome? = null,
@@ -36,22 +36,22 @@ data class Sprint(
 
     init {
         require(name.isNotBlank()) { "sprint name must not be blank" }
-        require(startsOn == null || endsOn == null || !endsOn.isBefore(startsOn)) { "a sprint must not end before it starts" }
-        require(state == SprintState.PLANNED || (startsOn != null && endsOn != null)) { "a started sprint has its dates" }
+        require(startDate == null || endDate == null || !endDate.isBefore(startDate)) { "a sprint must not end before it starts" }
+        require(state == SprintState.PLANNED || (startDate != null && endDate != null)) { "a started sprint has its dates" }
         require(isCompleted == (outcome != null)) { "a sprint has an outcome once it is completed" }
     }
 
     fun describe(
         newName: String,
         newGoal: String?,
-        newStartsOn: LocalDate?,
-        newEndsOn: LocalDate?,
+        newStartDate: LocalDate?,
+        newEndDate: LocalDate?,
     ): Sprint =
         copy(
             name = newName,
             goal = newGoal,
-            startsOn = newStartsOn,
-            endsOn = newEndsOn,
+            startDate = newStartDate,
+            endDate = newEndDate,
             updatedAt = Instant.now(),
         )
 
@@ -63,8 +63,8 @@ data class Sprint(
         check(isPlanned) { "only a planned sprint can be started" }
         return copy(
             state = SprintState.ACTIVE,
-            startsOn = from,
-            endsOn = until,
+            startDate = from,
+            endDate = until,
             committedPoints = points,
             updatedAt = Instant.now(),
         )
@@ -81,8 +81,8 @@ data class Sprint(
             projectId: UUID,
             name: String,
             goal: String?,
-            startsOn: LocalDate?,
-            endsOn: LocalDate?,
-        ): Sprint = Sprint(projectId = projectId, name = name, goal = goal, startsOn = startsOn, endsOn = endsOn)
+            startDate: LocalDate?,
+            endDate: LocalDate?,
+        ): Sprint = Sprint(projectId = projectId, name = name, goal = goal, startDate = startDate, endDate = endDate)
     }
 }

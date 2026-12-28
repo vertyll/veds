@@ -14,6 +14,7 @@ import jakarta.persistence.EntityManager
 import jakarta.persistence.PersistenceContext
 import jakarta.persistence.TypedQuery
 import org.springframework.stereotype.Component
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -67,7 +68,7 @@ internal class ReportQueryAdapter(
                         .createQuery(
                             """
                             SELECT t.id, t.number, t.name, t.type, t.completedAt, e.id, e.authorId, e.minutes,
-                                   e.workedOn, e.description, e.hidden, e.createdAt, e.updatedAt, e.version,
+                                   e.workDate, e.description, e.hidden, e.createdAt, e.updatedAt, e.version,
                                    ${NEWEST_WORK_FIRST.columns}
                             $entries AND ${NEWEST_WORK_FIRST.isBeyond(place)}
                             ORDER BY ${NEWEST_WORK_FIRST.orderFrom(place)}
@@ -86,8 +87,8 @@ internal class ReportQueryAdapter(
                         id = r[ENTRY_ID] as UUID,
                         task = ObjectReference(r[0] as UUID),
                         author = authors.getValue(r[ENTRY_AUTHOR_ID] as UUID),
-                        minutes = r[ENTRY_MINUTES] as Int,
-                        workedOn = r[ENTRY_WORKED_ON] as LocalDate,
+                        duration = Duration.ofMinutes((r[ENTRY_MINUTES] as Int).toLong()),
+                        workDate = r[ENTRY_WORK_DATE] as LocalDate,
                         description = r[ENTRY_DESCRIPTION] as String?,
                         hidden = r[ENTRY_HIDDEN] as Boolean,
                         createdAt = r[ENTRY_CREATED_AT] as Instant,
@@ -108,10 +109,10 @@ internal class ReportQueryAdapter(
             entityManager
                 .createQuery(
                     """
-                    SELECT e.authorId, e.workedOn, SUM(e.minutes)
+                    SELECT e.authorId, e.workDate, SUM(e.minutes)
                     ${entriesIn(readsHidden, filter)}
-                    GROUP BY e.authorId, e.workedOn
-                    ORDER BY e.workedOn
+                    GROUP BY e.authorId, e.workDate
+                    ORDER BY e.workDate
                     """.trimIndent(),
                     Array<Any>::class.java,
                 ).bind(projectId, reader, filter)
@@ -121,8 +122,8 @@ internal class ReportQueryAdapter(
         return rows.map { r ->
             PersonDay(
                 author = authors.getValue(r[0] as UUID),
-                workedOn = r[1] as LocalDate,
-                minutes = (r[2] as Long).toInt(),
+                workDate = r[1] as LocalDate,
+                duration = Duration.ofMinutes(r[2] as Long),
             )
         }
     }
@@ -134,7 +135,7 @@ internal class ReportQueryAdapter(
         // Constant text alone: every value a caller gives is bound in bind().
         buildString {
             append("FROM WorkLogEntryJpaEntity e JOIN TaskJpaEntity t ON t.id = e.taskId ")
-            append("WHERE t.projectId = :projectId AND e.workedOn BETWEEN :from AND :to AND $READABLE_TASK")
+            append("WHERE t.projectId = :projectId AND e.workDate BETWEEN :from AND :to AND $READABLE_TASK")
             if (!readsHidden) append(" AND (e.hidden = FALSE OR e.authorId = :readerId)")
             if (filter.authorId != null) append(" AND e.authorId = :authorId")
         }
@@ -156,7 +157,7 @@ internal class ReportQueryAdapter(
         private const val ENTRY_ID = 5
         private const val ENTRY_AUTHOR_ID = 6
         private const val ENTRY_MINUTES = 7
-        private const val ENTRY_WORKED_ON = 8
+        private const val ENTRY_WORK_DATE = 8
         private const val ENTRY_DESCRIPTION = 9
         private const val ENTRY_HIDDEN = 10
         private const val ENTRY_CREATED_AT = 11

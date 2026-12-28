@@ -7,12 +7,12 @@ import java.time.LocalDate
 
 data class StartSprintRequest(
     @field:NotNull(message = "validation.task.sprint.datesRequired")
-    val startsOn: LocalDate? = null,
+    val startDate: LocalDate? = null,
     @field:NotNull(message = "validation.task.sprint.datesRequired")
-    val endsOn: LocalDate? = null,
+    val endDate: LocalDate? = null,
 ) {
     @AssertTrue(message = "validation.task.sprint.datesInOrder")
-    fun isInOrder(): Boolean = startsOn == null || endsOn == null || !endsOn.isBefore(startsOn)
+    fun isInOrder(): Boolean = startDate == null || endDate == null || !endDate.isBefore(startDate)
 
-    fun toCommand(): StartSprintCommand = StartSprintCommand(startsOn = requireNotNull(startsOn), endsOn = requireNotNull(endsOn))
+    fun toCommand(): StartSprintCommand = StartSprintCommand(startDate = requireNotNull(startDate), endDate = requireNotNull(endDate))
 }

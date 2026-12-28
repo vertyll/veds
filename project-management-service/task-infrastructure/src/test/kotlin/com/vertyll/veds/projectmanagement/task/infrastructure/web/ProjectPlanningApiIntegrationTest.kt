@@ -83,7 +83,7 @@ internal class ProjectPlanningApiIntegrationTest(
 
         mockMvc
             .perform(
-                put("/sprints/{id}/start", sprint).asOwner().json("""{"starts_on":"$today","ends_on":"${today.plusDays(13)}"}"""),
+                put("/sprints/{id}/start", sprint).asOwner().json("""{"start_date":"$today","end_date":"${today.plusDays(13)}"}"""),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.committed_points").value(8))
         mockMvc
@@ -114,7 +114,7 @@ internal class ProjectPlanningApiIntegrationTest(
             .perform(
                 post("/projects/{projectId}/sprints", projectId)
                     .asOwner()
-                    .json("""{"name":"Backwards","starts_on":"2026-02-01","ends_on":"2026-01-01"}"""),
+                    .json("""{"name":"Backwards","start_date":"2026-02-01","end_date":"2026-01-01"}"""),
             ).andExpect(status().isBadRequest)
     }
 
@@ -154,19 +154,20 @@ internal class ProjectPlanningApiIntegrationTest(
         val task =
             aTask(
                 """
-                {"name":"Work","epic":{"id":"$epic"},"story_points":2,"estimate_minutes":120,
+                {"name":"Work","epic":{"id":"$epic"},"story_points":2,"estimated_duration":"PT2H",
                  "status":{"id":"$todo"},"assignees":[{"id":"$ownerId"}]}
                 """.trimIndent(),
             )
         mockMvc
-            .perform(post("/tasks/{id}/work-log-entries", task).asOwner().json("""{"minutes":90,"worked_on":"2026-01-05"}"""))
+            .perform(post("/tasks/{id}/work-log-entries", task).asOwner().json("""{"duration":"PT1H30M","work_date":"2026-01-05"}"""))
             .andExpect(status().isCreated)
 
         mockMvc
             .perform(get("/projects/{projectId}/summary", projectId).asOwner())
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.total").value(1))
-            .andExpect(jsonPath("$.worked_minutes").value(90))
+            .andExpect(jsonPath("$.worked_duration").value("PT1H30M"))
+            .andExpect(jsonPath("$.estimated_duration").value("PT2H"))
             .andExpect(jsonPath("$.epics[0].points").value(2))
             .andExpect(jsonPath("$.by_assignee[0].user.display_name").value("Ada Lovelace"))
         mockMvc
@@ -177,7 +178,7 @@ internal class ProjectPlanningApiIntegrationTest(
                     .param("to", "2026-01-31")
                     .param("author_id", ownerId.toString()),
             ).andExpect(status().isOk)
-            .andExpect(jsonPath("$.total_minutes").value(90))
+            .andExpect(jsonPath("$.total_duration").value("PT1H30M"))
             .andExpect(jsonPath("$.entries.items[0].task.name").value("Work"))
         mockMvc
             .perform(get("/tasks/assigned-to-me").asOwner())

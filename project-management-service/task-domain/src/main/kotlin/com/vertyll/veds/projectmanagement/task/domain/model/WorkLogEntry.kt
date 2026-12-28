@@ -14,7 +14,7 @@ data class WorkLogEntry(
     val taskId: UUID,
     val authorId: UUID,
     val minutes: Int,
-    val workedOn: LocalDate,
+    val workDate: LocalDate,
     val description: String? = null,
     val hidden: Boolean = false,
     val createdAt: Instant = Instant.now(),
@@ -30,14 +30,14 @@ data class WorkLogEntry(
     fun editedBy(
         editorId: UUID,
         newMinutes: Int,
-        newWorkedOn: LocalDate,
+        newWorkDate: LocalDate,
         newDescription: String?,
         newHidden: Boolean,
     ): WorkLogEntry {
         check(editorId == authorId) { "only the author may edit a work log entry" }
         return copy(
             minutes = newMinutes,
-            workedOn = newWorkedOn,
+            workDate = newWorkDate,
             description = newDescription,
             hidden = newHidden,
             updatedAt = Instant.now(),
@@ -53,7 +53,7 @@ data class WorkLogEntry(
             taskId: UUID,
             authorId: UUID,
             minutes: Int,
-            workedOn: LocalDate,
+            workDate: LocalDate,
             description: String? = null,
             hidden: Boolean = false,
         ): WorkLogEntry =
@@ -61,7 +61,7 @@ data class WorkLogEntry(
                 taskId = taskId,
                 authorId = authorId,
                 minutes = minutes,
-                workedOn = workedOn,
+                workDate = workDate,
                 description = description,
                 hidden = hidden,
             )

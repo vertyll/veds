@@ -3,6 +3,7 @@ package com.vertyll.veds.projectmanagement.task.application.dto
 import com.vertyll.veds.projectmanagement.task.domain.model.Task
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -18,9 +19,9 @@ data class TaskResponse(
     val epic: ObjectReference?,
     val sprint: ObjectReference?,
     val storyPoints: Int?,
-    val estimateMinutes: Int?,
+    val estimatedDuration: Duration?,
     val dueDate: LocalDate?,
-    val workedMinutes: Int,
+    val workedDuration: Duration,
     val status: ObjectReference?,
     val completedAt: Instant?,
     val categories: List<ObjectReference>,
@@ -46,9 +47,9 @@ data class TaskResponse(
                 epic = ObjectReference.ofNullable(task.plan.epicId),
                 sprint = ObjectReference.ofNullable(task.plan.sprintId),
                 storyPoints = task.plan.storyPoints,
-                estimateMinutes = task.plan.estimateMinutes,
+                estimatedDuration = task.plan.estimateMinutes?.let { Duration.ofMinutes(it.toLong()) },
                 dueDate = task.plan.dueDate,
-                workedMinutes = task.workedMinutes,
+                workedDuration = Duration.ofMinutes(task.workedMinutes.toLong()),
                 status = ObjectReference.ofNullable(task.statusId),
                 completedAt = task.completedAt,
                 categories = task.categoryIds.map(::ObjectReference),

@@ -5,6 +5,6 @@ import java.time.LocalDate
 data class DescribeSprintCommand(
     val name: String,
     val goal: String?,
-    val startsOn: LocalDate?,
-    val endsOn: LocalDate?,
+    val startDate: LocalDate?,
+    val endDate: LocalDate?,
 )

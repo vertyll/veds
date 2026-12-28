@@ -35,8 +35,8 @@ class SprintCommandService(
                 projectId = projectId,
                 name = command.name,
                 goal = command.goal,
-                startsOn = command.startsOn,
-                endsOn = command.endsOn,
+                startDate = command.startDate,
+                endDate = command.endDate,
             )
         return SprintResponse.from(sprintRepository.save(sprint))
     }
@@ -50,11 +50,11 @@ class SprintCommandService(
         val sprint = managed(sprintId, actorId)
         VersionGuard.requireMatch(currentVersion = sprint.version, expectedVersion = version) { ApiException(TaskError.VERSION_MISMATCH) }
         // A sprint that was started keeps the dates it has unless the change names others.
-        val startsOn = command.startsOn ?: sprint.startsOn.takeUnless { sprint.isPlanned }
-        val endsOn = command.endsOn ?: sprint.endsOn.takeUnless { sprint.isPlanned }
-        if (startsOn != null && endsOn?.isBefore(startsOn) == true) throw refusal(TaskError.SPRINT_DATES_OUT_OF_ORDER, sprintId)
+        val startDate = command.startDate ?: sprint.startDate.takeUnless { sprint.isPlanned }
+        val endDate = command.endDate ?: sprint.endDate.takeUnless { sprint.isPlanned }
+        if (startDate != null && endDate?.isBefore(startDate) == true) throw refusal(TaskError.SPRINT_DATES_OUT_OF_ORDER, sprintId)
 
-        val described = sprint.describe(newName = command.name, newGoal = command.goal, newStartsOn = startsOn, newEndsOn = endsOn)
+        val described = sprint.describe(newName = command.name, newGoal = command.goal, newStartDate = startDate, newEndDate = endDate)
         return SprintResponse.from(sprintRepository.save(described))
     }
 
@@ -70,7 +70,7 @@ class SprintCommandService(
         }
 
         val points = SprintOutcome.of(tasksIn(sprintId)).totalPoints
-        return SprintResponse.from(sprintRepository.save(sprint.start(from = command.startsOn, until = command.endsOn, points = points)))
+        return SprintResponse.from(sprintRepository.save(sprint.start(from = command.startDate, until = command.endDate, points = points)))
     }
 
     override fun completeSprint(

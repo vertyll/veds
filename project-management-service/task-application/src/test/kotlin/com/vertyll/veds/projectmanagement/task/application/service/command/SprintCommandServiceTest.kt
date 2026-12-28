@@ -40,10 +40,10 @@ internal class SprintCommandServiceTest {
 
     private val projectId = projectRef().also { directory.saveProject(it) }.projectId
     private val manager = membership(projectId, roleCode = "MANAGER").also { directory.saveMembership(it) }.userId
-    private val dates = StartSprintCommand(startsOn = LocalDate.parse("2026-01-05"), endsOn = LocalDate.parse("2026-01-16"))
+    private val dates = StartSprintCommand(startDate = LocalDate.parse("2026-01-05"), endDate = LocalDate.parse("2026-01-16"))
 
     private fun planned(name: String = "Sprint 1") =
-        service.createSprint(projectId, DescribeSprintCommand(name, goal = null, startsOn = null, endsOn = null), manager)
+        service.createSprint(projectId, DescribeSprintCommand(name, goal = null, startDate = null, endDate = null), manager)
 
     private fun taskIn(
         sprintId: UUID,
@@ -144,17 +144,17 @@ internal class SprintCommandServiceTest {
         service.startSprint(sprint.id, dates, manager)
 
         val renamed =
-            service.updateSprint(sprint.id, DescribeSprintCommand("Launch", goal = "Ship", startsOn = null, endsOn = null), manager)
+            service.updateSprint(sprint.id, DescribeSprintCommand("Launch", goal = "Ship", startDate = null, endDate = null), manager)
 
         assertEquals("Launch", renamed.name)
-        assertEquals(dates.endsOn, renamed.endsOn)
+        assertEquals(dates.endDate, renamed.endDate)
     }
 
     @Test
     fun `a running sprint does not get a start after the end it keeps`() {
         val sprint = planned()
         service.startSprint(sprint.id, dates, manager)
-        val late = DescribeSprintCommand("Sprint 1", goal = null, startsOn = dates.endsOn.plusDays(1), endsOn = null)
+        val late = DescribeSprintCommand("Sprint 1", goal = null, startDate = dates.endDate.plusDays(1), endDate = null)
 
         val error = assertFailsWith<ApiException> { service.updateSprint(sprint.id, late, manager) }
 

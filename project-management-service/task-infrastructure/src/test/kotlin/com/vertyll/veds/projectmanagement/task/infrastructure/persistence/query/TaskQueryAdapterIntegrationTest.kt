@@ -32,6 +32,7 @@ import com.vertyll.veds.sharedpaging.PageResult
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.transaction.annotation.Transactional
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -183,7 +184,7 @@ internal class TaskQueryAdapterIntegrationTest(
             taskId = taskId,
             authorId = authorId,
             minutes = minutes,
-            workedOn = LocalDate.parse("2026-01-01"),
+            workDate = LocalDate.parse("2026-01-01"),
             hidden = hidden,
         ),
     )
@@ -258,11 +259,11 @@ internal class TaskQueryAdapterIntegrationTest(
             )
 
         assertEquals(2, page.entries.totalElements)
-        assertEquals(75, page.totalMinutes)
+        assertEquals(Duration.ofMinutes(75), page.totalDuration)
         assertEquals(
-            setOf(30, 45),
+            setOf(30L, 45L),
             page.entries.content
-                .map { it.minutes }
+                .map { it.duration.toMinutes() }
                 .toSet(),
         )
     }
@@ -284,7 +285,7 @@ internal class TaskQueryAdapterIntegrationTest(
             )
 
         assertEquals(1, page.entries.totalElements)
-        assertEquals(60, page.totalMinutes)
+        assertEquals(Duration.ofMinutes(60), page.totalDuration)
         assertEquals(
             true,
             page.entries.content
@@ -329,7 +330,7 @@ internal class TaskQueryAdapterIntegrationTest(
 
     @Test
     fun `tasks are found by epic, type, sprint and completion, in their order`() {
-        val sprint = sprints.save(Sprint.create(projectId, "Sprint 1", goal = null, startsOn = null, endsOn = null)).id
+        val sprint = sprints.save(Sprint.create(projectId, "Sprint 1", goal = null, startDate = null, endDate = null)).id
         val epic = planned(1, "Epic") { type = TaskType.EPIC }
         planned(3, "Later") { epicId = epic }
         planned(2, "Sooner") {
@@ -461,7 +462,7 @@ internal class TaskQueryAdapterIntegrationTest(
                 taskQueries.findWorkLog(taskId, author, readsHidden = true, visibility = WorkLogVisibility.ALL, pageRequest = it).entries
             }
 
-        assertEquals(setOf(1, 2, 3, 4, 5), there.map { it.minutes }.toSet())
+        assertEquals(setOf(1L, 2L, 3L, 4L, 5L), there.map { it.duration.toMinutes() }.toSet())
         assertEquals(5, there.size)
         assertEquals(there, back)
     }

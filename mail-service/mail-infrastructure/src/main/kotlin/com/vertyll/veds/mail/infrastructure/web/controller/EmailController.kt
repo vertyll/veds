@@ -1,7 +1,6 @@
 package com.vertyll.veds.mail.infrastructure.web.controller
 
 import com.vertyll.veds.mail.application.dto.EmailLogResponse
-import com.vertyll.veds.mail.application.dto.SendEmailResponse
 import com.vertyll.veds.mail.application.port.inbound.EmailBatchUseCase
 import com.vertyll.veds.mail.application.port.inbound.EmailUseCase
 import com.vertyll.veds.mail.domain.error.MailError
@@ -44,12 +43,12 @@ internal class EmailController(
     fun sendEmail(
         @Valid @RequestBody
         request: SendEmailRequest,
-    ): ResponseEntity<SendEmailResponse> {
+    ): ResponseEntity<Void> {
         val template =
             EmailTemplate.fromTemplateName(request.templateName)
                 ?: throw ApiException(MailError.TEMPLATE_UNKNOWN, mapOf("templateName" to request.templateName))
 
-        val success =
+        val sent =
             emailService.sendEmail(
                 to = request.to,
                 template = template,
@@ -57,7 +56,9 @@ internal class EmailController(
                 replyTo = request.replyTo,
             )
 
-        return ResponseEntity.ok(SendEmailResponse(success))
+        if (!sent) throw ApiException(MailError.DELIVERY_FAILED)
+
+        return ResponseEntity.noContent().build()
     }
 
     @PostMapping("/message-batches")

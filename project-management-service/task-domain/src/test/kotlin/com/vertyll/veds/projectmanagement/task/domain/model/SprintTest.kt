@@ -11,7 +11,7 @@ import kotlin.uuid.Uuid
 import kotlin.uuid.toJavaUuid
 
 internal class SprintTest {
-    private val planned = Sprint.create(Uuid.generateV7().toJavaUuid(), "Sprint 1", goal = null, startsOn = null, endsOn = null)
+    private val planned = Sprint.create(Uuid.generateV7().toJavaUuid(), "Sprint 1", goal = null, startDate = null, endDate = null)
     private val monday = LocalDate.parse("2026-01-05")
     private val outcome = SprintOutcome(totalTasks = 1, completedTasks = 1, totalPoints = 2, completedPoints = 2)
 

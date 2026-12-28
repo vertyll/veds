@@ -30,7 +30,7 @@ internal class WorkLogEntryJpaEntity(
     @Column(name = "minutes", nullable = false)
     var minutes: Int,
     @Column(name = "worked_on", nullable = false)
-    var workedOn: LocalDate,
+    var workDate: LocalDate,
     @Column(name = "description", columnDefinition = "TEXT")
     var description: String? = null,
     @Column(name = "hidden", nullable = false)

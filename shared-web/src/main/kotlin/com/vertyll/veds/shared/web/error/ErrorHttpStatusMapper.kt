@@ -20,6 +20,7 @@ object ErrorHttpStatusMapper {
             ErrorKind.INVALID -> HttpStatus.BAD_REQUEST
             ErrorKind.PRECONDITION_FAILED -> HttpStatus.PRECONDITION_FAILED
             ErrorKind.GONE -> HttpStatus.GONE
+            ErrorKind.UPSTREAM_FAILED -> HttpStatus.BAD_GATEWAY
             ErrorKind.MISCONFIGURED -> HttpStatus.INTERNAL_SERVER_ERROR
         }
 }

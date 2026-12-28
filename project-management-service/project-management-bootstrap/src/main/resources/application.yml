@@ -41,6 +41,9 @@ management:
       access: read-only
 
 application:
+  shared:
+    openapi:
+      api-id: 972d353b-def7-45d0-ae07-8e4ca7ee30b7
   translation:
     supported-languages: ${SUPPORTED_LANGUAGES:pl,en}
 

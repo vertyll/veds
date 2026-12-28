@@ -18,6 +18,7 @@ class ErrorHttpStatusMapperTest {
                 ErrorKind.INVALID to HttpStatus.BAD_REQUEST,
                 ErrorKind.PRECONDITION_FAILED to HttpStatus.PRECONDITION_FAILED,
                 ErrorKind.GONE to HttpStatus.GONE,
+                ErrorKind.UPSTREAM_FAILED to HttpStatus.BAD_GATEWAY,
                 ErrorKind.MISCONFIGURED to HttpStatus.INTERNAL_SERVER_ERROR,
             )
 
