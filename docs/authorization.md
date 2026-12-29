@@ -70,7 +70,8 @@ A module may name the roles it ships with and what they start out granting. The
 grant applies only where iam-service has no such role yet; a role that already
 exists gains only permissions the registry has never seen. So a module shipped
 later reaches the roles it belongs to, while an administrator's edits survive
-every redeploy.
+every redeploy. A stock role starts without a description, since the description
+of a project role is an administrator's own text, not a translation.
 
 ## `unrestricted`
 

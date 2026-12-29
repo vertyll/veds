@@ -16,7 +16,7 @@ data class TaskComment(
     val attachmentIds: Set<UUID> = emptySet(),
     val visibility: CommentVisibility,
     val createdAt: Instant = Instant.now(),
-    val updatedAt: Instant = Instant.now(),
+    val updatedAt: Instant = createdAt,
     val version: Long? = null,
 ) {
     init {

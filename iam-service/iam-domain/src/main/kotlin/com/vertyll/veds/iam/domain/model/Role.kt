@@ -10,7 +10,7 @@ data class Role(
     val unrestricted: Boolean = false,
     val scope: RoleScope = RoleScope.GLOBAL,
     val createdAt: Instant = Instant.now(),
-    val updatedAt: Instant = Instant.now(),
+    val updatedAt: Instant = createdAt,
     val version: Long? = null,
 ) {
     val storedId: Long

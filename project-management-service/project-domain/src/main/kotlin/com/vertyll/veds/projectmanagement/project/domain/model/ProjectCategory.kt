@@ -15,7 +15,7 @@ data class ProjectCategory(
     val isActive: Boolean = true,
     val translations: Set<Translation> = emptySet(),
     val createdAt: Instant = Instant.now(),
-    val updatedAt: Instant = Instant.now(),
+    val updatedAt: Instant = createdAt,
     val version: Long? = null,
 ) {
     init {

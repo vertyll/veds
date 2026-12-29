@@ -14,7 +14,7 @@ data class User(
     val phoneNumber: String? = null,
     val address: String? = null,
     val createdAt: Instant = Instant.now(),
-    val updatedAt: Instant = Instant.now(),
+    val updatedAt: Instant = createdAt,
     val version: Long? = null,
 ) {
     init {

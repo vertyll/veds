@@ -18,7 +18,7 @@ data class WorkLogEntry(
     val description: String? = null,
     val hidden: Boolean = false,
     val createdAt: Instant = Instant.now(),
-    val updatedAt: Instant = Instant.now(),
+    val updatedAt: Instant = createdAt,
     val version: Long? = null,
 ) {
     init {

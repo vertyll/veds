@@ -22,7 +22,7 @@ data class Sprint(
     val outcome: SprintOutcome? = null,
     val completedAt: Instant? = null,
     val createdAt: Instant = Instant.now(),
-    val updatedAt: Instant = Instant.now(),
+    val updatedAt: Instant = createdAt,
     val version: Long? = null,
 ) {
     val isPlanned: Boolean

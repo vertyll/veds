@@ -12,7 +12,7 @@ data class Template(
     val payload: String,
     val status: TemplateStatus = TemplateStatus.CREATED,
     val createdAt: Instant = Instant.now(),
-    val updatedAt: Instant = Instant.now(),
+    val updatedAt: Instant = createdAt,
 ) {
     fun markProcessed(): Template = copy(status = TemplateStatus.PROCESSED, updatedAt = Instant.now())
 }

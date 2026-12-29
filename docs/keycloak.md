@@ -23,6 +23,7 @@ Keycloak is the identity provider (IdP) for the application. It handles:
 | Realm roles                  | `USER`, `ADMIN`                | Mapped to Spring Security `ROLE_USER`, `ROLE_ADMIN`                                                |
 | Client                       | `veds-api-gateway`             | Confidential client used by the Gateway BFF; standard token exchange enabled                       |
 | Client                       | `veds-service-account`         | Service account for IAM backend admin operations                                                   |
+| Client scope                 | `kc-admin-api`                 | On `veds-service-account`: without it Keycloak refuses its token at the Admin API                  |
 | Clients                      | `veds-<name>-service`          | One per service behind the gateway: the audience of a token exchanged for it; no flow of their own |
 | Client scopes (optional)     | `veds-<name>-service-audience` | On the gateway client; each adds one service to the `aud` of an exchanged token                    |
 | Protocol mapper (predefined) | `roles mapper`                 | Puts realm roles into `realm_access.roles` claim in access token                                   |

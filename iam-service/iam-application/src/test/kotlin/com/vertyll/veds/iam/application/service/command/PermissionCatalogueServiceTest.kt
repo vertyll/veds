@@ -111,6 +111,7 @@ internal class PermissionCatalogueServiceTest {
 
         assertEquals(RoleScope.PROJECT, manager?.scope)
         assertEquals(setOf("TASKS_VIEW", "TASKS_MANAGE"), manager!!.permissions)
+        assertNull(manager.description)
     }
 
     @Test

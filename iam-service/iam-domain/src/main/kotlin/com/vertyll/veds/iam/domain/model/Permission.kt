@@ -9,7 +9,7 @@ data class Permission(
     val scope: RoleScope = RoleScope.PROJECT,
     val description: String? = null,
     val createdAt: Instant = Instant.now(),
-    val updatedAt: Instant = Instant.now(),
+    val updatedAt: Instant = createdAt,
     val version: Long? = null,
 ) {
     companion object {

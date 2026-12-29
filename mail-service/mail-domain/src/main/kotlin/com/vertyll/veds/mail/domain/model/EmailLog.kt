@@ -12,7 +12,7 @@ data class EmailLog(
     val status: EmailStatus = EmailStatus.PENDING,
     val errorMessage: String? = null,
     val createdAt: Instant = Instant.now(),
-    val updatedAt: Instant = Instant.now(),
+    val updatedAt: Instant = createdAt,
     val sentAt: Instant? = null,
 ) {
     fun markAsSent(): EmailLog =

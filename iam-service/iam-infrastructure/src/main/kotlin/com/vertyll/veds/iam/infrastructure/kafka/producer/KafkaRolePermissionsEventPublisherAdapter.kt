@@ -42,7 +42,7 @@ internal class KafkaRolePermissionsEventPublisherAdapter(
             RolePermissionsChangedEvent
                 .newBuilder()
                 .setRole(role.name)
-                .setGeneration(checkNotNull(role.id) { "an event is published about what is already stored" })
+                .setGeneration(checkNotNull(role.id) { ALREADY_STORED })
                 .setScope(role.scope.toEventScope())
                 .setRemoved(removed)
                 .setUnrestricted(role.unrestricted)
@@ -58,7 +58,7 @@ internal class KafkaRolePermissionsEventPublisherAdapter(
         logger.info("Saved role permissions for {} to outbox ({} permissions)", role.name, role.permissions.size)
     }
 
-    private fun storedVersionOf(role: Role): Long = checkNotNull(role.version) { "an event is published about what is already stored" }
+    private fun storedVersionOf(role: Role): Long = checkNotNull(role.version) { ALREADY_STORED }
 
     private fun RoleScope.toEventScope(): EventRoleScope =
         when (this) {

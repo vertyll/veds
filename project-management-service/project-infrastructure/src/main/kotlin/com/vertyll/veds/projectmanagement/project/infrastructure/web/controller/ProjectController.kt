@@ -85,7 +85,6 @@ internal class ProjectController(
         useReturnTypeSchema = true,
         headers = [Header(name = HttpHeaders.LOCATION, ref = "#/components/headers/Location")],
     )
-    @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true)
     fun createProject(
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @RequestBody

@@ -19,7 +19,7 @@ data class ProjectInvitation(
     val status: InvitationStatus = InvitationStatus.PENDING,
     val expiresAt: Instant = Instant.now() + DEFAULT_VALIDITY,
     val createdAt: Instant = Instant.now(),
-    val updatedAt: Instant = Instant.now(),
+    val updatedAt: Instant = createdAt,
     val version: Long? = null,
 ) {
     init {

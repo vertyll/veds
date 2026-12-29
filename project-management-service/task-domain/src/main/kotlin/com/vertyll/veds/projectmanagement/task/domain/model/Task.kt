@@ -27,7 +27,7 @@ data class Task(
     val createdBy: UUID,
     val isActive: Boolean = true,
     val createdAt: Instant = Instant.now(),
-    val updatedAt: Instant = Instant.now(),
+    val updatedAt: Instant = createdAt,
     val version: Long? = null,
 ) {
     val isCompleted: Boolean

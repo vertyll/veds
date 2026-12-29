@@ -20,7 +20,7 @@ data class Project(
     val estimationUnit: EstimationUnit = EstimationUnit.STORY_POINTS,
     val isActive: Boolean = true,
     val createdAt: Instant = Instant.now(),
-    val updatedAt: Instant = Instant.now(),
+    val updatedAt: Instant = createdAt,
     val version: Long? = null,
 ) {
     init {

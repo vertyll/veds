@@ -70,7 +70,6 @@ class PermissionCatalogueService(
                 roleRepository.save(
                     Role.create(
                         name = declaration.name,
-                        description = "iam.role.shipped.description",
                         permissions = permissionRepository.findAllByNames(declaration.permissions).mapTo(mutableSetOf()) { it.name },
                         scope = declaration.scope,
                     ),

@@ -9,7 +9,7 @@ data class TranslationKey(
     /** Whether nobody may reword the text, not even an administrator; the owning service decides. */
     val locked: Boolean = false,
     val createdAt: Instant = Instant.now(),
-    val updatedAt: Instant = Instant.now(),
+    val updatedAt: Instant = createdAt,
 ) {
     init {
         require(key.isNotBlank()) { "translation key must not be blank" }

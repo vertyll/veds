@@ -113,6 +113,6 @@ internal class KafkaAuthEventPublisherAdapter(
 private fun User.storedVersion(): Long = checkNotNull(version) { ALREADY_STORED }
 
 // The version orders the events about one aggregate, so it is the one the change was stored with.
-private const val ALREADY_STORED = "an event is published about what is already stored"
+internal const val ALREADY_STORED = "an event is published about what is already stored"
 
 private fun accountOf(user: User): UUID = checkNotNull(user.keycloakId) { "only a user with an account is announced" }

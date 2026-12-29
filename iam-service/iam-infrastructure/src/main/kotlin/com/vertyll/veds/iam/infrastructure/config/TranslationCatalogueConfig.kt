@@ -86,9 +86,5 @@ internal class TranslationCatalogueConfig {
                 pl("Administrator aplikacji")
                 en("Application administrator")
             }
-            key("iam.role.shipped.description") {
-                pl("Rola dostarczona z platformą")
-                en("Ships with the platform")
-            }
         }
 }

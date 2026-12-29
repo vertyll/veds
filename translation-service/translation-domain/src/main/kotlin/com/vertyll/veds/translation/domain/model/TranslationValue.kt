@@ -18,7 +18,7 @@ data class TranslationValue(
     val overriddenDefault: String? = null,
     val updatedBy: UUID? = null,
     val createdAt: Instant = Instant.now(),
-    val updatedAt: Instant = Instant.now(),
+    val updatedAt: Instant = createdAt,
     val version: Long? = null,
 ) {
     val effectiveValue: String?

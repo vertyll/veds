@@ -25,6 +25,13 @@ class TaskCommentTest {
             )
 
     @Test
+    fun `a new one does not look edited`() {
+        val comment = comment()
+
+        assertEquals(comment.createdAt, comment.updatedAt)
+    }
+
+    @Test
     fun `the author may edit`() {
         val edited = comment().editedBy(author, "Looks better", emptySet())
 
