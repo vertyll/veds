@@ -2,6 +2,11 @@
 set -euo pipefail
 
 : "${KAFKA_BOOTSTRAP_SERVERS:?KAFKA_BOOTSTRAP_SERVERS is required}"
+: "${KAFKA_TLS_ENABLED:?KAFKA_TLS_ENABLED is required}"
+: "${KAFKA_CA_CERT_FILE?KAFKA_CA_CERT_FILE is required, or empty where the system trusts the broker}"
+: "${KAFKA_PARTITIONS:?KAFKA_PARTITIONS is required}"
+: "${KAFKA_REPLICATION_FACTOR:?KAFKA_REPLICATION_FACTOR is required}"
+: "${KAFKA_MIN_INSYNC_REPLICAS:?KAFKA_MIN_INSYNC_REPLICAS is required}"
 : "${SCHEMA_REGISTRY_URL:?SCHEMA_REGISTRY_URL is required}"
 : "${SCHEMA_COMPATIBILITY:?SCHEMA_COMPATIBILITY is required}"
 
@@ -21,8 +26,12 @@ export TF_VAR_bootstrap_servers
 
 # Broker TLS (SSL listener). KAFKA_TLS_ENABLED=true + KAFKA_CA_CERT_FILE point
 # the provider at the cluster's internal CA (see infra/kafka/main.tf).
-export TF_VAR_tls_enabled="${KAFKA_TLS_ENABLED:-false}"
-export TF_VAR_ca_cert_file="${KAFKA_CA_CERT_FILE:-}"
+export TF_VAR_tls_enabled="${KAFKA_TLS_ENABLED}"
+export TF_VAR_ca_cert_file="${KAFKA_CA_CERT_FILE}"
+
+export TF_VAR_partitions="${KAFKA_PARTITIONS}"
+export TF_VAR_replication_factor="${KAFKA_REPLICATION_FACTOR}"
+export TF_VAR_min_insync_replicas="${KAFKA_MIN_INSYNC_REPLICAS}"
 
 cd /workspace/tf
 tofu init -input=false

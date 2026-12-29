@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.context.request.WebRequest
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
+import tools.jackson.databind.DatabindException
 
 /**
  * Answers every refusal as an RFC 9457 problem document, whichever service threw it.
@@ -113,7 +114,7 @@ class GlobalExceptionHandler {
         return validationProblem(mapOf(ex.parameter to INVALID_VALUE), request)
     }
 
-    /** Answers a body that cannot be read with `400`. */
+    /** Answers a body that cannot be read with `400`, naming the field whose value could not be, where there is one. */
     @ExceptionHandler(HttpMessageNotReadableException::class)
     fun handleUnreadableBody(
         ex: HttpMessageNotReadableException,
@@ -121,7 +122,8 @@ class GlobalExceptionHandler {
     ): ProblemDetail {
         log.debug("Unreadable request body: {}", ex.message)
 
-        return validationProblem(emptyMap(), request)
+        val field = (ex.cause as? DatabindException)?.let { FieldNames.ofPath(it.path) }
+        return validationProblem(if (field == null) emptyMap() else mapOf(field to INVALID_VALUE), request)
     }
 
     /**

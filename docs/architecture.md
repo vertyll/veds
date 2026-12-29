@@ -156,7 +156,8 @@ creating transaction, guarded by `UNIQUE (project_id, number)`.
   fail while others succeed, `POST /mail/message-batches`, is the answer `207`, with an `id`, a `status` and a
   `description` for each.
 - A new resource with an address of its own is named in `Location`, relative to the request. An answer without a body is
-  `204`. What another system refused, such as the mail server a message of `POST /mail/messages`, is a `502`.
+  `204`. What another system refused, such as the mail server a message of `POST /mail/messages`, is a `502`, and a
+  service the gateway cannot connect to a `503`.
 
 ### A request is followed by its flow id
 

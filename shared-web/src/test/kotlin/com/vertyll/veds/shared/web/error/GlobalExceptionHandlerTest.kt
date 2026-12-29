@@ -18,8 +18,11 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.context.request.ServletWebRequest
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import org.springframework.web.server.ResponseStatusException
+import tools.jackson.databind.DatabindException
+import tools.jackson.databind.json.JsonMapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class GlobalExceptionHandlerTest {
@@ -29,6 +32,16 @@ class GlobalExceptionHandlerTest {
     ) : DomainError {
         NOT_FOUND("task.notFound", ErrorKind.NOT_FOUND),
         MISCONFIGURED("task.misconfigured", ErrorKind.MISCONFIGURED),
+    }
+
+    private enum class Day { MONDAY }
+
+    private class Step {
+        var day: Day? = null
+    }
+
+    private class Plan {
+        var steps: List<Step> = emptyList()
     }
 
     private class Addressed {
@@ -125,6 +138,22 @@ class GlobalExceptionHandlerTest {
         assertEquals(400, problem.status)
         assertEquals("common.validationFailed", problem.code())
         assertNull(problem.properties?.get("fields"))
+    }
+
+    @Test
+    fun `a value the body cannot hold is named by its field`() {
+        val unknownValue =
+            assertFailsWith<DatabindException> {
+                JsonMapper.shared().readValue("""{"steps":[{"day":"SOMEDAY"}]}""", Plan::class.java)
+            }
+
+        val problem =
+            handler.handleUnreadableBody(
+                HttpMessageNotReadableException("bad value", unknownValue, MockHttpInputMessage(ByteArray(0))),
+                request,
+            )
+
+        assertEquals(mapOf("steps[0].day" to "common.invalidValue"), problem.properties?.get("fields"))
     }
 
     @Test

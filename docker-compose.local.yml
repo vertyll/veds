@@ -290,9 +290,8 @@ services:
       - >
         tofu init -input=false -no-color &&
         tofu apply -auto-approve -input=false -no-color
+        -var-file=local.tfvars
         -var='bootstrap_servers=["kafka:9092"]'
-        -var=replication_factor=1
-        -var=partitions=1
     volumes:
       - ./infra/kafka:/infra
       - topics-state:/state

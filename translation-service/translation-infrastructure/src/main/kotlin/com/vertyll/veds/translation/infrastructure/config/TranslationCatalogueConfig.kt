@@ -46,6 +46,10 @@ internal class TranslationCatalogueConfig {
                 pl("Coś poszło nie tak.")
                 en("Something went wrong.")
             }
+            key("common.serviceUnavailable") {
+                pl("Ta część serwisu jest chwilowo niedostępna. Spróbuj ponownie za chwilę.")
+                en("This part of the service is unavailable at the moment. Try again in a while.")
+            }
             key("common.invalidValue") {
                 pl("Nieprawidłowa wartość.")
                 en("Invalid value.")

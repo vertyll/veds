@@ -22,20 +22,18 @@ cd infra/kafka
 tofu init
 ```
 
-Apply the configuration. By default, it uses `["localhost:29092"]` as the broker address:
+No variable has a default. `local.tfvars` holds the values for the broker of the local development setup:
 
 ```bash
-tofu apply
+tofu apply -var-file=local.tfvars
 ```
 
 > [!IMPORTANT]
 >
-> If you need to target a different environment, override the `bootstrap_servers` variable. Since it expects a
-> `list(string)`, use the following syntax:
->
-> ```bash
-> tofu apply -var='bootstrap_servers=["kafka.production.internal:9092"]'
-> ```
+> Another environment gives every variable in `variables.tf` a value of its own, such as in another file. On the
+> cluster the [provisioner](../provisioner/entrypoint.sh) takes them from its environment and stops when one is
+> missing: `KAFKA_BOOTSTRAP_SERVERS`, `KAFKA_TLS_ENABLED`, `KAFKA_CA_CERT_FILE`, `KAFKA_PARTITIONS`,
+> `KAFKA_REPLICATION_FACTOR` and `KAFKA_MIN_INSYNC_REPLICAS`.
 
 The state written by Terraform before the switch needs no migration: `tofu init` reads it as is and rewrites the
 provider address to `registry.opentofu.org` on the next apply.

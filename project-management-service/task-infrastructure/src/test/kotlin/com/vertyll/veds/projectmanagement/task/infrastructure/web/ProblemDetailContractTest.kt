@@ -105,6 +105,7 @@ internal class ProblemDetailContractTest(
                     .content("""{"name":"Plan","nmae":"Plan"}"""),
             ).andExpect(status().isBadRequest)
             .andExpect(jsonPath("$.code").value("common.validationFailed"))
+            .andExpect(jsonPath("$.fields.nmae").value("common.invalidValue"))
     }
 
     @Test
