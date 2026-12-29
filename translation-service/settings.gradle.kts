@@ -10,6 +10,7 @@ rootProject.name = "translation-service"
 include(":translation-domain", ":translation-application", ":translation-infrastructure")
 
 includeBuild("../shared-error")
+includeBuild("../shared-flow")
 includeBuild("../shared-paging")
 includeBuild("../shared-web")
 includeBuild("../shared-archunit")

@@ -28,6 +28,12 @@ properties:
   ce_correlationid:
     type: string
     description: The saga the message belongs to; absent outside a saga.
+  ce_flowid:
+    type: string
+    maxLength: 128
+    description: >-
+      The flow id of the request that caused the message, under which the consumer logs and which it passes on.
+      A message without one begins a flow of its own.
   content-type:
     type: string
     const: application/avro

@@ -23,6 +23,9 @@ object CloudEventHeaders {
     /** The saga the message belongs to; absent outside a saga. */
     const val CORRELATION_ID: String = "ce_correlationid"
 
+    /** The flow id of the request that caused the message, which the consumer logs under and passes on. */
+    const val FLOW_ID: String = "ce_flowid"
+
     /** The media type of the payload. */
     const val CONTENT_TYPE: String = "content-type"
 }

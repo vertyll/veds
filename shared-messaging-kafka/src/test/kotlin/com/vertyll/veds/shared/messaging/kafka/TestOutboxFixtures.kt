@@ -19,6 +19,7 @@ internal fun testOutboxMessage(
     sagaId: String? = null,
     type: String = "com.vertyll.veds.order.placed",
     subject: String = "order-1",
+    flowId: String? = null,
 ) = OutboxEntity(
     id = id,
     eventId = eventId,
@@ -30,4 +31,5 @@ internal fun testOutboxMessage(
     status = status,
     retryCount = retryCount,
     sagaId = sagaId,
+    flowId = flowId,
 )

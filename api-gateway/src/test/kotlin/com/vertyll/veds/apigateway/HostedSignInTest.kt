@@ -1,6 +1,7 @@
 package com.vertyll.veds.apigateway
 
 import com.vertyll.veds.apigateway.session.KeycloakSessions
+import com.vertyll.veds.sharedflow.FlowId
 import io.netty.handler.codec.http.HttpHeaderNames
 import io.netty.handler.codec.http.HttpHeaderValues
 import io.netty.handler.codec.http.websocketx.WebSocketClientHandshakeException
@@ -98,6 +99,7 @@ internal class HostedSignInTest {
     @BeforeEach
     fun keycloakIssuesTokens() {
         received.clear()
+        receivedFlowIds.clear()
         refreshToken = "refresh-token-${UUID.randomUUID()}"
         `when`(accessTokens.decode(ACCESS_TOKEN)).thenReturn(Mono.just(accessToken(ACCESS_TOKEN)))
         `when`(accessTokens.decode(REFRESHED_ACCESS_TOKEN)).thenReturn(Mono.just(accessToken(REFRESHED_ACCESS_TOKEN)))
@@ -302,6 +304,34 @@ internal class HostedSignInTest {
 
         assertEquals(listOf("/tasks/1" to "Bearer exchanged-for-veds-project-management-service"), received.toList())
         assertNull(cookie(result, SESSION_COOKIE))
+    }
+
+    @Test
+    fun `the flow id of a request goes on to the service and comes back, once`() {
+        client
+            .get()
+            .uri("/tasks/1")
+            .header("Authorization", "Bearer $ACCESS_TOKEN")
+            .header(FlowId.HEADER, "flow-7")
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectHeader()
+            .valueEquals(FlowId.HEADER, "flow-7")
+
+        assertEquals(listOf("flow-7"), receivedFlowIds.toList())
+    }
+
+    @Test
+    fun `a request the gateway refuses returns a flow id too`() {
+        client
+            .get()
+            .uri("/tasks/1")
+            .exchange()
+            .expectStatus()
+            .isUnauthorized
+            .expectHeader()
+            .exists(FlowId.HEADER)
     }
 
     @Test
@@ -587,12 +617,17 @@ internal class HostedSignInTest {
         private const val LIFETIME_SECONDS = 300L
         private const val EXPIRING_SECONDS = 5L
 
+        private val receivedFlowIds = ConcurrentLinkedQueue<String>()
         private val received = ConcurrentLinkedQueue<Pair<String, String?>>()
         private val service: DisposableServer =
             HttpServer
                 .create()
                 .port(0)
                 .handle { request, response ->
+                    val flowId = request.requestHeaders().get(FlowId.HEADER)
+                    receivedFlowIds.add(flowId)
+                    // A service returns the id as well, and the gateway must not repeat it.
+                    response.header(FlowId.HEADER, flowId)
                     received.add(request.uri() to request.requestHeaders().get(HttpHeaderNames.AUTHORIZATION))
                     if (request.requestHeaders().containsValue(HttpHeaderNames.UPGRADE, HttpHeaderValues.WEBSOCKET, true)) {
                         response.sendWebsocket { _, outbound -> outbound.sendString(Mono.just(WEBSOCKET_GREETING)) }

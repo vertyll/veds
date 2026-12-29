@@ -27,15 +27,16 @@ these two rules already settle.
 
 ### Framework-free
 
-Kotlin standard library only. Safe to name from an application layer.
+Kotlin standard library only, unless the table names another dependency. Safe to name from an application layer.
 
-| Module               | Responsibility                                                                                     |
-|----------------------|----------------------------------------------------------------------------------------------------|
-| `shared-saga-api`    | The saga vocabulary, plus `SagaProcessPort` and the `SagaSnapshot` an application service sees     |
-| `shared-translation` | The key-declaration DSL, the ICU renderer and pattern validation (ICU4J is its one dependency)     |
-| `shared-authz`       | The permission-declaration DSL, role scopes, and the projection port every service implements      |
-| `shared-error`       | `DomainError` and `ApiException`: the contract each service's error catalog implements             |
-| `shared-paging`      | `PageRequest`, `PageCursor` and `PageResult`: a page of a list, and where the ones around it start |
+| Module               | Responsibility                                                                                         |
+|----------------------|--------------------------------------------------------------------------------------------------------|
+| `shared-saga-api`    | The saga vocabulary, plus `SagaProcessPort` and the `SagaSnapshot` an application service sees         |
+| `shared-translation` | The key-declaration DSL, the ICU renderer and pattern validation (ICU4J is its one dependency)         |
+| `shared-authz`       | The permission-declaration DSL, role scopes, and the projection port every service implements          |
+| `shared-error`       | `DomainError` and `ApiException`: the contract each service's error catalog implements                 |
+| `shared-flow`        | `FlowId`: the id that follows a request through the logs of the services (SLF4J is its one dependency) |
+| `shared-paging`      | `PageRequest`, `PageCursor` and `PageResult`: a page of a list, and where the ones around it start     |
 
 ### Spring
 
@@ -65,6 +66,7 @@ graph TD
     azc[shared-authz-client]
     err[shared-error]:::pure
     pag[shared-paging]:::pure
+    flow[shared-flow]:::pure
 
     eng --> api
     eng --> msg
@@ -73,19 +75,23 @@ graph TD
     web --> az
     web --> err
     web --> pag
+    web --> flow
+    msg --> flow
 
     classDef pure fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20;
 ```
 
-`shared-messaging-kafka` depends on no other shared module. `shared-web` takes three:
+`shared-messaging-kafka` depends on `shared-flow` alone, to keep the flow id with a message. `shared-web` takes four:
 `shared-authz`, for the `@authz.has('…')` guard every servlet service writes; `shared-error`,
-whose `DomainError` the single `@RestControllerAdvice` turns into a status and a body; and
-`shared-paging`, whose cursors it writes as links and reads back. All stay
+whose `DomainError` the single `@RestControllerAdvice` turns into a status and a body;
+`shared-paging`, whose cursors it writes as links and reads back; and `shared-flow`, whose id its filters take from a
+request and put on the calls to other services. All stay
 framework-free and add nothing the reactive gateway cannot carry — `shared-web` is the only library
 the gateway takes, so anything heavier added to it is added to the gateway too.
 
 `shared-paging` is apart from `shared-error` because `file-service` and `template-service` give no lists in pages, and
-take only the latter.
+take only the latter. `shared-flow` is apart from `shared-web` because `shared-messaging-kafka` needs the id too, and
+neither library takes the other.
 
 ## Who takes what
 

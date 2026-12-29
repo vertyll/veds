@@ -58,6 +58,8 @@ class OutboxEntity(
     lastRetryAt: Instant? = null,
     @Column(nullable = true)
     override var sagaId: String? = null,
+    @Column(nullable = true)
+    override var flowId: String? = null,
     @Version
     override var version: Long? = null,
 ) : OutboxMessage {

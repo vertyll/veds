@@ -58,6 +58,7 @@ class OutboxJpaAdapter(
             type = context.type,
             subject = context.subject,
             sagaId = context.sagaId,
+            flowId = context.flowId,
             eventId = context.eventId,
         )
 
@@ -77,6 +78,7 @@ class OutboxJpaAdapter(
             retryCount = message.retryCount,
             lastRetryAt = message.lastRetryAt,
             sagaId = message.sagaId,
+            flowId = message.flowId,
             version = message.version,
         )
 }

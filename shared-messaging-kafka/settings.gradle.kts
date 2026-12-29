@@ -6,3 +6,5 @@ pluginManagement {
 }
 
 rootProject.name = "shared-messaging-kafka"
+
+includeBuild("../shared-flow")

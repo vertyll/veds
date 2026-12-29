@@ -40,11 +40,13 @@ internal class DomainEventsIntegrationTest(
         topic: String,
         event: Any,
         sagaId: String? = null,
+        flowId: String? = null,
     ) {
         val eventId = Events.newId()
         val record = ProducerRecord<String, ByteArray>(topic, eventId, serializer.serialize(topic, event))
         record.headers().add(CloudEventHeaders.ID, eventId.toByteArray(StandardCharsets.UTF_8))
         sagaId?.let { record.headers().add(CloudEventHeaders.CORRELATION_ID, it.toByteArray(StandardCharsets.UTF_8)) }
+        flowId?.let { record.headers().add(CloudEventHeaders.FLOW_ID, it.toByteArray(StandardCharsets.UTF_8)) }
         kafka.send(record).get()
     }
 
@@ -109,8 +111,9 @@ internal class DomainEventsIntegrationTest(
     }
 
     @Test
-    fun `an invitation to someone without an account goes out by mail`() {
+    fun `an invitation to someone without an account goes out by mail, under the flow id of the request`() {
         val sagaId = "saga-${UUID.randomUUID()}"
+        val flowId = "flow-${UUID.randomUUID()}"
 
         publish(
             NotificationKafkaTopics.Consumed.PROJECT_MEMBER_INVITED,
@@ -124,10 +127,13 @@ internal class DomainEventsIntegrationTest(
                 .setVersion(0)
                 .build(),
             sagaId,
+            flowId,
         )
 
         await().atMost(TIMEOUT).until {
-            outbox.findAll().any { it.topic == NotificationKafkaTopics.MAIL_REQUESTED && it.sagaId == sagaId }
+            outbox.findAll().any {
+                it.topic == NotificationKafkaTopics.MAIL_REQUESTED && it.sagaId == sagaId && it.flowId == flowId
+            }
         }
     }
 

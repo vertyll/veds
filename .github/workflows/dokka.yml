@@ -10,6 +10,7 @@ on:
       - "shared-saga-engine/**"
       - "shared-translation-client/**"
       - "shared-messaging-kafka/**"
+      - "shared-flow/**"
       - "shared-translation/**"
       - "shared-authz/**"
       - "shared-authz-client/**"

@@ -10,6 +10,7 @@ rootProject.name = "file-service"
 include(":file-domain", ":file-application", ":file-infrastructure")
 
 includeBuild("../shared-error")
+includeBuild("../shared-flow")
 includeBuild("../shared-paging")
 includeBuild("../shared-web")
 includeBuild("../shared-archunit")

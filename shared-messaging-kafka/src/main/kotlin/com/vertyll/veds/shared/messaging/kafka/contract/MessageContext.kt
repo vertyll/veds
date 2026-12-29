@@ -1,6 +1,7 @@
 package com.vertyll.veds.shared.messaging.kafka.contract
 
 import com.vertyll.veds.shared.messaging.event.Events
+import com.vertyll.veds.sharedflow.FlowId
 
 /**
  * What a message says about itself beside its payload, as the attributes of CloudEvents its producer
@@ -15,4 +16,6 @@ data class MessageContext(
     val sagaId: String? = null,
     /** The message's own id, by which a consumer knows a repeated delivery. */
     val eventId: String = Events.newId(),
+    /** The flow id of the request that caused the message, kept because the request is over when the message is sent. */
+    val flowId: String = FlowId.current(),
 )

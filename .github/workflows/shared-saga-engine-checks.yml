@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "shared-saga-engine/**"
+      - "shared-flow/**"
       - "shared-messaging-kafka/**"
       - "shared-saga-api/**"
       - ".github/workflows/shared-saga-engine-checks.yml"
@@ -15,6 +16,7 @@ on:
       - main
     paths:
       - "shared-saga-engine/**"
+      - "shared-flow/**"
       - "shared-messaging-kafka/**"
       - "shared-saga-api/**"
       - ".github/workflows/shared-saga-engine-checks.yml"

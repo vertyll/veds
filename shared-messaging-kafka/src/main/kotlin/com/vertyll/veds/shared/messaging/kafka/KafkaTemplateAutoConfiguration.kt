@@ -140,7 +140,8 @@ internal class KafkaTemplateAutoConfiguration {
     /**
      * Listener container factory wired with the byte-array
      * [consumerFactory] and the shared [kafkaErrorHandler]
-     * (retry → DLT). Used by every `@KafkaListener` in the system.
+     * (retry → DLT). Used by every `@KafkaListener` in the system, each of which runs under the
+     * flow id its message carries.
      */
     @Bean
     fun kafkaListenerContainerFactory(
@@ -152,6 +153,7 @@ internal class KafkaTemplateAutoConfiguration {
         @Suppress("UsePropertyAccessSyntax")
         factory.setConsumerFactory(consumerFactory)
         factory.setCommonErrorHandler(kafkaErrorHandler)
+        factory.setRecordInterceptor(FlowIdRecordInterceptor())
         return factory
     }
 

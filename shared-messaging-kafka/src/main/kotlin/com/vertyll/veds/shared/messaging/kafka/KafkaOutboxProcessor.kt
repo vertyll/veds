@@ -4,6 +4,7 @@ import com.vertyll.veds.shared.messaging.kafka.contract.MessageContext
 import com.vertyll.veds.shared.messaging.kafka.contract.OutboxMessage
 import com.vertyll.veds.shared.messaging.kafka.contract.OutboxMessageFactory
 import com.vertyll.veds.shared.messaging.kafka.contract.OutboxRepositoryPort
+import com.vertyll.veds.sharedflow.FlowId
 import org.apache.kafka.clients.producer.ProducerRecord
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -87,7 +88,7 @@ class KafkaOutboxProcessor(
             val stream = message.topic to message.key
             if (stream in heldBack) {
                 dispatchTx.release(message)
-            } else if (!publishedToKafka(message)) {
+            } else if (!FlowId.within(FlowId.of(message.flowId)) { publishedToKafka(message) }) {
                 heldBack += stream
             }
         }
@@ -126,6 +127,7 @@ class KafkaOutboxProcessor(
                 CloudEventHeaders.TIME to message.createdAt.toString(),
                 CloudEventHeaders.SUBJECT to message.subject,
                 CloudEventHeaders.CORRELATION_ID to message.sagaId,
+                CloudEventHeaders.FLOW_ID to message.flowId,
                 CloudEventHeaders.CONTENT_TYPE to AVRO,
             )
         val record = ProducerRecord(message.topic, message.key, message.payload)

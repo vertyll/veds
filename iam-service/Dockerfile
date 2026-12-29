@@ -7,6 +7,7 @@ COPY shared-translation/ ./shared-translation/
 COPY shared-web/ ./shared-web/
 COPY shared-authz/ ./shared-authz/
 COPY shared-error/ ./shared-error/
+COPY shared-flow/ ./shared-flow/
 COPY shared-paging/ ./shared-paging/
 COPY shared-translation-client/ ./shared-translation-client/
 COPY shared-messaging-kafka/ ./shared-messaging-kafka/

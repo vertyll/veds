@@ -2,6 +2,7 @@ package com.vertyll.veds.apigateway.security
 
 import com.vertyll.veds.apigateway.config.GatewayCorsProperties
 import com.vertyll.veds.shared.web.security.ReactiveKeycloakJwtAuthenticationConverter
+import com.vertyll.veds.sharedflow.FlowId
 import org.springframework.boot.web.server.autoconfigure.ServerProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -94,7 +95,7 @@ internal class SecurityConfig(
         configuration.allowedMethods = properties.allowedMethods
         configuration.allowedHeaders = properties.allowedHeaders
         configuration.allowCredentials = properties.allowCredentials
-        configuration.exposedHeaders = listOf(CsrfTokenCookie.HEADER)
+        configuration.exposedHeaders = listOf(CsrfTokenCookie.HEADER, FlowId.HEADER)
 
         val source = UrlBasedCorsConfigurationSource()
         source.registerCorsConfiguration("/**", configuration)

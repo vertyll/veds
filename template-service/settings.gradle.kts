@@ -11,6 +11,7 @@ include(":template-domain", ":template-application", ":template-infrastructure")
 
 includeBuild("../shared-saga-api")
 includeBuild("../shared-error")
+includeBuild("../shared-flow")
 includeBuild("../shared-paging")
 includeBuild("../shared-web")
 includeBuild("../shared-archunit")

@@ -57,6 +57,7 @@ dependencies {
     // Security, part of this module's public surface
     api("com.vertyll.veds:shared-authz")
     api("com.vertyll.veds:shared-error")
+    api("com.vertyll.veds:shared-flow")
     api("com.vertyll.veds:shared-paging")
     api(libs.bundles.web.api)
     api(libs.springframework.tx)
@@ -66,7 +67,9 @@ dependencies {
     compileOnly(libs.swagger.core.models)
     // JPA: only a service with a database reads a list from it
     compileOnly(libs.jakarta.persistence.api)
-    // Reactor: only ReactiveKeycloakJwtAuthenticationConverter needs it, and the gateway brings it
+    // RestClient: only a service that calls another one has it
+    compileOnly(libs.spring.boot.restclient)
+    // Reactor: only the reactive converter and filter need it, and the gateway brings it
     compileOnly("io.projectreactor:reactor-core")
     // The service brings these: the container's mapper, which a problem document is serialized with,
     // the servlet API, and the validator that checks the constraints on the configuration properties
@@ -82,6 +85,7 @@ dependencies {
     testImplementation(libs.jackson.databind)
     testImplementation(libs.jakarta.servlet.api)
     testImplementation(libs.jakarta.persistence.api)
+    testImplementation(libs.spring.boot.restclient)
     testImplementation("io.projectreactor:reactor-core")
 }
 

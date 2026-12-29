@@ -10,6 +10,7 @@ rootProject.name = "notification-service"
 include(":notification-domain", ":notification-application", ":notification-infrastructure")
 
 includeBuild("../shared-error")
+includeBuild("../shared-flow")
 includeBuild("../shared-paging")
 includeBuild("../shared-web")
 includeBuild("../shared-archunit")

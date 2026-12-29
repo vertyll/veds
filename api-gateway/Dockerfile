@@ -6,6 +6,7 @@ WORKDIR /workspace
 COPY shared-web/ ./shared-web/
 COPY shared-authz/ ./shared-authz/
 COPY shared-error/ ./shared-error/
+COPY shared-flow/ ./shared-flow/
 COPY shared-paging/ ./shared-paging/
 COPY api-gateway/ ./api-gateway/
 WORKDIR /workspace/api-gateway

@@ -1,5 +1,6 @@
 package com.vertyll.veds.shared.web.openapi
 
+import io.swagger.v3.core.converter.ModelConverter
 import io.swagger.v3.core.jackson.ModelResolver
 import io.swagger.v3.oas.models.Components
 import io.swagger.v3.oas.models.OpenAPI
@@ -7,6 +8,7 @@ import io.swagger.v3.oas.models.info.Contact
 import io.swagger.v3.oas.models.info.Info
 import io.swagger.v3.oas.models.security.SecurityRequirement
 import io.swagger.v3.oas.models.security.SecurityScheme
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
@@ -77,6 +79,12 @@ internal class SharedOpenApiAutoConfiguration {
                 .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
                 .build(),
         )
+
+    /** Describes as open the enumerations that the modules of the service declare so. */
+    @Bean
+    @ConditionalOnClass(ModelConverter::class)
+    @ConditionalOnBean(OpenEnumerations::class)
+    fun openEnumerationConverter(declared: List<OpenEnumerations>): ModelConverter = OpenEnumerationConverter(declared)
 
     private companion object {
         private const val BEARER_SCHEME = "bearer-jwt"

@@ -132,6 +132,9 @@ creating transaction, guarded by `UNIQUE (project_id, number)`.
   duration of ISO 8601 in whole minutes, `"duration": "PT1H30M"`; the database keeps the minutes.
 - The description of each service's API, at `/api-docs` in the local profile, has an `x-api-id` of its own, set in the
   service's `application.yml` and never changed, and an `x-audience` of `component-internal`.
+- An enumeration that may gain a value, such as the type of a notification, is declared in the `OpenEnumerations` of its
+  module; the description then lists its values as `examples` marked "Extensible enum.", and a client has a default for
+  one it does not know. Any other is closed, an `enum`.
 - An identifier is a string in JSON, whatever the database keeps. A path whose identifier is none answers `404`, the
   same identifier in a query or a body `400`.
 - `PUT` takes a whole resource. What a request does to a resource is a resource of its own, a noun, and `PUT` where
@@ -142,6 +145,24 @@ creating transaction, guarded by `UNIQUE (project_id, number)`.
   `description` for each.
 - A new resource with an address of its own is named in `Location`, relative to the request. An answer without a body is
   `204`. What another system refused, such as the mail server a message of `POST /mail/messages`, is a `502`.
+
+### A request is followed by its flow id
+
+`X-Flow-ID` names one request in the logs of every service it goes through. The gateway takes the id it is given, or
+creates one, and returns it with the response, an error included; [shared-flow](shared-modules.md#the-modules) says what
+an id may look like.
+
+| Where                  | What carries the id                                                                           |
+|------------------------|-----------------------------------------------------------------------------------------------|
+| a request to a service | the `X-Flow-ID` header, which the gateway adds                                                |
+| a call between two     | the same header, added to every client built from Boot's `RestClient.Builder`                 |
+| a message              | the `ce_flowid` header; the outbox keeps the id, as the request is over when it is sent       |
+| a line of a log        | `[<flow-id>]` before the name of the logger, from the logging context under the key `flow_id` |
+
+So the mail sent for an invitation is found under the id of the request that invited. What no request began, such as a
+scheduled job, gets an id of its own. The gateway passes the id on and returns it, but its own lines are logged without
+it, as a reactive request moves between threads. A correlation id is something else: it names a saga, which may take
+several requests.
 
 ### Collections are paged
 

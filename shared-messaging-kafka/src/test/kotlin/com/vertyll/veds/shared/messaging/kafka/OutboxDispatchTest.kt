@@ -104,7 +104,14 @@ internal class OutboxDispatchTest {
     /** The headers are the contract: CloudEvents in binary mode, and nothing beside it. */
     @Test
     fun `the message carries its context as CloudEvents headers`() {
-        val row = testOutboxMessage(eventId = "e-1", sagaId = "saga-1", type = "com.vertyll.veds.order.placed", subject = "order-9")
+        val row =
+            testOutboxMessage(
+                eventId = "e-1",
+                sagaId = "saga-1",
+                flowId = "flow-7",
+                type = "com.vertyll.veds.order.placed",
+                subject = "order-9",
+            )
         givenClaimable(row)
 
         processor.pollAndDispatch()
@@ -118,6 +125,7 @@ internal class OutboxDispatchTest {
                 "ce_time" to row.createdAt.toString(),
                 "ce_subject" to "order-9",
                 "ce_correlationid" to "saga-1",
+                "ce_flowid" to "flow-7",
                 "content-type" to "application/avro",
             ),
             sent.single().headers().associate { it.key() to it.value().decodeToString() },

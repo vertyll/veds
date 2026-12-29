@@ -2,6 +2,7 @@ package com.vertyll.veds.shared.messaging.kafka
 
 import com.vertyll.veds.shared.messaging.kafka.contract.MessageContext
 import com.vertyll.veds.shared.messaging.kafka.contract.OutboxStatus
+import com.vertyll.veds.sharedflow.FlowId
 import org.junit.jupiter.api.Test
 import org.springframework.kafka.core.DefaultKafkaProducerFactory
 import org.springframework.kafka.core.KafkaTemplate
@@ -62,6 +63,22 @@ internal class OutboxWriteTest {
 
         assertEquals("saga-42", repository.saved.single().sagaId)
         assertEquals(1, repository.findBySagaId("saga-42").size)
+    }
+
+    /** The request is over when the poller sends the message, so its flow id has to be on the row. */
+    @Test
+    fun `keeps the flow id of the request that caused the message`() {
+        FlowId.within("flow-7") {
+            processor
+                .saveOutboxMessage(
+                    "order-placed",
+                    "key-1",
+                    byteArrayOf(1),
+                    MessageContext(type = "com.vertyll.veds.order.placed", subject = "order-1"),
+                )
+        }
+
+        assertEquals("flow-7", repository.saved.single().flowId)
     }
 
     @Test

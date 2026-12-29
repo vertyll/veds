@@ -68,6 +68,7 @@ the type, the subject and, inside a saga, the saga.
 | `ce_time`          | when it was written to the outbox                                                               |
 | `ce_subject`       | the id of the aggregate it is about, which is also the message's key                            |
 | `ce_correlationid` | the saga it belongs to; absent outside a saga                                                   |
+| `ce_flowid`        | the flow id of the request that caused it, kept in the outbox and logged by every consumer      |
 | `content-type`     | `application/avro`                                                                              |
 
 Fields of the payload are in `snake_case`, and the values of an enum in `UPPER_SNAKE_CASE`.

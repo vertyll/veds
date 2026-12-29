@@ -1,0 +1,33 @@
+name: Shared Flow
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "shared-flow/**"
+      - ".github/workflows/shared-flow-checks.yml"
+      - ".github/workflows/quality-checks.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "shared-flow/**"
+      - ".github/workflows/shared-flow-checks.yml"
+      - ".github/workflows/quality-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality
+    uses: ./.github/workflows/quality-checks.yml
+    with:
+      service: shared-flow
+    secrets: inherit

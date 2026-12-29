@@ -1,0 +1,30 @@
+[versions]
+sonarqube = "7.6.0.18749"
+java = "25"
+
+spring-boot = "4.2.1"
+spring-dependency-management = "1.1.7"
+ktlint-plugin = "15.0.1"
+ktlint-engine = "2.0.0"
+detekt-plugin = "2.0.0-alpha.8"
+dokka-plugin = "2.3.1"
+kotlin = "2.4.21"
+
+[libraries]
+kotlin-stdlib-jdk8 = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8" }
+slf4j-api = { module = "org.slf4j:slf4j-api" }
+
+kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+logback-classic = { module = "ch.qos.logback:logback-classic" }
+
+spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+
+[plugins]
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-plugin" }
+detekt = { id = "dev.detekt", version.ref = "detekt-plugin" }
+dokka = { id = "org.jetbrains.dokka", version.ref = "dokka-plugin" }
+sonarqube = { id = "org.sonarqube", version.ref = "sonarqube" }

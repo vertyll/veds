@@ -20,6 +20,11 @@ spring:
           audiences:
             - veds-${spring.application.name}
 
+logging:
+  pattern:
+    # The flow id of the request a line was logged for; empty outside a request and a message.
+    correlation: "[%X{flow_id:-}] "
+
 application:
   shared:
     keycloak:

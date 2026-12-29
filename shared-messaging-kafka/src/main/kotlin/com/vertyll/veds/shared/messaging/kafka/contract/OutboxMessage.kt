@@ -57,6 +57,9 @@ interface OutboxMessage {
     /** Optional saga id (`Saga.id`), sent as the correlation id, by which the rows of one saga are found. */
     val sagaId: String?
 
+    /** The flow id of the request that caused the message; `null` in a row written before the id was kept. */
+    val flowId: String?
+
     /** JPA optimistic-locking version, or `null` for storage backends that do not provide one. */
     val version: Long?
 

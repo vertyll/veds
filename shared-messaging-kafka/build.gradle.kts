@@ -62,6 +62,8 @@ tasks.jar {
 dependencies {
     implementation(libs.bundles.spring.boot.common)
 
+    implementation("com.vertyll.veds:shared-flow")
+
     // Exposed: services extend the base outbox entities and publish through them
     api(libs.bundles.messaging.api)
     api(libs.apache.avro)

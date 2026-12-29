@@ -19,5 +19,6 @@ internal class TestOutboxMessageFactory : OutboxMessageFactory {
             type = context.type,
             subject = context.subject,
             sagaId = context.sagaId,
+            flowId = context.flowId,
         )
 }
