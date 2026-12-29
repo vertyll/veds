@@ -96,6 +96,35 @@ internal class ProblemDetailContractTest(
     }
 
     @Test
+    fun `a field the API does not know is refused`() {
+        mockMvc
+            .perform(
+                post("/projects/{projectId}/tasks", UUID.randomUUID())
+                    .with(caller())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"name":"Plan","nmae":"Plan"}"""),
+            ).andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.code").value("common.validationFailed"))
+    }
+
+    @Test
+    fun `the description says what an endpoint asks for and how it refuses`() {
+        mockMvc
+            .perform(get("/v3/api-docs"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.paths['/tasks/{taskId}'].get.security[0].bearer-jwt[0]").value("uid"))
+            .andExpect(
+                jsonPath("$.paths['/tasks/{taskId}'].get.responses.default.content['application/problem+json'].schema['\$ref']")
+                    .value("#/components/schemas/Problem"),
+            ).andExpect(
+                jsonPath("$.paths['/projects/{projectId}/tasks'].post.responses['409'].content['application/problem+json']").exists(),
+            ).andExpect(jsonPath("$.paths['/projects/{projectId}/tasks'].post.responses['201'].content").exists())
+            .andExpect(jsonPath("$.paths['/tasks/{taskId}'].get.responses['200'].headers.ETag['\$ref']").value("#/components/headers/ETag"))
+            .andExpect(jsonPath("$.components.headers.ETag.description").exists())
+            .andExpect(jsonPath("$.components.schemas.TaskStatusView.properties.language.format").value("bcp47"))
+    }
+
+    @Test
     fun `a success is the payload itself`() {
         mockMvc
             .perform(get("/projects/{projectId}/task-permissions", UUID.randomUUID()).with(caller()))

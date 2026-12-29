@@ -9,6 +9,7 @@ import com.vertyll.veds.projectmanagement.project.infrastructure.web.security.Cu
 import com.vertyll.veds.shared.web.http.ETagUtils
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpHeaders
@@ -64,6 +65,8 @@ internal class ProjectMemberController(
     @PutMapping("/{memberId}")
     @Operation(summary = "Change a member's project role")
     @Suppress("LongParameterList")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The project is archived, or the member owns it.")
     fun updateMemberRole(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
@@ -87,6 +90,8 @@ internal class ProjectMemberController(
 
     @DeleteMapping("/{memberId}")
     @Operation(summary = "Remove a member from a project")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "409", description = "The project is archived, or the member owns it.")
     fun removeMember(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,

@@ -11,6 +11,7 @@ import com.vertyll.veds.projectmanagement.project.infrastructure.web.security.Cu
 import com.vertyll.veds.shared.web.http.ETagUtils
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpHeaders
@@ -56,6 +57,8 @@ internal class ProjectCategoryController(
 
     @PostMapping
     @Operation(summary = "Create a category in a project")
+    @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The project is archived.")
     fun createCategory(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
@@ -77,6 +80,8 @@ internal class ProjectCategoryController(
     @PutMapping("/{categoryId}")
     @Operation(summary = "Update a category")
     @Suppress("LongParameterList")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The project is archived.")
     fun updateCategory(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
@@ -100,6 +105,8 @@ internal class ProjectCategoryController(
 
     @DeleteMapping("/{categoryId}")
     @Operation(summary = "Delete a category")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "409", description = "The project is archived.")
     fun deleteCategory(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,

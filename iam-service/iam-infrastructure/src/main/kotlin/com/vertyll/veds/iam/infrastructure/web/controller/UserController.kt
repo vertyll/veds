@@ -10,6 +10,8 @@ import com.vertyll.veds.shared.web.paging.PageQuery
 import com.vertyll.veds.shared.web.paging.PagedResponse
 import com.vertyll.veds.shared.web.security.ScopedToCaller
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.headers.Header
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springdoc.core.annotations.ParameterObject
@@ -49,6 +51,12 @@ internal class UserController(
     @PreAuthorize("@authz.has('USERS_VIEW')")
     @GetMapping("/{id}")
     @Operation(summary = "Get user by ID")
+    @ApiResponse(
+        responseCode = "200",
+        description = "OK",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.ETAG, ref = "#/components/headers/ETag")],
+    )
     fun getUserById(
         @PathVariable id: Long,
     ): ResponseEntity<UserResponse> {
@@ -61,6 +69,12 @@ internal class UserController(
     @PutMapping("/me")
     @ScopedToCaller("the Keycloak subject in the token names the profile being changed")
     @Operation(summary = "Update your own profile")
+    @ApiResponse(
+        responseCode = "200",
+        description = "OK",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.ETAG, ref = "#/components/headers/ETag")],
+    )
     fun updateOwnProfile(
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @RequestBody request: UpdateProfileRequest,
@@ -77,6 +91,12 @@ internal class UserController(
     @PreAuthorize("@authz.has('USERS_MANAGE')")
     @PutMapping("/{id}")
     @Operation(summary = "Update somebody else's profile")
+    @ApiResponse(
+        responseCode = "200",
+        description = "OK",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.ETAG, ref = "#/components/headers/ETag")],
+    )
     fun updateProfile(
         @PathVariable id: Long,
         @Valid @RequestBody request: UpdateProfileRequest,

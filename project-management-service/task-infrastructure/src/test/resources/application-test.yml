@@ -9,7 +9,14 @@ spring:
     properties:
       schema.registry.url: mock://project-management-service-test
 
+springdoc:
+  api-docs:
+    enabled: true
+
 application:
+  shared:
+    openapi:
+      api-id: 00000000-0000-0000-0000-000000000000
   paging:
     cursor-key: AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=
     public-url: https://api.veds.test

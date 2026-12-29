@@ -12,6 +12,7 @@ import com.vertyll.veds.projectmanagement.project.infrastructure.web.security.Cu
 import com.vertyll.veds.shared.web.http.ETagUtils
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpHeaders
@@ -57,6 +58,8 @@ internal class ProjectStatusController(
 
     @PostMapping
     @Operation(summary = "Create a status in a project")
+    @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The project is archived.")
     fun createStatus(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
@@ -78,6 +81,8 @@ internal class ProjectStatusController(
     @PutMapping("/{statusId}")
     @Operation(summary = "Update a status")
     @Suppress("LongParameterList")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The project is archived.")
     fun updateStatus(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
@@ -101,6 +106,8 @@ internal class ProjectStatusController(
 
     @PutMapping("/order")
     @Operation(summary = "Put the statuses of a project in order")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "409", description = "The project is archived.")
     fun reorderStatuses(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
@@ -113,6 +120,8 @@ internal class ProjectStatusController(
 
     @DeleteMapping("/{statusId}")
     @Operation(summary = "Delete a status")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "409", description = "The project is archived.")
     fun deleteStatus(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,

@@ -53,14 +53,13 @@ class SharedOpenApiAutoConfigurationTest {
      * button, which makes "Try it out" useless against a running service.
      */
     @Test
-    fun `declares a bearer JWT scheme and applies it to the document`() {
+    fun `declares a bearer JWT scheme`() {
         val api = configuration.sharedOpenApi(properties(), environment("file-service"))
 
         val scheme = api.components.securitySchemes["bearer-jwt"]
         assertNotNull(scheme)
         assertEquals("bearer", scheme.scheme)
         assertEquals("JWT", scheme.bearerFormat)
-        assertTrue(api.security.single().containsKey("bearer-jwt"))
     }
 
     @Test

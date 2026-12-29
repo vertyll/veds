@@ -83,7 +83,7 @@ internal class ProjectPlanningApiIntegrationTest(
 
         mockMvc
             .perform(
-                put("/sprints/{id}/start", sprint).asOwner().json("""{"start_date":"$today","end_date":"${today.plusDays(13)}"}"""),
+                put("/sprints/{id}/activation", sprint).asOwner().json("""{"start_date":"$today","end_date":"${today.plusDays(13)}"}"""),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.committed_points").value(8))
         mockMvc

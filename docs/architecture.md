@@ -132,13 +132,25 @@ creating transaction, guarded by `UNIQUE (project_id, number)`.
   duration of ISO 8601 in whole minutes, `"duration": "PT1H30M"`; the database keeps the minutes.
 - The description of each service's API, at `/api-docs` in the local profile, has an `x-api-id` of its own, set in the
   service's `application.yml` and never changed, and an `x-audience` of `component-internal`.
+- A field the API does not know is refused with `400` rather than passed over
+  (`spring.jackson.deserialization.fail-on-unknown-properties` in `shared-web-config.yml`), so a misspelled name is
+  found at once.
+- `OperationDescriptions` in `shared-web` adds to the OpenAPI description of every endpoint the permissions it asks
+  for, taken from `@PreAuthorize`, and the problem document it refuses with. `uid` stands for anyone signed in, and
+  `@PublicEndpoint` asks for nothing. A refusal of the endpoint's own, such as `409`, is an `@ApiResponse` on its
+  method; the ones anyone expects are its `default` response.
+- An answer that carries an `ETag` or a `Location` names it in the `headers` of its `@ApiResponse`, which point to the
+  two headers `OperationDescriptions` describes once. A field or a parameter called `language` is given the format
+  `bcp47`.
+- The gateway compresses an answer of 2 KB or more (`server.compression`), so the tag of a translation catalogue is
+  weak, `W/"…"`: the compressed bytes are not the ones the service tagged.
 - An enumeration that may gain a value, such as the type of a notification, is declared in the `OpenEnumerations` of its
   module; the description then lists its values as `examples` marked "Extensible enum.", and a client has a default for
   one it does not know. Any other is closed, an `enum`.
 - An identifier is a string in JSON, whatever the database keeps. A path whose identifier is none answers `404`, the
   same identifier in a query or a body `400`.
 - `PUT` takes a whole resource. What a request does to a resource is a resource of its own, a noun, and `PUT` where
-  repeating it changes nothing more: `PUT /files/{id}/confirmation`, `PUT /sprints/{id}/completion`,
+  repeating it changes nothing more: `PUT /files/{id}/confirmation`, `PUT /sprints/{id}/activation`,
   `PUT /project-invitations/{id}/acceptance`, `POST /tasks/archivals`.
 - A request for many is taken whole or not at all, and answers as one for a single resource would. Only where some may
   fail while others succeed, `POST /mail/message-batches`, is the answer `207`, with an `id`, a `status` and a

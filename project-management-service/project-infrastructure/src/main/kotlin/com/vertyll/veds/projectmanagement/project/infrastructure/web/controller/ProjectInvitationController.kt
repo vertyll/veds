@@ -9,6 +9,7 @@ import com.vertyll.veds.projectmanagement.project.infrastructure.web.security.Cu
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import com.vertyll.veds.shared.web.security.ScopedToCaller
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -32,6 +33,8 @@ internal class ProjectInvitationController(
     @PostMapping("/projects/{projectId}/invitations")
     @AuthorizedInUseCase("ProjectInvitationCommandService — the invitation and the project decide together")
     @Operation(summary = "Invite a user to a project")
+    @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The project is archived, or the person has an invitation already.")
     fun invite(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
@@ -55,6 +58,9 @@ internal class ProjectInvitationController(
     @PutMapping("/project-invitations/{invitationId}/acceptance")
     @AuthorizedInUseCase("ProjectInvitationCommandService — the invitation names its invitee")
     @Operation(summary = "Accept an invitation")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The invitation is answered, or the caller is a member already.")
+    @ApiResponse(responseCode = "410", description = "The invitation has expired.")
     fun accept(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable invitationId: UUID,
@@ -70,6 +76,9 @@ internal class ProjectInvitationController(
     @PutMapping("/project-invitations/{invitationId}/rejection")
     @AuthorizedInUseCase("ProjectInvitationCommandService — the invitation names its invitee")
     @Operation(summary = "Reject an invitation")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The invitation is answered already.")
+    @ApiResponse(responseCode = "410", description = "The invitation has expired.")
     fun reject(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable invitationId: UUID,

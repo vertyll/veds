@@ -65,6 +65,7 @@ dependencies {
     // OpenAPI: only contributes a bean when the service already brings springdoc
     compileOnly(libs.swagger.core)
     compileOnly(libs.swagger.core.models)
+    compileOnly(libs.springdoc.openapi.starter.common)
     // JPA: only a service with a database reads a list from it
     compileOnly(libs.jakarta.persistence.api)
     // RestClient: only a service that calls another one has it
@@ -84,6 +85,7 @@ dependencies {
     testImplementation(libs.bundles.test.common)
     testImplementation(libs.swagger.core)
     testImplementation(libs.swagger.core.models)
+    testImplementation(libs.springdoc.openapi.starter.common)
     testImplementation(libs.jackson.databind)
     testImplementation(libs.jakarta.servlet.api)
     testImplementation(libs.jakarta.persistence.api)

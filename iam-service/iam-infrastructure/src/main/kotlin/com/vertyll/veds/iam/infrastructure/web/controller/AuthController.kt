@@ -9,7 +9,10 @@ import com.vertyll.veds.iam.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
 import com.vertyll.veds.shared.web.security.ScopedToCaller
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.headers.Header
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
+import org.springframework.http.HttpHeaders
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
@@ -28,6 +31,12 @@ internal class AuthController(
 ) {
     @GetMapping("/me")
     @Operation(summary = "Get the signed-in person's profile")
+    @ApiResponse(
+        responseCode = "200",
+        description = "OK",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.ETAG, ref = "#/components/headers/ETag")],
+    )
     fun getCurrentUser(
         @AuthenticationPrincipal jwt: Jwt,
     ): ResponseEntity<UserResponse> {

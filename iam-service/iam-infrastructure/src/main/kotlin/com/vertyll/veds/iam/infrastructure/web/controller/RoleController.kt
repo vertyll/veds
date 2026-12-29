@@ -13,6 +13,8 @@ import com.vertyll.veds.iam.infrastructure.web.dto.UpdateRoleRequest
 import com.vertyll.veds.shared.web.http.ETagUtils
 import com.vertyll.veds.sharederror.ApiException
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.headers.Header
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpHeaders
@@ -40,6 +42,12 @@ internal class RoleController(
     @PreAuthorize("@authz.has('ROLES_VIEW')")
     @GetMapping("/roles/{name}")
     @Operation(summary = "Get role by name")
+    @ApiResponse(
+        responseCode = "200",
+        description = "OK",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.ETAG, ref = "#/components/headers/ETag")],
+    )
     fun getRoleByName(
         @PathVariable name: String,
     ): ResponseEntity<RoleResponse> {
@@ -69,6 +77,13 @@ internal class RoleController(
     @PreAuthorize("@authz.has('ROLES_MANAGE')")
     @PostMapping("/roles")
     @Operation(summary = "Create a role")
+    @ApiResponse(
+        responseCode = "201",
+        description = "Created",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.LOCATION, ref = "#/components/headers/Location")],
+    )
+    @ApiResponse(responseCode = "409", description = "A role of this name exists.")
     fun createRole(
         @Valid @RequestBody request: CreateRoleRequest,
     ): ResponseEntity<RoleResponse> {
@@ -105,6 +120,8 @@ internal class RoleController(
     @PreAuthorize("@authz.has('ROLES_MANAGE')")
     @DeleteMapping("/roles/{name}")
     @Operation(summary = "Delete a role")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "409", description = "The role is built in, or somebody holds it.")
     fun deleteRole(
         @PathVariable name: String,
     ): ResponseEntity<Any> {
@@ -125,6 +142,7 @@ internal class RoleController(
     @PreAuthorize("@authz.has('USERS_MANAGE')")
     @PutMapping("/users/{userId}/roles/{roleName}")
     @Operation(summary = "Assign a role to a user")
+    @ApiResponse(responseCode = "204", description = "No Content")
     fun assignRoleToUser(
         @PathVariable userId: Long,
         @PathVariable roleName: String,
@@ -138,6 +156,8 @@ internal class RoleController(
     @PreAuthorize("@authz.has('USERS_MANAGE')")
     @DeleteMapping("/users/{userId}/roles/{roleName}")
     @Operation(summary = "Remove a role from a user")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "409", description = "Nobody else holds a role with every permission.")
     fun removeRoleFromUser(
         @PathVariable userId: Long,
         @PathVariable roleName: String,

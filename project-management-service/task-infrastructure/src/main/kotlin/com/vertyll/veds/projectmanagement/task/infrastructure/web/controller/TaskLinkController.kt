@@ -5,6 +5,7 @@ import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.LinkTasksR
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -26,6 +27,8 @@ internal class TaskLinkController(
 ) {
     @PostMapping("/tasks/{taskId}/links")
     @Operation(summary = "Link a task to another of its project")
+    @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The project or the task is archived, or the tasks are linked already.")
     fun linkTasks(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable taskId: UUID,
@@ -38,6 +41,8 @@ internal class TaskLinkController(
 
     @DeleteMapping("/task-links/{linkId}")
     @Operation(summary = "Remove a link between two tasks")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "409", description = "The project or the task is archived.")
     fun unlinkTasks(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable linkId: UUID,

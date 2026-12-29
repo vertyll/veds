@@ -27,6 +27,8 @@ import com.vertyll.veds.shared.web.paging.PagedResponse
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
+import io.swagger.v3.oas.annotations.headers.Header
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springdoc.core.annotations.ParameterObject
@@ -105,6 +107,13 @@ internal class TaskController(
 
     @PostMapping("/projects/{projectId}/tasks")
     @Operation(summary = "Create a task in a project")
+    @ApiResponse(
+        responseCode = "201",
+        description = "Created",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.LOCATION, ref = "#/components/headers/Location")],
+    )
+    @ApiResponse(responseCode = "409", description = "The project is archived, or the sprint is completed.")
     fun createTask(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
@@ -130,6 +139,12 @@ internal class TaskController(
 
     @GetMapping("/tasks/{taskId}")
     @Operation(summary = "Get a task with comments, labels and the caller's permissions")
+    @ApiResponse(
+        responseCode = "200",
+        description = "OK",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.ETAG, ref = "#/components/headers/ETag")],
+    )
     fun getTask(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable taskId: UUID,
@@ -146,6 +161,13 @@ internal class TaskController(
 
     @PutMapping("/tasks/{taskId}")
     @Operation(summary = "Update a task")
+    @ApiResponse(
+        responseCode = "200",
+        description = "OK",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.ETAG, ref = "#/components/headers/ETag")],
+    )
+    @ApiResponse(responseCode = "409", description = "The project or the task is archived, or the sprint is completed.")
     fun updateTask(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable taskId: UUID,
@@ -165,6 +187,13 @@ internal class TaskController(
 
     @PutMapping("/tasks/{taskId}/status")
     @Operation(summary = "Move a task to another status")
+    @ApiResponse(
+        responseCode = "200",
+        description = "OK",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.ETAG, ref = "#/components/headers/ETag")],
+    )
+    @ApiResponse(responseCode = "409", description = "The project or the task is archived.")
     fun changeStatus(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable taskId: UUID,
@@ -184,6 +213,13 @@ internal class TaskController(
 
     @PutMapping("/tasks/{taskId}/assignees")
     @Operation(summary = "Replace the people a task is assigned to")
+    @ApiResponse(
+        responseCode = "200",
+        description = "OK",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.ETAG, ref = "#/components/headers/ETag")],
+    )
+    @ApiResponse(responseCode = "409", description = "The project or the task is archived.")
     fun changeAssignees(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable taskId: UUID,
@@ -203,6 +239,13 @@ internal class TaskController(
 
     @PutMapping("/tasks/{taskId}/placement")
     @Operation(summary = "Put a task in a status and a sprint, before another task or last")
+    @ApiResponse(
+        responseCode = "200",
+        description = "OK",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.ETAG, ref = "#/components/headers/ETag")],
+    )
+    @ApiResponse(responseCode = "409", description = "The project or the task is archived, or the sprint is completed.")
     fun placeTask(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable taskId: UUID,
@@ -222,6 +265,8 @@ internal class TaskController(
 
     @DeleteMapping("/tasks/{taskId}")
     @Operation(summary = "Archive a task")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "409", description = "The project or the task is archived.")
     fun archiveTask(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable taskId: UUID,
@@ -237,6 +282,8 @@ internal class TaskController(
 
     @PostMapping("/tasks/archivals")
     @Operation(summary = "Archive several tasks, all of them or none")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "409", description = "The project or the task is archived.")
     fun archiveTasks(
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @RequestBody

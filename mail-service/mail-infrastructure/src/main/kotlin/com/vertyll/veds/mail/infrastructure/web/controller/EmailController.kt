@@ -12,6 +12,7 @@ import com.vertyll.veds.mail.infrastructure.web.dto.SendEmailRequest
 import com.vertyll.veds.shared.web.paging.PageQuery
 import com.vertyll.veds.shared.web.paging.PagedResponse
 import com.vertyll.veds.sharederror.ApiException
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import jakarta.validation.Valid
 import org.springdoc.core.annotations.ParameterObject
 import org.springframework.http.HttpStatus
@@ -40,6 +41,8 @@ internal class EmailController(
 
     @PostMapping("/messages")
     @PreAuthorize("@authz.has('MAIL_SEND')")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "502", description = "The mail server did not take the message.")
     fun sendEmail(
         @Valid @RequestBody
         request: SendEmailRequest,
@@ -63,6 +66,7 @@ internal class EmailController(
 
     @PostMapping("/message-batches")
     @PreAuthorize("@authz.has('MAIL_SEND')")
+    @ApiResponse(responseCode = "207", description = "Multi-Status", useReturnTypeSchema = true)
     fun sendBatchEmail(
         @Valid @RequestBody
         request: SendBatchEmailRequest,

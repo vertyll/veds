@@ -14,6 +14,7 @@ import com.vertyll.veds.shared.web.paging.PageQuery
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import com.vertyll.veds.sharederror.ApiException
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springdoc.core.annotations.ParameterObject
@@ -58,6 +59,7 @@ internal class WorkLogController(
 
     @PostMapping("/tasks/{taskId}/work-log-entries")
     @Operation(summary = "Log work against a task")
+    @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true)
     fun logWork(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable taskId: UUID,
@@ -89,6 +91,7 @@ internal class WorkLogController(
 
     @DeleteMapping("/work-log-entries/{entryId}")
     @Operation(summary = "Delete a work log entry")
+    @ApiResponse(responseCode = "204", description = "No Content")
     fun deleteEntry(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable entryId: UUID,

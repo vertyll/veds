@@ -8,6 +8,7 @@ import com.vertyll.veds.iam.infrastructure.web.dto.RegisterPermissionCatalogueRe
 import com.vertyll.veds.shared.web.security.PublicEndpoint
 import com.vertyll.veds.sharederror.ApiException
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -26,6 +27,7 @@ internal class PermissionCatalogueController(
 ) {
     @PostMapping("/catalogue")
     @Operation(summary = "Register the permissions a module declares")
+    @ApiResponse(responseCode = "204", description = "No Content")
     fun register(
         @Valid @RequestBody request: RegisterPermissionCatalogueRequest,
     ): ResponseEntity<Unit> {

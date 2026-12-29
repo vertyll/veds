@@ -7,6 +7,7 @@ import com.vertyll.veds.iam.infrastructure.web.dto.AccountLanguageRequest
 import com.vertyll.veds.iam.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.security.ScopedToCaller
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.ResponseEntity
@@ -37,6 +38,7 @@ internal class SecurityController(
 
     @PutMapping("/language")
     @Operation(summary = "Store the language Keycloak's pages show the caller in")
+    @ApiResponse(responseCode = "204", description = "No Content")
     fun keepLanguage(
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @RequestBody request: AccountLanguageRequest,

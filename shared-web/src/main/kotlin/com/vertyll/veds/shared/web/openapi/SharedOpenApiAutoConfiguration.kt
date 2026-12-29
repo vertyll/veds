@@ -6,8 +6,8 @@ import io.swagger.v3.oas.models.Components
 import io.swagger.v3.oas.models.OpenAPI
 import io.swagger.v3.oas.models.info.Contact
 import io.swagger.v3.oas.models.info.Info
-import io.swagger.v3.oas.models.security.SecurityRequirement
 import io.swagger.v3.oas.models.security.SecurityScheme
+import org.springdoc.core.customizers.OperationCustomizer
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
@@ -59,13 +59,13 @@ internal class SharedOpenApiAutoConfiguration {
                     ),
             ).components(
                 Components().addSecuritySchemes(
-                    BEARER_SCHEME,
+                    OperationDescriptions.BEARER,
                     SecurityScheme()
                         .type(SecurityScheme.Type.HTTP)
                         .scheme("bearer")
                         .bearerFormat("JWT"),
                 ),
-            ).addSecurityItem(SecurityRequirement().addList(BEARER_SCHEME))
+            )
     }
 
     /** Names the fields in the description as the API writes them; springdoc reads the models with a mapper of its own. */
@@ -80,6 +80,11 @@ internal class SharedOpenApiAutoConfiguration {
                 .build(),
         )
 
+    /** Says of every endpoint which permission it asks for and how it refuses. */
+    @Bean
+    @ConditionalOnClass(OperationCustomizer::class)
+    fun operationDescriptions() = OperationDescriptions()
+
     /** Describes as open the enumerations that the modules of the service declare so. */
     @Bean
     @ConditionalOnClass(ModelConverter::class)
@@ -87,7 +92,6 @@ internal class SharedOpenApiAutoConfiguration {
     fun openEnumerationConverter(declared: List<OpenEnumerations>): ModelConverter = OpenEnumerationConverter(declared)
 
     private companion object {
-        private const val BEARER_SCHEME = "bearer-jwt"
         private const val ONLY_THIS_PRODUCT = "component-internal"
         private const val FALLBACK_NAME = "veds-service"
     }

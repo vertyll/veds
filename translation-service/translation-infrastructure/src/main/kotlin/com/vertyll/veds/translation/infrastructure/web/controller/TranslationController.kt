@@ -6,6 +6,10 @@ import com.vertyll.veds.translation.application.dto.ListResponse
 import com.vertyll.veds.translation.application.port.inbound.query.TranslationQueryUseCase
 import com.vertyll.veds.translation.infrastructure.web.dto.CatalogueResponse
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.headers.Header
+import io.swagger.v3.oas.annotations.media.Content
+import io.swagger.v3.oas.annotations.media.Schema
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.CacheControl
 import org.springframework.http.ResponseEntity
@@ -24,6 +28,20 @@ internal class TranslationController(
     /** A client asks each time whether the texts have changed, so that a changed one is not shown as it was. */
     @GetMapping("/{language}")
     @Operation(summary = "Get every effective translation for one language")
+    @ApiResponse(
+        responseCode = "200",
+        description = "The texts of the language.",
+        useReturnTypeSchema = true,
+        headers = [
+            Header(name = "ETag", description = "Changes with the texts.", schema = Schema(type = "string")),
+            Header(
+                name = "Cache-Control",
+                description = "Always no-cache: ask each time, with If-None-Match.",
+                schema = Schema(type = "string"),
+            ),
+        ],
+    )
+    @ApiResponse(responseCode = "304", description = "The texts are as the client has them.", content = [Content()])
     fun snapshot(
         @PathVariable language: String,
     ): ResponseEntity<CatalogueResponse> {
@@ -31,7 +49,7 @@ internal class TranslationController(
 
         return ResponseEntity
             .ok()
-            .eTag("\"${snapshot.version}\"")
+            .eTag("W/\"${snapshot.version}\"")
             .cacheControl(CacheControl.noCache())
             .body(CatalogueResponse(snapshot.language, snapshot.entries))
     }

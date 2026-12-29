@@ -12,6 +12,7 @@ import com.vertyll.veds.file.infrastructure.web.dto.RequestUploadRequest
 import com.vertyll.veds.file.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -38,6 +39,7 @@ internal class FileController(
 ) {
     @PostMapping("/upload-tickets")
     @Operation(summary = "Ask for permission to upload and get a signed URL")
+    @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true)
     fun requestUpload(
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @RequestBody
@@ -49,6 +51,8 @@ internal class FileController(
 
     @PutMapping("/{fileId}/confirmation")
     @Operation(summary = "Confirm that the upload completed")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The upload is not awaited, or the file has not reached the storage.")
     fun confirmUpload(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable fileId: UUID,
@@ -59,6 +63,8 @@ internal class FileController(
 
     @PutMapping("/{fileId}/attachment")
     @Operation(summary = "Bind a confirmed file to the aggregate that owns it")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The upload of the file is not confirmed.")
     fun attach(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable fileId: UUID,
@@ -78,6 +84,8 @@ internal class FileController(
 
     @GetMapping("/{fileId}/download-ticket")
     @Operation(summary = "Get a short-lived URL to download the file")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The upload of the file is not confirmed.")
     fun requestDownload(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable fileId: UUID,
@@ -88,6 +96,7 @@ internal class FileController(
 
     @DeleteMapping("/{fileId}")
     @Operation(summary = "Delete a file")
+    @ApiResponse(responseCode = "204", description = "No Content")
     fun delete(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable fileId: UUID,

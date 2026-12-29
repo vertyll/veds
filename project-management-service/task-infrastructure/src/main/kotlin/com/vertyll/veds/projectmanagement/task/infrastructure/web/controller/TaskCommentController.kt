@@ -10,6 +10,7 @@ import com.vertyll.veds.projectmanagement.task.infrastructure.web.security.Curre
 import com.vertyll.veds.shared.web.http.ETagUtils
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpHeaders
@@ -46,6 +47,7 @@ internal class TaskCommentController(
 
     @PostMapping("/tasks/{taskId}/comments")
     @Operation(summary = "Add a comment to a task")
+    @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true)
     fun addComment(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable taskId: UUID,
@@ -77,6 +79,7 @@ internal class TaskCommentController(
 
     @DeleteMapping("/task-comments/{commentId}")
     @Operation(summary = "Delete a comment")
+    @ApiResponse(responseCode = "204", description = "No Content")
     fun deleteComment(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable commentId: UUID,

@@ -6,6 +6,7 @@ import com.vertyll.veds.translation.application.command.RegisterCatalogueCommand
 import com.vertyll.veds.translation.application.port.inbound.command.TranslationCommandUseCase
 import com.vertyll.veds.translation.infrastructure.web.dto.RegisterCatalogueRequest
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.ResponseEntity
@@ -23,6 +24,8 @@ internal class TranslationRegistrationController(
 ) {
     @PostMapping("/catalogue")
     @Operation(summary = "Register the calling service's translation keys")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "Another service owns one of the keys.")
     fun register(
         @Valid @RequestBody
         request: RegisterCatalogueRequest,

@@ -13,6 +13,7 @@ import com.vertyll.veds.translation.domain.model.TranslationStatus
 import com.vertyll.veds.translation.infrastructure.web.dto.OverrideTranslationRequest
 import com.vertyll.veds.translation.infrastructure.web.security.CurrentUser
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springdoc.core.annotations.ParameterObject
@@ -60,6 +61,8 @@ internal class TranslationAdminController(
     @PreAuthorize("@authz.has('TRANSLATIONS_EDIT')")
     @PutMapping("/keys/{key}/languages/{language}")
     @Operation(summary = "Set the translation of one key in one language")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The text cannot be changed.")
     fun override(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable key: String,
@@ -80,6 +83,8 @@ internal class TranslationAdminController(
     @PreAuthorize("@authz.has('TRANSLATIONS_EDIT')")
     @DeleteMapping("/keys/{key}/languages/{language}")
     @Operation(summary = "Drop an override and fall back to the shipped default")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The text cannot be changed.")
     fun clearOverride(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable key: String,

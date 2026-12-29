@@ -17,6 +17,7 @@ import com.vertyll.veds.shared.web.paging.PageQuery
 import com.vertyll.veds.shared.web.paging.PagedResponse
 import com.vertyll.veds.shared.web.security.ScopedToCaller
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springdoc.core.annotations.ParameterObject
@@ -73,6 +74,7 @@ internal class NotificationController(
 
     @PostMapping("/readings")
     @Operation(summary = "Mark notifications as read, those named or all of them")
+    @ApiResponse(responseCode = "204", description = "No Content")
     fun markRead(
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @RequestBody
@@ -85,6 +87,7 @@ internal class NotificationController(
 
     @PostMapping("/dismissals")
     @Operation(summary = "Take notifications off the list, those named or all of them")
+    @ApiResponse(responseCode = "204", description = "No Content")
     fun dismiss(
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @RequestBody

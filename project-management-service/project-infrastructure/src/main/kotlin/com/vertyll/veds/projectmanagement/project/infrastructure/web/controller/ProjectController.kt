@@ -19,6 +19,8 @@ import com.vertyll.veds.shared.web.paging.PagedResponse
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
+import io.swagger.v3.oas.annotations.headers.Header
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springdoc.core.annotations.ParameterObject
@@ -77,6 +79,13 @@ internal class ProjectController(
 
     @PostMapping
     @Operation(summary = "Create a new project")
+    @ApiResponse(
+        responseCode = "201",
+        description = "Created",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.LOCATION, ref = "#/components/headers/Location")],
+    )
+    @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true)
     fun createProject(
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @RequestBody
@@ -88,6 +97,12 @@ internal class ProjectController(
 
     @GetMapping("/{projectId}")
     @Operation(summary = "Get a project by id")
+    @ApiResponse(
+        responseCode = "200",
+        description = "OK",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.ETAG, ref = "#/components/headers/ETag")],
+    )
     fun getProject(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
@@ -114,6 +129,8 @@ internal class ProjectController(
 
     @GetMapping("/{projectId}/form")
     @Operation(summary = "Get what the settings of a project are filled from, with its labels in every language")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The project is archived.")
     fun getProjectForm(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
@@ -130,6 +147,13 @@ internal class ProjectController(
 
     @PutMapping("/{projectId}")
     @Operation(summary = "Update a project")
+    @ApiResponse(
+        responseCode = "200",
+        description = "OK",
+        useReturnTypeSchema = true,
+        headers = [Header(name = HttpHeaders.ETAG, ref = "#/components/headers/ETag")],
+    )
+    @ApiResponse(responseCode = "409", description = "The project is archived.")
     fun updateProject(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
@@ -149,6 +173,8 @@ internal class ProjectController(
 
     @DeleteMapping("/{projectId}")
     @Operation(summary = "Archive a project")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "409", description = "The project is archived.")
     fun archiveProject(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,

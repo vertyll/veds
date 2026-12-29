@@ -211,16 +211,16 @@ internal class ProjectApiIntegrationTest(
     fun `a list has the names in one language, and the form of a project the texts in every language`() {
         val projectId = aProject()
         val described =
-            """{"color":"#333333","stage":"TODO","translations":[""" +
-                """{"language":"en","name":"Label","description":"Described"},{"language":"pl","name":"Etykieta"}]}"""
+            """"color":"#333333","translations":[""" +
+                """{"language":"en","name":"Label","description":"Described"},{"language":"pl","name":"Etykieta"}]"""
         val expected =
             setOf(
                 mapOf("language" to "en", "name" to "Label", "description" to "Described"),
                 mapOf("language" to "pl", "name" to "Etykieta", "description" to null),
             )
 
-        for (collection in listOf("categories", "statuses")) {
-            val created = bodyOf(post("/projects/{id}/$collection", projectId).asOwner().json(described))
+        for ((collection, body) in mapOf("categories" to "{$described}", "statuses" to """{"stage":"TODO",$described}""")) {
+            val created = bodyOf(post("/projects/{id}/$collection", projectId).asOwner().json(body))
             val listed =
                 bodyOf(get("/projects/{id}/$collection", projectId).signedInAsOwner().header(HttpHeaders.ACCEPT_LANGUAGE, "pl"))
             val form = bodyOf(get("/projects/{id}/form", projectId).asOwner())

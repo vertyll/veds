@@ -12,6 +12,7 @@ import com.vertyll.veds.projectmanagement.task.infrastructure.web.security.Curre
 import com.vertyll.veds.shared.web.http.ETagUtils
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpHeaders
@@ -46,6 +47,8 @@ internal class SprintController(
 
     @PostMapping("/projects/{projectId}/sprints")
     @Operation(summary = "Plan a sprint")
+    @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The project is archived.")
     fun createSprint(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable projectId: UUID,
@@ -58,6 +61,8 @@ internal class SprintController(
 
     @PutMapping("/sprints/{sprintId}")
     @Operation(summary = "Change the name, goal and dates of a sprint")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The project is archived.")
     fun updateSprint(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable sprintId: UUID,
@@ -75,8 +80,10 @@ internal class SprintController(
         return ResponseEntity.ok(sprint)
     }
 
-    @PutMapping("/sprints/{sprintId}/start")
+    @PutMapping("/sprints/{sprintId}/activation")
     @Operation(summary = "Start a planned sprint")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The project is archived, the sprint is not planned, or another one is running.")
     fun startSprint(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable sprintId: UUID,
@@ -86,6 +93,8 @@ internal class SprintController(
 
     @PutMapping("/sprints/{sprintId}/completion")
     @Operation(summary = "Complete the running sprint and move its unfinished tasks on")
+    @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "409", description = "The project is archived, the sprint is not running, or the next one is completed.")
     fun completeSprint(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable sprintId: UUID,
@@ -96,6 +105,8 @@ internal class SprintController(
 
     @DeleteMapping("/sprints/{sprintId}")
     @Operation(summary = "Delete a planned sprint; its tasks return to the backlog")
+    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "409", description = "The project is archived, or the sprint has started.")
     fun deleteSprint(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable sprintId: UUID,
