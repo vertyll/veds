@@ -19,6 +19,7 @@ on:
       - "shared-messaging-kafka/**"
       - "iam-contracts/**"
       - "contracts/iam-service/role-permissions-changed/**"
+      - "config/spectral/**"
       - ".github/workflows/translation-service.yml"
       - ".github/workflows/_image.yml"
       - ".github/workflows/quality-checks.yml"
@@ -38,6 +39,7 @@ on:
       - "shared-messaging-kafka/**"
       - "iam-contracts/**"
       - "contracts/iam-service/role-permissions-changed/**"
+      - "config/spectral/**"
       - ".github/workflows/translation-service.yml"
       - ".github/workflows/_image.yml"
       - ".github/workflows/quality-checks.yml"
@@ -57,6 +59,7 @@ jobs:
     with:
       service: translation-service
       hexagonal: true
+      openapi: true
     secrets: inherit
 
   image:

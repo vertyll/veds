@@ -12,5 +12,5 @@ data class UpdateCommentRequest(
     val visibility: CommentVisibility? = null,
 ) {
     fun toCommand(): UpdateCommentCommand =
-        UpdateCommentCommand(content = content, attachmentIds = attachments.ids(), visibility = visibility)
+        UpdateCommentCommand(content = content.trim(), attachmentIds = attachments.ids(), visibility = visibility)
 }

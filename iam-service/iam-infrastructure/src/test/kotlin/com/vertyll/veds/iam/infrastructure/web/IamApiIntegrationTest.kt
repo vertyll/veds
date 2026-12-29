@@ -113,6 +113,18 @@ internal class IamApiIntegrationTest(
     }
 
     @Test
+    fun `the spaces around what a person types are not kept`() {
+        signIn()
+
+        mockMvc
+            .perform(put("/users/me").asPerson().json("""{"first_name":" Augusta ","last_name":"King ","address":"  "}"""))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.first_name").value("Augusta"))
+            .andExpect(jsonPath("$.last_name").value("King"))
+            .andExpect(jsonPath("$.address").isEmpty)
+    }
+
+    @Test
     fun `an administrator finds a person by id and by address`() {
         val id = signedInUserId()
 
@@ -163,6 +175,20 @@ internal class IamApiIntegrationTest(
         mockMvc.perform(get("/roles/{name}", name).asAdmin()).andExpect(status().isNotFound)
         assertTrue("createRole $name" in identityProvider.calls)
         assertTrue("deleteRole $name" in identityProvider.calls)
+    }
+
+    @Test
+    fun `an optional field may be left out, and a required one is named`() {
+        mockMvc
+            .perform(post("/roles").asAdmin().json("""{"name":"${aRoleName()}"}"""))
+            .andExpect(status().isCreated)
+
+        listOf("{}", """{"name":null}""").forEach { body ->
+            mockMvc
+                .perform(post("/roles").asAdmin().json(body))
+                .andExpect(status().isBadRequest)
+                .andExpect(jsonPath("$.fields.name").value("common.invalidValue"))
+        }
     }
 
     @Test

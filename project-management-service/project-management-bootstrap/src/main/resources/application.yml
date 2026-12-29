@@ -26,7 +26,11 @@ spring:
       group-id: project-management-service-group
 
 server:
-  port: ${SERVER_PORT:8084}
+  port: 8080
+
+logging:
+  level:
+    org.springframework.kafka: INFO
 
 management:
   endpoints:
@@ -46,7 +50,3 @@ application:
       api-id: 972d353b-def7-45d0-ae07-8e4ca7ee30b7
   translation:
     supported-languages: ${SUPPORTED_LANGUAGES:pl,en}
-
-logging:
-  level:
-    org.springframework.kafka: INFO

@@ -107,7 +107,7 @@ data class DocumentedLibrary(
 val documentedLibraries =
     listOf(
         DocumentedLibrary("shared-saga-api", "The saga vocabulary and the port an application service drives it through", true),
-        DocumentedLibrary("shared-translation", "Translation key DSL and the ICU message renderer", true),
+        DocumentedLibrary("shared-translation", "Translation catalogue files and the ICU message renderer", true),
         DocumentedLibrary("shared-authz", "Permission catalogue DSL, role scopes and the projection port", true),
         DocumentedLibrary("shared-error", "The error contract every service's catalogue implements", true),
         DocumentedLibrary("shared-flow", "The flow id that follows a request through the services' logs", true),

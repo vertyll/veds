@@ -58,20 +58,23 @@ internal class OperationDescriptions :
                 .addProperty("instance", StringSchema().format(URI_REFERENCE))
                 .addProperty("code", StringSchema().description("The key of the message to show.")),
         )
-        description.components
-            .addHeaders(
-                "ETag",
-                Header()
-                    .description("The version of the resource; a change sends it back in If-Match.")
-                    .schema(StringSchema()),
-            ).addHeaders(
-                "Location",
-                Header()
-                    .description("The address of what was created, relative to the request.")
-                    .schema(StringSchema().format(URI_REFERENCE)),
-            )
+        val used = headersIn(description)
+        DESCRIBED_WHEN_REFERRED_TO.filterKeys { "#/components/headers/$it" in used }.forEach { (name, header) ->
+            description.components.addHeaders(name, header)
+        }
         sayWhichFieldsAreLanguageTags(description)
     }
+
+    private fun headersIn(description: OpenAPI): Set<String> =
+        description.paths
+            .orEmpty()
+            .values
+            .asSequence()
+            .flatMap { it.readOperations() }
+            .flatMap { it.responses.values }
+            .flatMap { it.headers.orEmpty().values }
+            .mapNotNull { it.`$ref` }
+            .toSet()
 
     private fun sayWhichFieldsAreLanguageTags(description: OpenAPI) {
         val fields =
@@ -119,5 +122,17 @@ internal class OperationDescriptions :
         private const val PROBLEM = "Problem"
         private const val LANGUAGE = "language"
         private const val URI_REFERENCE = "uri-reference"
+
+        private val DESCRIBED_WHEN_REFERRED_TO =
+            mapOf(
+                "ETag" to
+                    Header()
+                        .description("The version of the resource; a change sends it back in If-Match.")
+                        .schema(StringSchema()),
+                "Location" to
+                    Header()
+                        .description("The address of what was created, relative to the request.")
+                        .schema(StringSchema().format(URI_REFERENCE)),
+            )
     }
 }

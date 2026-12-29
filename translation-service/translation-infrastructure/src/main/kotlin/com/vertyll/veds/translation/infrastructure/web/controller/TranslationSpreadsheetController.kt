@@ -25,7 +25,7 @@ import org.springframework.web.multipart.MultipartFile
 
 @RestController
 @RequestMapping("/admin/translations")
-@Tag(name = "Translation administration", description = "Spreadsheet import and export")
+@Tag(name = "Translation spreadsheets", description = "Spreadsheet import and export")
 @PreAuthorize("@authz.has('TRANSLATIONS_VIEW')")
 internal class TranslationSpreadsheetController(
     private val exports: TranslationExportUseCase,

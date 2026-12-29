@@ -26,7 +26,11 @@ spring:
       group-id: file-service-group
 
 server:
-  port: ${SERVER_PORT:8088}
+  port: 8080
+
+logging:
+  level:
+    org.springframework.kafka: INFO
 
 management:
   endpoints:
@@ -48,7 +52,3 @@ application:
     storage:
       upload-url-validity: 15m
       download-url-validity: 5m
-
-logging:
-  level:
-    org.springframework.kafka: INFO

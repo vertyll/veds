@@ -25,6 +25,9 @@ spring:
           starttls:
             enable: false
 
+server:
+  port: 8083
+
 springdoc:
   api-docs:
     enabled: true

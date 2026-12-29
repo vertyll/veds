@@ -12,5 +12,5 @@ data class CreateCommentRequest(
     val visibility: CommentVisibility = CommentVisibility.PROJECT,
 ) {
     fun toCommand(): CreateCommentCommand =
-        CreateCommentCommand(content = content, attachmentIds = attachments.ids(), visibility = visibility)
+        CreateCommentCommand(content = content.trim(), attachmentIds = attachments.ids(), visibility = visibility)
 }

@@ -11,6 +11,7 @@ import com.vertyll.veds.iam.domain.model.RoleScope
 import com.vertyll.veds.iam.infrastructure.web.dto.CreateRoleRequest
 import com.vertyll.veds.iam.infrastructure.web.dto.UpdateRoleRequest
 import com.vertyll.veds.shared.web.http.ETagUtils
+import com.vertyll.veds.shared.web.http.trimmedOrNull
 import com.vertyll.veds.sharederror.ApiException
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.headers.Header
@@ -91,7 +92,7 @@ internal class RoleController(
             roleServiceCommands.createRole(
                 CreateRoleCommand(
                     name = request.name,
-                    description = request.description,
+                    description = request.description.trimmedOrNull(),
                     permissions = request.permissions,
                     scope = RoleScope.fromString(request.scope) ?: throw ApiException(IamError.ROLE_NOT_FOUND),
                 ),
@@ -111,7 +112,7 @@ internal class RoleController(
         val role =
             roleServiceCommands.updateRole(
                 name = name,
-                command = UpdateRoleCommand(description = request.description, permissions = request.permissions),
+                command = UpdateRoleCommand(description = request.description.trimmedOrNull(), permissions = request.permissions),
                 version = version,
             )
         return ResponseEntity.ok(role)

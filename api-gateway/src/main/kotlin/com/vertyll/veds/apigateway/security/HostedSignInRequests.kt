@@ -12,7 +12,7 @@ import reactor.core.publisher.Mono
 /**
  * `GET /auth/authorize` starts the sign-in: Spring's request with PKCE, plus an allowed `kc_action`, the reader's
  * `theme`, passed on as `ui_theme`, and their `ui_locales`, so Keycloak's pages open in the theme and the language
- * FastDo shows. `return_to`, the page of FastDo to come back to, rides in the request itself, see [ReturnPage].
+ * FastDo shows. `register` opens Keycloak on its page for a new account. `return_to`, the page of FastDo to come back to, rides in the request itself, see [ReturnPage].
  */
 internal class HostedSignInRequests(
     registrations: ReactiveClientRegistrationRepository,
@@ -40,6 +40,7 @@ internal class HostedSignInRequests(
         val action = query.getFirst(KC_ACTION)?.takeIf { it in ALLOWED_ACTIONS || DELETE_CREDENTIAL.matches(it) }
         val theme = query.getFirst(THEME)?.takeIf { it in ALLOWED_THEMES }
         val language = query.getFirst(UI_LOCALES)?.takeIf { LANGUAGE_TAG.matches(it) }
+        val register = REGISTER in query
         val returnTo = ReturnPage.onThisSite(query.getFirst(ReturnPage.PARAMETER))
         return delegate.resolve(exchange, clientRegistrationId).map { authorization ->
             OAuth2AuthorizationRequest
@@ -48,6 +49,7 @@ internal class HostedSignInRequests(
                     action?.let { parameters[KC_ACTION] = it }
                     theme?.let { parameters[UI_THEME] = it }
                     language?.let { parameters[UI_LOCALES] = it }
+                    if (register) parameters[PROMPT] = PROMPT_CREATE
                 }.attributes { attributes -> returnTo?.let { attributes[ReturnPage.ATTRIBUTE] = it } }
                 .build()
         }
@@ -68,6 +70,9 @@ internal class HostedSignInRequests(
         // Keycloak shows a page in its default language when it has none of the ones asked for.
         private val LANGUAGE_TAG = Regex("[a-z]{2,3}(-[A-Za-z0-9]{2,8})*")
         private const val THEME = "theme"
+        private const val REGISTER = "register"
+        private const val PROMPT = "prompt"
+        private const val PROMPT_CREATE = "create"
         private const val UI_THEME = "ui_theme"
         private val ALLOWED_THEMES = setOf("light", "dark")
     }

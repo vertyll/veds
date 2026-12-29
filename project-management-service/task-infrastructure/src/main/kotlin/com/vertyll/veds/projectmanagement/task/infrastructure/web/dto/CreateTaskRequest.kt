@@ -4,6 +4,7 @@ import com.vertyll.veds.projectmanagement.task.application.command.CreateTaskCom
 import com.vertyll.veds.projectmanagement.task.application.dto.ObjectReference
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskPriority
 import com.vertyll.veds.projectmanagement.task.domain.model.TaskType
+import com.vertyll.veds.shared.web.http.trimmedOrNull
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
@@ -36,8 +37,8 @@ data class CreateTaskRequest(
     fun toCommand(projectId: UUID): CreateTaskCommand =
         CreateTaskCommand(
             projectId = projectId,
-            name = name,
-            description = description,
+            name = name.trim(),
+            description = description.trimmedOrNull(),
             priority = priority,
             plan =
                 taskPlanOf(

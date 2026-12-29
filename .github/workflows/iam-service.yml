@@ -21,6 +21,7 @@ on:
       - "contracts/mail-service/**"
       - "shared-authz/**"
       - "shared-translation/**"
+      - "config/spectral/**"
       - ".github/workflows/iam-service.yml"
       - ".github/workflows/_image.yml"
       - ".github/workflows/quality-checks.yml"
@@ -42,6 +43,7 @@ on:
       - "contracts/mail-service/**"
       - "shared-authz/**"
       - "shared-translation/**"
+      - "config/spectral/**"
       - ".github/workflows/iam-service.yml"
       - ".github/workflows/_image.yml"
       - ".github/workflows/quality-checks.yml"
@@ -61,6 +63,7 @@ jobs:
     with:
       service: iam-service
       hexagonal: true
+      openapi: true
     secrets: inherit
 
   image:

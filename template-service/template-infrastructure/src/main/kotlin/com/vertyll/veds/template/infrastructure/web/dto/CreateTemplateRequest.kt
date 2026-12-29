@@ -11,7 +11,7 @@ data class CreateTemplateRequest(
 ) {
     fun toCommand(): CreateTemplateCommand =
         CreateTemplateCommand(
-            name = name,
+            name = name.trim(),
             payload = payload,
         )
 }

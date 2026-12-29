@@ -32,7 +32,7 @@ Kotlin standard library only, unless the table names another dependency. Safe to
 | Module               | Responsibility                                                                                         |
 |----------------------|--------------------------------------------------------------------------------------------------------|
 | `shared-saga-api`    | The saga vocabulary, plus `SagaProcessPort` and the `SagaSnapshot` an application service sees         |
-| `shared-translation` | The key-declaration DSL, the ICU renderer and pattern validation (ICU4J is its one dependency)         |
+| `shared-translation` | The reader of translation files, the ICU renderer and pattern validation (on ICU4J and Jackson)        |
 | `shared-authz`       | The permission-declaration DSL, role scopes, and the projection port every service implements          |
 | `shared-error`       | `DomainError` and `ApiException`: the contract each service's error catalog implements                 |
 | `shared-flow`        | `FlowId`: the id that follows a request through the logs of the services (SLF4J is its one dependency) |
@@ -40,14 +40,14 @@ Kotlin standard library only, unless the table names another dependency. Safe to
 
 ### Spring
 
-| Module                      | Responsibility                                                                                                                |
-|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------|
-| `shared-web`                | Keycloak JWT converters (servlet and reactive), the error-to-HTTP mapping, ETag helpers, links between pages, config defaults |
-| `shared-messaging-kafka`    | Transactional outbox and inbox — contract, JPA mapping and adapters — plus Avro and Schema Registry wiring                    |
-| `shared-saga-engine`        | One service's local saga: the state machine, compensation, the watchdog, and the JPA flavor of its ports                      |
-| `shared-translation-client` | Start-up registration of a service's translation keys with `translation-service`                                              |
-| `shared-authz-client`       | Start-up registration of a service's permission catalog with `iam-service`                                                    |
-| `shared-archunit`           | The architecture rules every service is checked against, as executable tests                                                  |
+| Module                      | Responsibility                                                                                                                                       |
+|-----------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `shared-web`                | Keycloak JWT converters (servlet and reactive), the error-to-HTTP mapping, ETag helpers, the trimming of texts, links between pages, config defaults |
+| `shared-messaging-kafka`    | Transactional outbox and inbox — contract, JPA mapping and adapters — plus Avro and Schema Registry wiring                                           |
+| `shared-saga-engine`        | One service's local saga: the state machine, compensation, the watchdog, and the JPA flavor of its ports                                             |
+| `shared-translation-client` | Start-up registration of a service's translation keys with `translation-service`                                                                     |
+| `shared-authz-client`       | Start-up registration of a service's permission catalog with `iam-service`                                                                           |
+| `shared-archunit`           | The architecture rules every service is checked against, as executable tests                                                                         |
 
 ## The dependency graph
 

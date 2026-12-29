@@ -163,6 +163,14 @@ Under Podman they also need `DOCKER_HOST` and `TESTCONTAINERS_RYUK_DISABLED` —
 Each service serves its own Swagger UI at `/swagger-ui.html` — for example
 `http://localhost:8084/swagger-ui.html` for project-management-service.
 
+`ApiDescriptionIntegrationTest` of a service writes its OpenAPI description to `build/openapi/openapi.json`, and CI
+lints it with Spectral by the rules in `config/spectral/ruleset.yaml`, most of which follow the Zalando guidelines. By
+hand, after the integration tests:
+
+```bash
+npx --yes @stoplight/spectral-cli@6.17.1 lint "*-service/*/build/openapi/openapi.json" --ruleset config/spectral/ruleset.yaml --fail-severity warn
+```
+
 Library API documentation is generated with Dokka:
 
 ```bash

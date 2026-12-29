@@ -2,6 +2,7 @@ package com.vertyll.veds.projectmanagement.project.infrastructure.web.dto
 
 import com.vertyll.veds.projectmanagement.project.domain.model.LanguageTag
 import com.vertyll.veds.projectmanagement.project.domain.model.Translation
+import com.vertyll.veds.shared.web.http.trimmedOrNull
 import jakarta.validation.constraints.NotBlank
 
 data class TranslationDto(
@@ -13,8 +14,8 @@ data class TranslationDto(
     fun toDomain(): Translation =
         Translation(
             language = LanguageTag.of(language),
-            name = name,
-            description = description,
+            name = name.trim(),
+            description = description.trimmedOrNull(),
         )
 
     companion object {

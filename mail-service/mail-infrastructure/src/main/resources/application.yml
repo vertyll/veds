@@ -40,7 +40,11 @@ spring:
           writetimeout: 5000
 
 server:
-  port: ${SERVER_PORT:8083}
+  port: 8080
+
+logging:
+  level:
+    org.springframework.kafka: INFO
 
 management:
   endpoints:
@@ -58,7 +62,3 @@ application:
   shared:
     openapi:
       api-id: 43739d05-f1eb-412a-b694-3b7caa8174fb
-
-logging:
-  level:
-    org.springframework.kafka: INFO

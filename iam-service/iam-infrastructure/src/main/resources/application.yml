@@ -26,7 +26,11 @@ spring:
       group-id: iam-service-group
 
 server:
-  port: ${SERVER_PORT:8082}
+  port: 8080
+
+logging:
+  level:
+    org.springframework.kafka: INFO
 
 management:
   endpoints:
@@ -44,7 +48,3 @@ application:
   shared:
     openapi:
       api-id: d47002c2-d4f4-4c57-875f-22b9f7ec12dc
-
-logging:
-  level:
-    org.springframework.kafka: INFO

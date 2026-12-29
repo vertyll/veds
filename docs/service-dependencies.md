@@ -31,7 +31,7 @@ only when some consumer takes it without the rest.
 | Library                     | Framework | Taken by | Holds                                                                         |
 |-----------------------------|-----------|----------|-------------------------------------------------------------------------------|
 | `shared-saga-api`           | none      | 6        | `Saga`, `SagaStep`, `SagaStatus`, `SagaStepStatus`, `SagaTypeValue`           |
-| `shared-translation`        | none      | 7        | Key-declaration DSL and the ICU message renderer                              |
+| `shared-translation`        | none      | 7        | Reader of translation files and ICU message renderer                          |
 | `shared-web`                | Spring    | **9**    | Keycloak JWT converters (servlet + reactive), ETag/optimistic-locking helpers |
 | `shared-messaging-kafka`    | Spring    | 7        | Transactional outbox, idempotent consumption, Avro serialization              |
 | `shared-saga-engine`        | Spring    | 6        | One service's local saga: state machine, compensation, watchdog, JPA entities |

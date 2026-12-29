@@ -2,6 +2,7 @@ package com.vertyll.veds.iam.infrastructure.web.dto
 
 import com.vertyll.veds.iam.application.command.UpdateProfileCommand
 import com.vertyll.veds.iam.application.dto.ObjectReference
+import com.vertyll.veds.shared.web.http.trimmedOrNull
 import jakarta.validation.constraints.NotBlank
 
 data class UpdateProfileRequest(
@@ -15,10 +16,10 @@ data class UpdateProfileRequest(
 ) {
     fun toCommand(): UpdateProfileCommand =
         UpdateProfileCommand(
-            firstName = firstName,
-            lastName = lastName,
+            firstName = firstName.trim(),
+            lastName = lastName.trim(),
             avatarFileId = avatar?.id,
-            phoneNumber = phoneNumber,
-            address = address,
+            phoneNumber = phoneNumber.trimmedOrNull(),
+            address = address.trimmedOrNull(),
         )
 }

@@ -25,6 +25,7 @@ on:
       - "shared-authz/**"
       - "shared-authz-client/**"
       - "shared-translation/**"
+      - "config/spectral/**"
       - ".github/workflows/project-management-service.yml"
       - ".github/workflows/_image.yml"
       - ".github/workflows/quality-checks.yml"
@@ -50,6 +51,7 @@ on:
       - "shared-authz/**"
       - "shared-authz-client/**"
       - "shared-translation/**"
+      - "config/spectral/**"
       - ".github/workflows/project-management-service.yml"
       - ".github/workflows/_image.yml"
       - ".github/workflows/quality-checks.yml"
@@ -69,6 +71,7 @@ jobs:
     with:
       service: project-management-service
       hexagonal: true
+      openapi: true
     secrets: inherit
 
   image:

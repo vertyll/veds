@@ -121,6 +121,7 @@ permissions of their own register them with iam-service; no service calls anothe
 
 - Docker for development environment.
 - Detekt for static code analysis.
+- Spectral for linting the OpenAPI description.
 - ktlint for code formatting.
 - ArchUnit for executable architecture rules.
 - Dokka for code documentation.

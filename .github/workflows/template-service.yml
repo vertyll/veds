@@ -18,6 +18,7 @@ on:
       - "template-contracts/**"
       - "shared-authz/**"
       - "shared-translation/**"
+      - "config/spectral/**"
       - ".github/workflows/template-service.yml"
       - ".github/workflows/quality-checks.yml"
   pull_request:
@@ -37,6 +38,7 @@ on:
       - "template-contracts/**"
       - "shared-authz/**"
       - "shared-translation/**"
+      - "config/spectral/**"
       - ".github/workflows/template-service.yml"
       - ".github/workflows/quality-checks.yml"
   workflow_dispatch:
@@ -55,4 +57,5 @@ jobs:
     with:
       service: template-service
       hexagonal: true
+      openapi: true
     secrets: inherit

@@ -101,9 +101,10 @@ internal class ProjectApiIntegrationTest(
         val projectId = aProject()
 
         mockMvc
-            .perform(put("/projects/{id}", projectId).asOwner().json("""{"name":"Artemis"}"""))
+            .perform(put("/projects/{id}", projectId).asOwner().json("""{"name":" Artemis ","description":"  "}"""))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.name").value("Artemis"))
+            .andExpect(jsonPath("$.description").isEmpty)
     }
 
     @Test

@@ -24,9 +24,13 @@ internal class AuthController(
     private val keycloakSessions: KeycloakSessions,
 ) {
     data class SessionResponse(
-        val userId: String,
-        val email: String,
+        val user: SessionUser,
         val roles: List<String>,
+    )
+
+    data class SessionUser(
+        val id: String,
+        val email: String,
     )
 
     /**
@@ -51,8 +55,7 @@ internal class AuthController(
                 val token = authentication.token
                 ResponseEntity.ok(
                     SessionResponse(
-                        userId = authentication.name,
-                        email = token.getClaimAsString("email").orEmpty(),
+                        user = SessionUser(id = authentication.name, email = token.getClaimAsString("email").orEmpty()),
                         roles = applicationRoles(token.getClaimAsMap(REALM_ACCESS_CLAIM)?.get(ROLES_CLAIM)),
                     ),
                 )

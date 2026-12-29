@@ -17,6 +17,10 @@ management:
     mail:
       enabled: false
 
+springdoc:
+  api-docs:
+    enabled: true
+
 application:
   paging:
     cursor-key: AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=

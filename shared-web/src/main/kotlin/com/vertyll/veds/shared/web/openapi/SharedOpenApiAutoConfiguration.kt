@@ -1,5 +1,6 @@
 package com.vertyll.veds.shared.web.openapi
 
+import com.vertyll.veds.sharedpaging.PageCursor
 import io.swagger.v3.core.converter.ModelConverter
 import io.swagger.v3.core.jackson.ModelResolver
 import io.swagger.v3.oas.models.Components
@@ -8,6 +9,7 @@ import io.swagger.v3.oas.models.info.Contact
 import io.swagger.v3.oas.models.info.Info
 import io.swagger.v3.oas.models.security.SecurityScheme
 import org.springdoc.core.customizers.OperationCustomizer
+import org.springdoc.core.utils.SpringDocUtils
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
@@ -34,6 +36,14 @@ import tools.jackson.databind.json.JsonMapper
 @ConditionalOnBooleanProperty("springdoc.api-docs.enabled")
 @EnableConfigurationProperties(SharedOpenApiProperties::class)
 internal class SharedOpenApiAutoConfiguration {
+    init {
+        // A cursor is written as an address and read from a text.
+        SpringDocUtils
+            .getConfig()
+            .replaceWithClass(PageCursor::class.java, String::class.java)
+            .addSimpleTypesForParameterObject(PageCursor::class.java)
+    }
+
     /**
      * `spring.application.name` reaches Kotlin as a platform type, so the analyzer reads the
      * second elvis as dead. It is not: a service that sets no name gets [FALLBACK_NAME].
@@ -78,7 +88,7 @@ internal class SharedOpenApiAutoConfiguration {
                 .builder()
                 .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
                 .build(),
-        )
+        ).openapi31(true)
 
     /** Says of every endpoint which permission it asks for and how it refuses. */
     @Bean

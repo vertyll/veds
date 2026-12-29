@@ -21,6 +21,7 @@ on:
       - "iam-contracts/**"
       - "contracts/**"
       - "shared-translation/**"
+      - "config/spectral/**"
       - ".github/workflows/notification-service.yml"
       - ".github/workflows/_image.yml"
       - ".github/workflows/quality-checks.yml"
@@ -42,6 +43,7 @@ on:
       - "iam-contracts/**"
       - "contracts/**"
       - "shared-translation/**"
+      - "config/spectral/**"
       - ".github/workflows/notification-service.yml"
       - ".github/workflows/_image.yml"
       - ".github/workflows/quality-checks.yml"
@@ -61,6 +63,7 @@ jobs:
     with:
       service: notification-service
       hexagonal: true
+      openapi: true
     secrets: inherit
 
   image:

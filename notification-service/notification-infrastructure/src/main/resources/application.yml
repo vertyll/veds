@@ -26,7 +26,11 @@ spring:
       group-id: notification-service-group
 
 server:
-  port: ${SERVER_PORT:8086}
+  port: 8080
+
+logging:
+  level:
+    org.springframework.kafka: INFO
 
 management:
   endpoints:
@@ -44,7 +48,3 @@ application:
   shared:
     openapi:
       api-id: 0ab1e8b2-1f3f-4cd2-9822-fa1cca7337b2
-
-logging:
-  level:
-    org.springframework.kafka: INFO

@@ -1,6 +1,7 @@
 package com.vertyll.veds.projectmanagement.task.infrastructure.web.dto
 
 import com.vertyll.veds.projectmanagement.task.application.command.DescribeSprintCommand
+import com.vertyll.veds.shared.web.http.trimmedOrNull
 import jakarta.validation.constraints.AssertTrue
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
@@ -20,7 +21,7 @@ data class DescribeSprintRequest(
     fun toCommand(): DescribeSprintCommand =
         DescribeSprintCommand(
             name = name.trim(),
-            goal = goal?.trim()?.takeIf { it.isNotEmpty() },
+            goal = goal.trimmedOrNull(),
             startDate = startDate,
             endDate = endDate,
         )

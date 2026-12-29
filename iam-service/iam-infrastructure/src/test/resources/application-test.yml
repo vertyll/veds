@@ -9,6 +9,10 @@ spring:
     properties:
       schema.registry.url: mock://iam-service-test
 
+springdoc:
+  api-docs:
+    enabled: true
+
 application:
   paging:
     cursor-key: AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=

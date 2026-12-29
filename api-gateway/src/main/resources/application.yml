@@ -80,7 +80,7 @@ spring:
         enabled: false
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: 8080
   compression:
     enabled: true
   reactive:
@@ -92,12 +92,6 @@ server:
         secure: true
         path: /
 
-springdoc:
-  api-docs:
-    enabled: false
-  swagger-ui:
-    enabled: false
-
 management:
   endpoints:
     web:
@@ -107,6 +101,12 @@ management:
     health:
       probes:
         enabled: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 
 application:
   redis:

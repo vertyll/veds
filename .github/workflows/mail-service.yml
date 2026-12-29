@@ -24,6 +24,7 @@ on:
       - "shared-authz/**"
       - "shared-authz-client/**"
       - "shared-translation/**"
+      - "config/spectral/**"
       - ".github/workflows/mail-service.yml"
       - ".github/workflows/_image.yml"
       - ".github/workflows/quality-checks.yml"
@@ -48,6 +49,7 @@ on:
       - "shared-authz/**"
       - "shared-authz-client/**"
       - "shared-translation/**"
+      - "config/spectral/**"
       - ".github/workflows/mail-service.yml"
       - ".github/workflows/_image.yml"
       - ".github/workflows/quality-checks.yml"
@@ -67,6 +69,7 @@ jobs:
     with:
       service: mail-service
       hexagonal: true
+      openapi: true
     secrets: inherit
 
   image:

@@ -17,6 +17,11 @@ on:
         required: false
         type: boolean
         default: false
+      openapi:
+        description: Lint the description of the API, which a test of the service writes
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -130,6 +135,17 @@ jobs:
       - name: Test
         working-directory: ${{ inputs.service }}
         run: ./gradlew --no-daemon test -PintegrationTests
+
+      - name: Set up Node.js
+        if: ${{ inputs.openapi }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Lint the description of the API
+        if: ${{ inputs.openapi }}
+        working-directory: ${{ inputs.service }}
+        run: npx --yes @stoplight/spectral-cli@6.17.1 lint "*/build/openapi/openapi.json" --ruleset ../config/spectral/ruleset.yaml --fail-severity warn --fail-on-unmatched-globs
 
       - name: Analyze
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

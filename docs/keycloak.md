@@ -10,7 +10,7 @@ Keycloak is the identity provider (IdP) for the application. It handles:
 
 > [!IMPORTANT]
 >
-> The realm JSON export: `keycloak/realm-config/realm-export.json` is automatically imported **on first startup** via
+> The realm JSON export: `keycloak/realm-export.json` is automatically imported **on first startup** via
 > Docker Compose volume mount. You do **not** need to configure Keycloak manually. An existing realm is never
 > re-imported: to load a changed export locally, remove the `veds_keycloak-postgres-data` volume and start Keycloak
 > again.
@@ -140,6 +140,9 @@ localhost, every port), for a year. Being a shared record rather than a message,
 reader moves between them: through a sign-in, a cancelled account action, whose redirect drops the `ui_theme` FastDo
 also sends through the gateway, the browser's history or another tab.
 
+With `register` in its query, `/auth/authorize` opens Keycloak's page for a new account instead of the sign-in page: the
+gateway adds `prompt=create`, which OpenID Connect defines for it.
+
 The language goes both ways too. FastDo adds `ui_locales` to `/auth/authorize`, and the gateway passes it to Keycloak
 when it is a language tag, which picks the sign-in page's language. Keycloak shows a signed-in person their account's
 language instead, so FastDo stores a signed-in reader's choice there at once and again before an account action, with
@@ -173,7 +176,7 @@ Role names are owned by **two places only**:
 
 | Location           | Details                                                                                                                                                                                                                                                                           |
 |--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Keycloak realm** | (`keycloak/realm-config/realm-export.json`) — the runtime source of truth issued in every access token's `realm_access.roles` claim.                                                                                                                                              |
+| **Keycloak realm** | (`keycloak/realm-export.json`) — the runtime source of truth issued in every access token's `realm_access.roles` claim.                                                                                                                                                           |
 | **iam-service**    | (`iam-service/iam-domain/.../domain/model/RoleType.kt`) — a type-safe mirror used by iam-service alone: `RoleInitializer` seeds the database, and `UserProvisioningService` gives a new account the `USER` role. iam-service is its own build, so no other service can import it. |
 
 > [!NOTE]

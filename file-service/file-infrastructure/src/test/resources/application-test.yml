@@ -9,6 +9,10 @@ spring:
     properties:
       schema.registry.url: mock://file-service-test
 
+springdoc:
+  api-docs:
+    enabled: true
+
 application:
   translation:
     client:

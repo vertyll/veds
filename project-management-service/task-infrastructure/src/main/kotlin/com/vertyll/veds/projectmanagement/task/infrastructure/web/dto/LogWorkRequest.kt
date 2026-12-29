@@ -2,6 +2,7 @@ package com.vertyll.veds.projectmanagement.task.infrastructure.web.dto
 
 import com.vertyll.veds.projectmanagement.task.application.command.LogWorkCommand
 import com.vertyll.veds.projectmanagement.task.domain.model.WorkLogEntry
+import com.vertyll.veds.shared.web.http.trimmedOrNull
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 import org.hibernate.validator.constraints.time.DurationMax
@@ -25,7 +26,7 @@ data class LogWorkRequest(
         LogWorkCommand(
             minutes = requireNotNull(duration).toMinutes().toInt(),
             workDate = requireNotNull(workDate),
-            description = description?.takeIf { it.isNotBlank() },
+            description = description.trimmedOrNull(),
             hidden = hidden,
         )
 }

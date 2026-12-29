@@ -12,7 +12,9 @@ import com.vertyll.veds.mail.infrastructure.web.dto.SendEmailRequest
 import com.vertyll.veds.shared.web.paging.PageQuery
 import com.vertyll.veds.shared.web.paging.PagedResponse
 import com.vertyll.veds.sharederror.ApiException
+import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse
+import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springdoc.core.annotations.ParameterObject
 import org.springframework.http.HttpStatus
@@ -25,12 +27,14 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
+@Tag(name = "Mail", description = "Sending messages, and the log of those sent")
 @RequestMapping("/mail")
 internal class EmailController(
     private val emailService: EmailUseCase,
     private val emailBatchService: EmailBatchUseCase,
 ) {
     @GetMapping("/logs")
+    @Operation(summary = "Get the log of the messages by pages")
     @PreAuthorize("@authz.has('MAIL_LOGS_VIEW')")
     fun getEmailLogs(
         @Valid @ParameterObject page: PageQuery,
@@ -40,6 +44,7 @@ internal class EmailController(
     }
 
     @PostMapping("/messages")
+    @Operation(summary = "Send a message")
     @PreAuthorize("@authz.has('MAIL_SEND')")
     @ApiResponse(responseCode = "204", description = "No Content")
     @ApiResponse(responseCode = "502", description = "The mail server did not take the message.")
@@ -65,6 +70,7 @@ internal class EmailController(
     }
 
     @PostMapping("/message-batches")
+    @Operation(summary = "Send a message to many people")
     @PreAuthorize("@authz.has('MAIL_SEND')")
     @ApiResponse(responseCode = "207", description = "Multi-Status", useReturnTypeSchema = true)
     fun sendBatchEmail(

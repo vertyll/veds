@@ -172,6 +172,11 @@ internal class HostedSignInTest {
     }
 
     @Test
+    fun `authorize opens the page for a new account when asked to`() {
+        assertEquals("create", authorizationSentFor("register", "").getFirst("prompt"))
+    }
+
+    @Test
     fun `authorize passes on the removal of a credential named by its id`() {
         val action = "delete_credential:90062308-97cf-410a-afe5-06680a07a349"
 
@@ -190,7 +195,12 @@ internal class HostedSignInTest {
     private fun parameterSentFor(
         name: String,
         value: String,
-    ): String? {
+    ): String? = authorizationSentFor(name, value).getFirst(name)
+
+    private fun authorizationSentFor(
+        name: String,
+        value: String,
+    ): MultiValueMap<String, String> {
         val result =
             client
                 .get()
@@ -200,7 +210,7 @@ internal class HostedSignInTest {
                 .isFound
                 .expectBody()
                 .returnResult()
-        return queryOf(requireNotNull(result.responseHeaders.location).toString()).getFirst(name)
+        return queryOf(requireNotNull(result.responseHeaders.location).toString())
     }
 
     @Test

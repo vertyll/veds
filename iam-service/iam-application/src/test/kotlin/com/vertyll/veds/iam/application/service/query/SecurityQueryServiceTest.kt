@@ -18,7 +18,7 @@ internal class SecurityQueryServiceTest {
         val settings = service.getSecuritySettings(keycloakId)
 
         assertFalse(settings.twoFactor.enabled)
-        assertNull(settings.twoFactor.credentialId)
+        assertNull(settings.twoFactor.credential)
     }
 
     @Test
@@ -28,7 +28,7 @@ internal class SecurityQueryServiceTest {
         val settings = service.getSecuritySettings(keycloakId)
 
         assertTrue(settings.twoFactor.enabled)
-        assertEquals("otp-1", settings.twoFactor.credentialId)
+        assertEquals("otp-1", settings.twoFactor.credential?.id)
         assertEquals(listOf("otp", "password"), settings.twoFactor.factors)
     }
 }
