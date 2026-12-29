@@ -8,6 +8,7 @@ import io.netty.handler.codec.http.websocketx.WebSocketClientHandshakeException
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.ArgumentMatchers.any
 import org.mockito.ArgumentMatchers.anyString
 import org.mockito.Mockito.never
@@ -16,6 +17,8 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.test.system.CapturedOutput
+import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.context.annotation.Import
 import org.springframework.data.redis.core.ReactiveStringRedisTemplate
@@ -332,6 +335,19 @@ internal class HostedSignInTest {
             .isUnauthorized
             .expectHeader()
             .exists(FlowId.HEADER)
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension::class)
+    fun `what the gateway logs for a request stands under its flow id`(output: CapturedOutput) {
+        `when`(refreshTokens.getTokenResponse(any()))
+            .thenReturn(Mono.error(OAuth2AuthorizationException(OAuth2Error(OAuth2ErrorCodes.INVALID_GRANT))))
+        val browser = signedIn(EXPIRING_SECONDS)
+
+        browser.send(client.get().uri("/tasks/1").header(FlowId.HEADER, "flow-8"))
+
+        val logged = output.lines().single { "Keycloak refused the refresh" in it }
+        assertTrue("[flow-8]" in logged, logged)
     }
 
     @Test

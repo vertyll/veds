@@ -71,6 +71,8 @@ dependencies {
     compileOnly(libs.spring.boot.restclient)
     // Reactor: only the reactive converter and filter need it, and the gateway brings it
     compileOnly("io.projectreactor:reactor-core")
+    // Carries the flow id between the threads of a reactive request: only the gateway brings it
+    compileOnly(libs.micrometer.context.propagation)
     // The service brings these: the container's mapper, which a problem document is serialized with,
     // the servlet API, and the validator that checks the constraints on the configuration properties
     compileOnly(libs.jackson.databind)
@@ -87,6 +89,7 @@ dependencies {
     testImplementation(libs.jakarta.persistence.api)
     testImplementation(libs.spring.boot.restclient)
     testImplementation("io.projectreactor:reactor-core")
+    testImplementation(libs.micrometer.context.propagation)
 }
 
 // ktlint and detekt run on the Kotlin compiler they declare, which the Spring Boot BOM would replace with the Kotlin it manages.

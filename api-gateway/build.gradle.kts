@@ -52,6 +52,8 @@ dependencies {
 
     implementation(libs.bundles.spring.boot.gateway)
     implementation(libs.bundles.gateway.kotlin)
+    // With spring.reactor.context-propagation, the flow id follows a request from thread to thread
+    runtimeOnly(libs.micrometer.context.propagation)
 
     implementation(libs.springdoc.openapi.starter.webflux.ui)
 

@@ -8,6 +8,10 @@ spring:
   main:
     web-application-type: reactive
 
+  # Every thread a request moves to logs under the request's flow id.
+  reactor:
+    context-propagation: auto
+
   data:
     redis:
       port: ${REDIS_PORT:6379}

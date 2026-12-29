@@ -160,9 +160,9 @@ an id may look like.
 | a line of a log        | `[<flow-id>]` before the name of the logger, from the logging context under the key `flow_id` |
 
 So the mail sent for an invitation is found under the id of the request that invited. What no request began, such as a
-scheduled job, gets an id of its own. The gateway passes the id on and returns it, but its own lines are logged without
-it, as a reactive request moves between threads. A correlation id is something else: it names a saga, which may take
-several requests.
+scheduled job, gets an id of its own. At the gateway, where a reactive request moves between threads, Micrometer's
+context propagation puts each of them under the id (`spring.reactor.context-propagation`). A correlation id is
+something else: it names a saga, which may take several requests.
 
 ### Collections are paged
 

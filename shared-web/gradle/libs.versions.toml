@@ -19,6 +19,7 @@ spring-boot-starter-security = { module = "org.springframework.boot:spring-boot-
 spring-boot-starter-oauth2-resource-server = { module = "org.springframework.boot:spring-boot-starter-oauth2-resource-server" }
 
 spring-boot-restclient = { module = "org.springframework.boot:spring-boot-restclient" }
+micrometer-context-propagation = { module = "io.micrometer:context-propagation" }
 
 springframework-tx = { module = "org.springframework:spring-tx" }
 
