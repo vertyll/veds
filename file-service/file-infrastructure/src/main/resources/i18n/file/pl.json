@@ -1,0 +1,11 @@
+{
+  "file.notFound": "Nie znaleziono pliku.",
+  "file.notAvailable": "Plik nie jest jeszcze dostępny.",
+  "file.contentTypeNotAllowed": "Ten typ pliku nie jest dozwolony tutaj.",
+  "file.tooLarge": "Plik jest za duży.",
+  "file.uploadNotPending": "Ten plik został już przesłany.",
+  "file.objectMissingInStorage": "Przesyłanie nie zostało zakończone.",
+  "validation.file.nameRequired": "Nazwa pliku jest wymagana.",
+  "validation.file.contentTypeRequired": "Typ pliku jest wymagany.",
+  "validation.file.sizePositive": "Rozmiar pliku musi być dodatni."
+}

@@ -1,0 +1,21 @@
+{
+  "iam.user.notFound": "User not found.",
+  "iam.user.versionMismatch": "Somebody changed this in the meantime. Refresh and try again.",
+  "iam.role.notFound": "Role not found.",
+  "iam.role.alreadyExists": "A role with this name already exists.",
+  "iam.role.isSystem": "This role belongs to the platform and cannot be deleted.",
+  "iam.role.stillAssigned": "The role is still assigned to users.",
+  "iam.scope.unknown": "There is no such scope.",
+  "iam.permission.outOfScope": "This permission cannot be held by a role in that scope.",
+  "iam.role.lastUnrestricted": "This is the last role holding every permission; it cannot be removed.",
+  "iam.permission.notFound": "Permission not found.",
+  "iam.role.defaultNotConfigured": "The default role is not configured.",
+  "validation.iam.emailInvalid": "Invalid e-mail address.",
+  "validation.iam.firstNameRequired": "First name is required.",
+  "validation.iam.languageInvalid": "Invalid language tag.",
+  "validation.iam.lastNameRequired": "Last name is required.",
+  "iam.user.alreadyExists": "An account with this address already exists.",
+  "iam.identityProvider.failed": "The account could not be created.",
+  "iam.role.user.description": "Standard application user",
+  "iam.role.admin.description": "Application administrator"
+}

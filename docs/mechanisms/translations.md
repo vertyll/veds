@@ -71,16 +71,22 @@ language that is, so the client can mark it.
 
 **Code owns the keys. Administrators own the text.**
 
-Each service declares its keys with the DSL in `shared-translation`:
+Each service ships its keys in files, one per language, `i18n/<folder>/<language>.json`:
 
-```kotlin
-val catalogue = translations("project-management-service") {
-    key("project.memberCount") {
-        pl("{count, plural, one{# członek} few{# członkowie} many{# członków} other{# członka}}")
-        en("{count, plural, one{# member} other{# members}}")
-    }
+```json
+{
+  "project.memberCount": "{count, plural, one{# member} other{# members}}"
 }
 ```
+
+`translationCatalogue` in `shared-translation` reads them, given the name of the service and of the folder:
+
+```kotlin
+translationCatalogue(sourceService = "project-management-service", folder = "project")
+```
+
+The files hold text only, so a translator can work on them without reading Kotlin. The folder keeps modules that share a
+classpath apart, such as `project` and `task`.
 
 At start-up the service registers this with `translation-service`. Registration runs off the
 start-up thread and retries every `application.translation.client.registration-retry-interval` until it is
@@ -147,8 +153,8 @@ keys.
 ### Where `interface.*` lives
 
 The labels, titles and hints of the web interface belong to no bounded context, so no service that emits messages can
-declare them. `translation-service` ships them as a catalog of their own, `interface`, in `catalogue/interface/pl.json`
-and `en.json`: files rather than the DSL, as there are hundreds of them. A key may be in one of the files only: see
+declare them. `translation-service` ships them as a catalog of their own, `interface`, in `i18n/interface/pl.json`
+and `en.json`. A key may be in one of the files only: see
 [one language is enough](#one-language-is-enough). The interface holds no text itself, so an administrator can correct
 every word it shows, and a new label is released with this service before the interface that uses it.
 
@@ -191,7 +197,7 @@ Patterns are validated by one rule, `IcuPatternValidator`, wherever a text enter
 
 | When                               | On failure                                             |
 |------------------------------------|--------------------------------------------------------|
-| a service declares its catalog     | the service does not start                             |
+| a service reads its files          | the service does not start                             |
 | `translation-service` registers it | the registration is refused, and nothing is stored     |
 | an administrator saves a text      | `translation.value.invalidIcuPattern`, with the reason |
 | a spreadsheet is imported          | nothing is imported, and every error is listed         |

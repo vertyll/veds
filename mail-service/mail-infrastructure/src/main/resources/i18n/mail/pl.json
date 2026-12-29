@@ -1,0 +1,7 @@
+{
+  "mail.delivery.failed": "Nie udało się wysłać wiadomości.",
+  "mail.template.unknown": "Nieznana nazwa szablonu wiadomości.",
+  "validation.mail.recipientsRequired": "Wymagany jest co najmniej jeden odbiorca.",
+  "validation.mail.recipientEmailRequired": "Adres odbiorcy jest wymagany.",
+  "validation.mail.templateNameRequired": "Nazwa szablonu jest wymagana."
+}

@@ -1,0 +1,10 @@
+{
+  "notification.notFound": "Nie znaleziono powiadomienia.",
+  "notification.projectInvitation": "Zaproszenie do projektu {projectName}.",
+  "notification.projectMemberJoined": "Dołączono Cię do projektu jako {roleCode}.",
+  "notification.taskCreated": "Nowe zadanie: {taskName}.",
+  "notification.taskAssigned": "Przypisano Ci zadanie.",
+  "notification.taskStatusChanged": "Zmieniono status zadania.",
+  "notification.taskCommentAdded": "Nowy komentarz: {excerpt}",
+  "validation.notification.idsRequired": "Nie wskazano powiadomień."
+}

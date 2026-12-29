@@ -1,0 +1,10 @@
+{
+  "notification.notFound": "Notification not found.",
+  "notification.projectInvitation": "You have been invited to {projectName}.",
+  "notification.projectMemberJoined": "You joined the project as {roleCode}.",
+  "notification.taskCreated": "New task: {taskName}.",
+  "notification.taskAssigned": "A task was assigned to you.",
+  "notification.taskStatusChanged": "A task changed status.",
+  "notification.taskCommentAdded": "New comment: {excerpt}",
+  "validation.notification.idsRequired": "No notifications were given."
+}

@@ -1,7 +1,8 @@
 package com.vertyll.veds.shared.translation.client
 
 import com.sun.net.httpserver.HttpServer
-import com.vertyll.veds.sharedtranslation.translations
+import com.vertyll.veds.sharedtranslation.TranslationCatalogue
+import com.vertyll.veds.sharedtranslation.TranslationKeyDefinition
 import org.awaitility.Awaitility.await
 import org.springframework.boot.DefaultApplicationArguments
 import org.springframework.web.client.HttpServerErrorException
@@ -38,12 +39,16 @@ internal class TranslationCatalogueRegistrationTest {
         )
     private val registrar = TranslationCatalogueRegistrarAdapter(properties, RestClient.builder())
     private val catalogue =
-        translations("project-management-service") {
-            key("task.notFound") {
-                pl("Nie znaleziono zadania.")
-                en("Task not found.")
-            }
-        }
+        TranslationCatalogue(
+            sourceService = "project-management-service",
+            definitions =
+                listOf(
+                    TranslationKeyDefinition(
+                        key = "task.notFound",
+                        defaultValues = mapOf("pl" to "Nie znaleziono zadania.", "en" to "Task not found."),
+                    ),
+                ),
+        )
 
     @AfterTest
     fun stopTheServer() {

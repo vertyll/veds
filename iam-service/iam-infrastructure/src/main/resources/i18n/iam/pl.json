@@ -1,0 +1,21 @@
+{
+  "iam.user.notFound": "Nie znaleziono użytkownika.",
+  "iam.user.versionMismatch": "Ktoś zmienił te dane w międzyczasie. Odśwież i spróbuj ponownie.",
+  "iam.role.notFound": "Nie znaleziono roli.",
+  "iam.role.alreadyExists": "Rola o tej nazwie już istnieje.",
+  "iam.role.isSystem": "Tej roli nie można usunąć — należy do platformy.",
+  "iam.role.stillAssigned": "Rola jest nadal przypisana użytkownikom.",
+  "iam.scope.unknown": "Nie ma takiego zakresu.",
+  "iam.permission.outOfScope": "Tego uprawnienia nie można nadać roli o tym zakresie.",
+  "iam.role.lastUnrestricted": "To ostatnia rola z pełnymi uprawnieniami — nie można jej odebrać ani usunąć.",
+  "iam.permission.notFound": "Nie znaleziono uprawnienia.",
+  "iam.role.defaultNotConfigured": "Rola domyślna nie jest skonfigurowana.",
+  "validation.iam.emailInvalid": "Nieprawidłowy adres e-mail.",
+  "validation.iam.firstNameRequired": "Imię jest wymagane.",
+  "validation.iam.languageInvalid": "Nieprawidłowy znacznik języka.",
+  "validation.iam.lastNameRequired": "Nazwisko jest wymagane.",
+  "iam.user.alreadyExists": "Konto o tym adresie już istnieje.",
+  "iam.identityProvider.failed": "Nie udało się utworzyć konta.",
+  "iam.role.user.description": "Standardowy użytkownik aplikacji",
+  "iam.role.admin.description": "Administrator aplikacji"
+}

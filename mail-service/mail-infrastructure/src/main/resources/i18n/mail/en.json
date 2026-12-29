@@ -1,0 +1,7 @@
+{
+  "mail.delivery.failed": "The message could not be sent.",
+  "mail.template.unknown": "Unknown message template name.",
+  "validation.mail.recipientsRequired": "At least one recipient is required.",
+  "validation.mail.recipientEmailRequired": "The recipient address is required.",
+  "validation.mail.templateNameRequired": "A template name is required."
+}

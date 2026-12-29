@@ -50,8 +50,8 @@ tasks.jar {
 }
 
 dependencies {
-    // The key-declaration DSL whose catalogues this client ships to
-    // translation-service. `api`, because a service declares its keys with it.
+    // The catalogues this client ships to translation-service.
+    // `api`, because a service declares its keys with it.
     api("com.vertyll.veds:shared-translation")
 
     implementation(libs.spring.boot.starter)

@@ -11,7 +11,7 @@ plugins {
 
 group = "com.vertyll.veds"
 version = "0.0.1-SNAPSHOT"
-description = "Translation key declaration DSL and ICU message rendering, shared across services"
+description = "Translation catalogue files and ICU message rendering, shared across services"
 
 extra["author"] = "Mikołaj Gawron"
 extra["email"] = "gawrmiko@gmail.com"
@@ -27,16 +27,20 @@ configure<JavaPluginExtension> {
 }
 
 dependencies {
-    // ICU4J, and nothing from Spring.
+    // ICU4J and a JSON parser, and nothing from Spring.
     //
     // `java.text.MessageFormat` cannot do this job: it has no CLDR plural rules,
     // so Polish `one/few/many/other` — "1 zadanie", "3 zadania", "5 zadań" —
     // is simply not expressible. ICU4J carries the CLDR data.
     //
     // This module is referenced by application layers, which must stay
-    // framework-free, so it deliberately depends on nothing else.
+    // framework-free, so it deliberately depends on nothing else. Jackson reads the
+    // catalogue files and is `implementation`, so no layer can use it through here;
+    // the BOM only gives it the version Spring Boot manages.
     implementation(libs.kotlin.stdlib.jdk8)
     api(libs.icu4j)
+    implementation(platform(libs.spring.boot.dependencies))
+    implementation(libs.jackson.databind)
 
     testImplementation(libs.kotlin.test.junit5)
     testImplementation(libs.junit.jupiter)
