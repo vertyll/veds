@@ -1,12 +1,12 @@
 package com.vertyll.veds.sharederror
 
 /**
- * Refuses a request, naming the error from the service's own catalogue.
+ * Refuses a request, naming the error from the service's own catalog.
  *
  * Carries no HTTP status: the status follows from [ErrorKind], and the layer that
  * throws this has no business knowing about HTTP.
  *
- * @property error the entry of the catalogue this refusal names.
+ * @property error the entry of the catalog this refusal names.
  * @property params values the translated message interpolates, for example the
  *           identifier that was not found.
  * @param cause what this exception translates, when it translates one.

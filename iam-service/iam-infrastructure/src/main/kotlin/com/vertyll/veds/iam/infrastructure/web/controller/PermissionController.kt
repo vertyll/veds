@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/permissions")
-@Tag(name = "Permissions", description = "Platform permission catalogue")
+@Tag(name = "Permissions", description = "Platform permission catalog")
 @PreAuthorize("@authz.has('ROLES_VIEW')")
 internal class PermissionController(
     private val permissionQueries: PermissionQueryUseCase,

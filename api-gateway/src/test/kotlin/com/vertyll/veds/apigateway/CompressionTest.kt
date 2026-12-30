@@ -46,7 +46,7 @@ internal class CompressionTest {
 
     private companion object {
         private const val ETAG = "W/\"7\""
-        private val catalogue = """{"entries": {"common.save": "${"Save ".repeat(1_000)}"}}"""
+        private val catalog = """{"entries": {"common.save": "${"Save ".repeat(1_000)}"}}"""
         private val service: DisposableServer =
             HttpServer
                 .create()
@@ -54,9 +54,9 @@ internal class CompressionTest {
                 .handle { _, response ->
                     response
                         .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                        .header(HttpHeaders.CONTENT_LENGTH, catalogue.length.toString())
+                        .header(HttpHeaders.CONTENT_LENGTH, catalog.length.toString())
                         .header(HttpHeaders.ETAG, ETAG)
-                        .sendString(Mono.just(catalogue))
+                        .sendString(Mono.just(catalog))
                 }.bindNow()
 
         @JvmStatic

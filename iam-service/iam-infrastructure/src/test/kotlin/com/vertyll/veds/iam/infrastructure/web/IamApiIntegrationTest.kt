@@ -213,10 +213,10 @@ internal class IamApiIntegrationTest(
     }
 
     @Test
-    fun `a catalogue with an unknown scope is refused`() {
+    fun `a catalog with an unknown scope is refused`() {
         mockMvc
             .perform(
-                post("/internal/authz/catalogue").json(
+                post("/internal/authz/catalog").json(
                     """{"module":"odd","permissions":[{"name":"ODD_READ","scope":"NO_SUCH_SCOPE"}],"stock_roles":[]}""",
                 ),
             ).andExpect(status().isBadRequest)

@@ -8,7 +8,7 @@ import com.vertyll.veds.translation.domain.model.TranslationValue
 
 /** Finds everything that is wrong with the rows of a spreadsheet, so that the file is corrected once, not row by row. */
 internal class TranslationImportCheck(
-    private val catalogue: ImportedCatalogue,
+    private val catalog: ImportedCatalog,
 ) {
     fun rejectionsOf(rows: List<ImportedRowCommand>): List<RejectedTranslationResponse> {
         val seen = mutableSetOf<String>()
@@ -19,11 +19,11 @@ internal class TranslationImportCheck(
         row: ImportedRowCommand,
         repeated: Boolean,
     ): List<RejectedTranslationResponse> {
-        val key = catalogue.keyOf(row)
+        val key = catalog.keyOf(row)
         return when {
             repeated -> listOf(rejected(row = row, error = TranslationError.IMPORT_DUPLICATE_KEY))
             key == null -> listOf(rejected(row = row, error = TranslationError.KEY_NOT_FOUND, params = mapOf("key" to row.key)))
-            else -> catalogue.changesIn(row).mapNotNull { (current, text) -> rejectionOf(row, key.locked, current, text) }
+            else -> catalog.changesIn(row).mapNotNull { (current, text) -> rejectionOf(row, key.locked, current, text) }
         }
     }
 
@@ -45,7 +45,7 @@ internal class TranslationImportCheck(
             }
 
             else -> {
-                TranslationTextCheck.refusalOf(current = current, valuesOfKey = catalogue.valuesOf(row), text = text)?.let { refusal ->
+                TranslationTextCheck.refusalOf(current = current, valuesOfKey = catalog.valuesOf(row), text = text)?.let { refusal ->
                     RejectedTranslationResponse(
                         row = row.number,
                         key = row.key,

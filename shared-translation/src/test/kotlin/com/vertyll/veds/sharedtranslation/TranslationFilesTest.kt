@@ -9,9 +9,9 @@ import kotlin.test.assertFailsWith
 class TranslationFilesTest {
     @Test
     fun `carries the keys of every file and their languages`() {
-        val catalogue = translationCatalogue(sourceService = "sample-service", folder = "sample") { it.startsWith("sample.legal.") }
+        val catalog = translationCatalog(sourceService = "sample-service", folder = "sample") { it.startsWith("sample.legal.") }
 
-        assertEquals("sample-service", catalogue.sourceService)
+        assertEquals("sample-service", catalog.sourceService)
         assertEquals(
             listOf(
                 TranslationKeyDefinition(key = "sample.englishOnly", defaultValues = mapOf("en" to "Only here.")),
@@ -21,7 +21,7 @@ class TranslationFilesTest {
                     locked = true,
                 ),
             ),
-            catalogue.definitions,
+            catalog.definitions,
         )
     }
 
@@ -31,7 +31,7 @@ class TranslationFilesTest {
      */
     @Test
     fun `refuses a key written twice in one file`() {
-        val failure = assertFailsWith<StreamReadException> { translationCatalogue(sourceService = "sample-service", folder = "duplicated") }
+        val failure = assertFailsWith<StreamReadException> { translationCatalog(sourceService = "sample-service", folder = "duplicated") }
 
         assertContains(failure.message.orEmpty(), "sample.saved")
     }
@@ -43,7 +43,7 @@ class TranslationFilesTest {
     @Test
     fun `refuses a malformed pattern`() {
         val failure =
-            assertFailsWith<IllegalArgumentException> { translationCatalogue(sourceService = "sample-service", folder = "malformed") }
+            assertFailsWith<IllegalArgumentException> { translationCatalog(sourceService = "sample-service", folder = "malformed") }
 
         assertContains(failure.message.orEmpty(), "sample.count")
     }
@@ -51,7 +51,7 @@ class TranslationFilesTest {
     @Test
     fun `refuses a folder that lacks a language`() {
         val failure =
-            assertFailsWith<IllegalArgumentException> { translationCatalogue(sourceService = "sample-service", folder = "missing") }
+            assertFailsWith<IllegalArgumentException> { translationCatalog(sourceService = "sample-service", folder = "missing") }
 
         assertContains(failure.message.orEmpty(), "i18n/missing/pl.json")
     }

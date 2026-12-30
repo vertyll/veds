@@ -7,7 +7,7 @@ Answers: who decides what a person may do, and where that decision is made.
 | Concern                         | Owner                     | Where it lives                                  |
 |---------------------------------|---------------------------|-------------------------------------------------|
 | Who the person is               | Keycloak                  | the access token, `realm_access.roles`          |
-| Which permissions exist         | the service enforcing one | its `PermissionCatalogue`, declared in code     |
+| Which permissions exist         | the service enforcing one | its `PermissionCatalog`, declared in code       |
 | What a role grants              | iam-service               | `role`, `permission`, `role_permission_mapping` |
 | Whether this request is allowed | the service handling it   | its own projection, no call to iam              |
 
@@ -23,7 +23,7 @@ A permission is real only where some code checks it, so the catalog is code:
 
 ```kotlin
 @Bean
-fun taskPermissionCatalogue(): PermissionCatalogue =
+fun taskPermissionCatalog(): PermissionCatalog =
     permissions("task") {
         permission("VIEW_TASKS", "See the tasks of a project", RoleScope.PROJECT)
         permission("MANAGE_TASKS", "Create, edit and archive tasks", RoleScope.PROJECT)
@@ -33,7 +33,7 @@ fun taskPermissionCatalogue(): PermissionCatalogue =
 ```
 
 Each service registers its catalog with iam-service at start-up over HTTP
-(`POST /internal/authz/catalogue`). HTTP rather than an event, for the same
+(`POST /internal/authz/catalog`). HTTP rather than an event, for the same
 reason the translation catalog uses it: a rejected catalog is a deployment
 mistake and belongs in the log of the service that made it.
 
@@ -116,7 +116,7 @@ joins it.
 
 ## Adding a module
 
-1. Declare a `PermissionCatalogue` bean naming the module's permissions and their scope.
+1. Declare a `PermissionCatalog` bean naming the module's permissions and their scope.
 2. Depend on `shared-authz` and `shared-authz-client`, scan `com.vertyll.veds.shared.authz.client`, set
    `application.authz.client.base-url`.
 3. Keep a `role_permission_projection` table and a consumer of `role-permissions-changed`, filtered to the scope the

@@ -79,10 +79,10 @@ Each service ships its keys in files, one per language, `i18n/<folder>/<language
 }
 ```
 
-`translationCatalogue` in `shared-translation` reads them, given the name of the service and of the folder:
+`translationCatalog` in `shared-translation` reads them, given the name of the service and of the folder:
 
 ```kotlin
-translationCatalogue(sourceService = "project-management-service", folder = "project")
+translationCatalog(sourceService = "project-management-service", folder = "project")
 ```
 
 The files hold text only, so a translator can work on them without reading Kotlin. The folder keeps modules that share a

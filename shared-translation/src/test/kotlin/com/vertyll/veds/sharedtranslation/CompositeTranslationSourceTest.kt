@@ -19,7 +19,7 @@ class CompositeTranslationSourceTest {
     }
 
     /**
-     * Keeps mail going out with sensible text when the catalogue service was unreachable at
+     * Keeps mail going out with sensible text when the catalog service was unreachable at
      * start-up. It is not a per-key fallback: a key absent from both still renders as the key.
      */
     @Test

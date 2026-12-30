@@ -191,6 +191,6 @@ sonar {
         property("sonar.issue.ignore.multicriteria.repository.resourceKey", "**/persistence/repository/*.kt")
         property("sonar.issue.ignore.multicriteria.entity.ruleKey", "kotlin:S6524")
         property("sonar.issue.ignore.multicriteria.entity.resourceKey", "**/persistence/entity/*.kt")
-        property("sonar.cpd.exclusions", "**/config/TranslationCatalogueConfig.kt")
+        property("sonar.cpd.exclusions", "**/config/TranslationCatalogConfig.kt")
     }
 }

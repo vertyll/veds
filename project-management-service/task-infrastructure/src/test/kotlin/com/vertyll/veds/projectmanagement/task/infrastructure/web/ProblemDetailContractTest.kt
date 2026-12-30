@@ -22,7 +22,7 @@ internal class ProblemDetailContractTest(
     private fun caller() = jwt().jwt { it.subject(UUID.randomUUID().toString()).claim("email", "caller@example.com") }
 
     @Test
-    fun `a refusal is an RFC 9457 problem document naming the catalogue key`() {
+    fun `a refusal is an RFC 9457 problem document naming the catalog key`() {
         mockMvc
             .perform(get("/tasks/{id}", UUID.randomUUID()).header(HttpHeaders.ACCEPT_LANGUAGE, "pl").with(caller()))
             .andExpect(status().isNotFound)

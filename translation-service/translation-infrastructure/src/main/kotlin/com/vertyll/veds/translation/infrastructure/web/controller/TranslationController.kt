@@ -4,7 +4,7 @@ import com.vertyll.veds.shared.web.security.PublicEndpoint
 import com.vertyll.veds.translation.application.dto.LanguageResponse
 import com.vertyll.veds.translation.application.dto.ListResponse
 import com.vertyll.veds.translation.application.port.inbound.query.TranslationQueryUseCase
-import com.vertyll.veds.translation.infrastructure.web.dto.CatalogueResponse
+import com.vertyll.veds.translation.infrastructure.web.dto.CatalogResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.headers.Header
 import io.swagger.v3.oas.annotations.media.Content
@@ -21,8 +21,8 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/translations")
-@Tag(name = "Translations", description = "Public translation catalogue")
-@PublicEndpoint("the sign-in screen needs its catalogue before anyone has a token")
+@Tag(name = "Translations", description = "Public translation catalog")
+@PublicEndpoint("the sign-in screen needs its catalog before anyone has a token")
 internal class TranslationController(
     private val queries: TranslationQueryUseCase,
 ) {
@@ -45,14 +45,14 @@ internal class TranslationController(
     @ApiResponse(responseCode = "304", description = "The texts are as the client has them.", content = [Content()])
     fun snapshot(
         @PathVariable language: String,
-    ): ResponseEntity<CatalogueResponse> {
+    ): ResponseEntity<CatalogResponse> {
         val snapshot = queries.snapshot(language)
 
         return ResponseEntity
             .ok()
             .eTag("W/\"${snapshot.version}\"")
             .cacheControl(CacheControl.noCache())
-            .body(CatalogueResponse(snapshot.language, snapshot.entries))
+            .body(CatalogResponse(snapshot.language, snapshot.entries))
     }
 
     @GetMapping("/languages")

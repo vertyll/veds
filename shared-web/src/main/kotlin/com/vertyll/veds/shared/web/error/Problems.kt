@@ -9,7 +9,7 @@ import java.net.URI
  *
  * One place decides the shape so a servlet service and the reactive gateway
  * cannot drift apart. `type` is the address of the description of the problem in
- * `docs/problems.md`, and `title` its heading, both made from the catalogue key;
+ * `docs/problems.md`, and `title` its heading, both made from the catalog key;
  * a problem that says no more than its status has neither, which means
  * `about:blank`. `code` is the key itself, which a client translates, so
  * `detail` is left out: the prose belongs to `translation-service`. So is
@@ -37,7 +37,7 @@ object Problems {
     private val CATALOG = Regex("""^(common|iam|validation)\.""")
     private val WORD_BOUNDARY = Regex("""\.|(?<=[a-z0-9])(?=[A-Z])""")
 
-    /** A problem detail with [status], the catalogue key [code], and the optional [properties]. */
+    /** A problem detail with [status], the catalog key [code], and the optional [properties]. */
     fun of(
         status: HttpStatus,
         code: String,

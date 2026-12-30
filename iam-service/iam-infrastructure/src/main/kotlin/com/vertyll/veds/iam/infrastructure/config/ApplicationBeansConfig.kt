@@ -1,6 +1,6 @@
 package com.vertyll.veds.iam.infrastructure.config
 
-import com.vertyll.veds.iam.application.port.inbound.command.PermissionCatalogueUseCase
+import com.vertyll.veds.iam.application.port.inbound.command.PermissionCatalogUseCase
 import com.vertyll.veds.iam.application.port.inbound.command.ProvisionCurrentUserUseCase
 import com.vertyll.veds.iam.application.port.inbound.command.RoleCommandUseCase
 import com.vertyll.veds.iam.application.port.inbound.command.SecurityCommandUseCase
@@ -13,7 +13,7 @@ import com.vertyll.veds.iam.application.port.inbound.query.UserQueryUseCase
 import com.vertyll.veds.iam.application.port.outbound.AuthEventPublisherPort
 import com.vertyll.veds.iam.application.port.outbound.IdentityProviderPort
 import com.vertyll.veds.iam.application.port.outbound.RolePermissionsEventPublisherPort
-import com.vertyll.veds.iam.application.service.command.PermissionCatalogueService
+import com.vertyll.veds.iam.application.service.command.PermissionCatalogService
 import com.vertyll.veds.iam.application.service.command.RoleCommandService
 import com.vertyll.veds.iam.application.service.command.SecurityCommandService
 import com.vertyll.veds.iam.application.service.command.UserCommandService
@@ -54,15 +54,15 @@ internal class ApplicationBeansConfig {
         )
 
     @Bean
-    fun permissionCatalogueUseCase(
+    fun permissionCatalogUseCase(
         transactions: TransactionalUseCaseFactory,
         permissionRepository: PermissionRepository,
         roleRepository: RoleRepository,
         rolePermissionsEventPublisher: RolePermissionsEventPublisherPort,
-    ): PermissionCatalogueUseCase =
+    ): PermissionCatalogUseCase =
         transactions.wrap(
-            PermissionCatalogueUseCase::class.java,
-            PermissionCatalogueService(
+            PermissionCatalogUseCase::class.java,
+            PermissionCatalogService(
                 permissionRepository,
                 roleRepository,
                 rolePermissionsEventPublisher,

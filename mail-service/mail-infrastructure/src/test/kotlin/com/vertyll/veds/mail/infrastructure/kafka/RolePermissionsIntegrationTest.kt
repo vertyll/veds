@@ -7,7 +7,7 @@ import com.vertyll.veds.mail.infrastructure.persistence.repository.RolePermissio
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadSerializer
 import com.vertyll.veds.shared.messaging.event.Events
 import com.vertyll.veds.shared.messaging.kafka.CloudEventHeaders
-import com.vertyll.veds.sharedauthz.PermissionCatalogue
+import com.vertyll.veds.sharedauthz.PermissionCatalog
 import com.vertyll.veds.sharedauthz.RolePermissionsSource
 import org.apache.kafka.clients.producer.ProducerRecord
 import org.awaitility.Awaitility.await
@@ -24,7 +24,7 @@ internal class RolePermissionsIntegrationTest(
     private val serializer: AvroPayloadSerializer,
     private val roles: RolePermissionsJpaRepository,
     private val source: RolePermissionsSource,
-    private val catalogue: PermissionCatalogue,
+    private val catalog: PermissionCatalog,
 ) : IntegrationTestBase() {
     private fun change(
         role: String,
@@ -53,7 +53,7 @@ internal class RolePermissionsIntegrationTest(
 
     @Test
     fun `a role keeps only the permissions this service knows`() {
-        val known = catalogue.names.first()
+        val known = catalog.names.first()
 
         change("EDITOR", permissions = listOf(known, "SOMEONE_ELSES_PERMISSION"))
 
@@ -64,7 +64,7 @@ internal class RolePermissionsIntegrationTest(
 
     @Test
     fun `a removed role grants nothing any more`() {
-        change("TEMPORARY", permissions = listOf(catalogue.names.first()))
+        change("TEMPORARY", permissions = listOf(catalog.names.first()))
         await().atMost(TIMEOUT).until { roles.existsById("TEMPORARY") }
 
         change("TEMPORARY", removed = true, version = 1)
@@ -75,7 +75,7 @@ internal class RolePermissionsIntegrationTest(
 
     @Test
     fun `an older version that arrives late does not bring a removed role back`() {
-        val known = catalogue.names.first()
+        val known = catalog.names.first()
         change("RETIRED", removed = true, version = 3)
         change("RETIRED", permissions = listOf(known), version = 2)
         change("AFTER_THE_RETIRED_ROLE", permissions = listOf(known))
@@ -86,7 +86,7 @@ internal class RolePermissionsIntegrationTest(
 
     @Test
     fun `a role created anew under a removed name counts from the start`() {
-        val known = catalogue.names.first()
+        val known = catalog.names.first()
         change("REVIVED", removed = true, version = 3)
         change("REVIVED", permissions = listOf(known), generation = 2)
 
@@ -95,8 +95,8 @@ internal class RolePermissionsIntegrationTest(
 
     @Test
     fun `a project role is ignored, as mail belongs to no project`() {
-        change("PROJECT_VIEWER", scope = RoleScope.PROJECT, permissions = listOf(catalogue.names.first()))
-        change("AFTER_THE_PROJECT_ROLE", permissions = listOf(catalogue.names.first()))
+        change("PROJECT_VIEWER", scope = RoleScope.PROJECT, permissions = listOf(catalog.names.first()))
+        change("AFTER_THE_PROJECT_ROLE", permissions = listOf(catalog.names.first()))
 
         await().atMost(TIMEOUT).until { roles.existsById("AFTER_THE_PROJECT_ROLE") }
         assertFalse(roles.existsById("PROJECT_VIEWER"))

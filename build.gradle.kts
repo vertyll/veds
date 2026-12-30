@@ -107,9 +107,9 @@ data class DocumentedLibrary(
 val documentedLibraries =
     listOf(
         DocumentedLibrary("shared-saga-api", "The saga vocabulary and the port an application service drives it through", true),
-        DocumentedLibrary("shared-translation", "Translation catalogue files and the ICU message renderer", true),
-        DocumentedLibrary("shared-authz", "Permission catalogue DSL, role scopes and the projection port", true),
-        DocumentedLibrary("shared-error", "The error contract every service's catalogue implements", true),
+        DocumentedLibrary("shared-translation", "Translation catalog files and the ICU message renderer", true),
+        DocumentedLibrary("shared-authz", "Permission catalog DSL, role scopes and the projection port", true),
+        DocumentedLibrary("shared-error", "The error contract every service's catalog implements", true),
         DocumentedLibrary("shared-flow", "The flow id that follows a request through the services' logs", true),
         DocumentedLibrary("shared-paging", "Pages of a list read by cursor", true),
         DocumentedLibrary("shared-web", "Keycloak authentication, HTTP concurrency helpers and shared configuration", false),
@@ -120,7 +120,7 @@ val documentedLibraries =
             false,
         ),
         DocumentedLibrary("shared-translation-client", "Start-up registration of a service's translation keys", false),
-        DocumentedLibrary("shared-authz-client", "Start-up registration of a module's permission catalogue with iam-service", false),
+        DocumentedLibrary("shared-authz-client", "Start-up registration of a module's permission catalog with iam-service", false),
     )
 
 tasks.register("docs") {

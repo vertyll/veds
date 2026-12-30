@@ -1,10 +1,10 @@
 package com.vertyll.veds.translation.infrastructure.web.controller
 
 import com.vertyll.veds.shared.web.security.PublicEndpoint
-import com.vertyll.veds.translation.application.command.CatalogueEntryCommand
-import com.vertyll.veds.translation.application.command.RegisterCatalogueCommand
+import com.vertyll.veds.translation.application.command.CatalogEntryCommand
+import com.vertyll.veds.translation.application.command.RegisterCatalogCommand
 import com.vertyll.veds.translation.application.port.inbound.command.TranslationCommandUseCase
-import com.vertyll.veds.translation.infrastructure.web.dto.RegisterCatalogueRequest
+import com.vertyll.veds.translation.infrastructure.web.dto.RegisterCatalogRequest
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -22,21 +22,21 @@ import org.springframework.web.bind.annotation.RestController
 internal class TranslationRegistrationController(
     private val commands: TranslationCommandUseCase,
 ) {
-    @PostMapping("/catalogue")
+    @PostMapping("/catalog")
     @Operation(summary = "Register the calling service's translation keys")
     @ApiResponse(responseCode = "200", description = "OK", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "409", description = "Another service owns one of the keys.")
     fun register(
         @Valid @RequestBody
-        request: RegisterCatalogueRequest,
+        request: RegisterCatalogRequest,
     ): ResponseEntity<Int> {
         val applied =
-            commands.registerCatalogue(
-                RegisterCatalogueCommand(
+            commands.registerCatalog(
+                RegisterCatalogCommand(
                     sourceService = request.sourceService,
                     entries =
                         request.entries.map { entry ->
-                            CatalogueEntryCommand(
+                            CatalogEntryCommand(
                                 key = entry.key,
                                 description = entry.description,
                                 defaultValues = entry.defaultValues,

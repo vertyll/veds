@@ -11,7 +11,7 @@ plugins {
 
 group = "com.vertyll.veds"
 version = "0.0.1-SNAPSHOT"
-description = "Translation catalogue files and ICU message rendering, shared across services"
+description = "Translation catalog files and ICU message rendering, shared across services"
 
 extra["author"] = "Mikołaj Gawron"
 extra["email"] = "gawrmiko@gmail.com"
@@ -35,7 +35,7 @@ dependencies {
     //
     // This module is referenced by application layers, which must stay
     // framework-free, so it deliberately depends on nothing else. Jackson reads the
-    // catalogue files and is `implementation`, so no layer can use it through here;
+    // catalog files and is `implementation`, so no layer can use it through here;
     // the BOM only gives it the version Spring Boot manages.
     implementation(libs.kotlin.stdlib.jdk8)
     api(libs.icu4j)

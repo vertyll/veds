@@ -142,7 +142,7 @@ creating transaction, guarded by `UNIQUE (project_id, number)`.
 - An answer that carries an `ETag` or a `Location` names it in the `headers` of its `@ApiResponse`, which point to the
   two headers `OperationDescriptions` describes once. A field or a parameter called `language` is given the format
   `bcp47`.
-- The gateway compresses an answer of 2 KB or more (`server.compression`), so the tag of a translation catalogue is
+- The gateway compresses an answer of 2 KB or more (`server.compression`), so the tag of a translation catalog is
   weak, `W/"…"`: the compressed bytes are not the ones the service tagged.
 - An enumeration that may gain a value, such as the type of a notification, is declared in the `OpenEnumerations` of its
   module; the description then lists its values as `examples` marked "Extensible enum.", and a client has a default for

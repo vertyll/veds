@@ -16,7 +16,7 @@ plugins {
 
 group = "com.vertyll.veds"
 version = "0.0.1-SNAPSHOT"
-description = "Start-up registration of a service's permission catalogue with iam-service"
+description = "Start-up registration of a service's permission catalog with iam-service"
 
 extra["author"] = "Mikołaj Gawron"
 extra["email"] = "gawrmiko@gmail.com"
@@ -50,7 +50,7 @@ tasks.jar {
 }
 
 dependencies {
-    // The permission-declaration DSL whose catalogues this client ships to
+    // The permission-declaration DSL whose catalogs this client ships to
     // iam-service. `api`, because a service declares its permissions with it.
     api("com.vertyll.veds:shared-authz")
 

@@ -7,7 +7,7 @@ import com.vertyll.veds.mail.infrastructure.persistence.repository.RolePermissio
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadDeserializer
 import com.vertyll.veds.shared.messaging.kafka.CloudEventHeaders
 import com.vertyll.veds.shared.messaging.kafka.ProcessedEventGuard
-import com.vertyll.veds.sharedauthz.PermissionCatalogue
+import com.vertyll.veds.sharedauthz.PermissionCatalog
 import org.slf4j.LoggerFactory
 import org.springframework.kafka.annotation.KafkaListener
 import org.springframework.messaging.handler.annotation.Header
@@ -20,7 +20,7 @@ import java.time.Instant
 internal class RolePermissionsConsumerAdapter(
     private val avroPayloadDeserializer: AvroPayloadDeserializer,
     private val repository: RolePermissionsJpaRepository,
-    private val catalogue: PermissionCatalogue,
+    private val catalog: PermissionCatalog,
     private val processedEventGuard: ProcessedEventGuard,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
@@ -54,7 +54,7 @@ internal class RolePermissionsConsumerAdapter(
         entity.permissions =
             event.permissions
                 .mapTo(mutableSetOf()) { it.toString() }
-                .intersect(catalogue.names)
+                .intersect(catalog.names)
                 .toMutableSet()
         entity.unrestricted = event.unrestricted
         entity.generation = event.generation

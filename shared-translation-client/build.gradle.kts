@@ -50,7 +50,7 @@ tasks.jar {
 }
 
 dependencies {
-    // The catalogues this client ships to translation-service.
+    // The catalogs this client ships to translation-service.
     // `api`, because a service declares its keys with it.
     api("com.vertyll.veds:shared-translation")
 

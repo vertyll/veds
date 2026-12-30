@@ -1,0 +1,13 @@
+package com.vertyll.veds.translation.infrastructure.web.dto
+
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotEmpty
+
+data class CatalogEntryRequest(
+    @field:NotBlank(message = "validation.translation.keyRequired")
+    val key: String = "",
+    val description: String? = null,
+    @field:NotEmpty(message = "validation.translation.defaultValuesRequired")
+    val defaultValues: Map<String, String> = emptyMap(),
+    val locked: Boolean = false,
+)

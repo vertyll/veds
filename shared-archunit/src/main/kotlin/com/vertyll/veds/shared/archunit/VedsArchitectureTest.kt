@@ -41,7 +41,7 @@ abstract class VedsArchitectureTest(
             .importPackages(basePackage)
     }
 
-    /** Checks that `docs/problems.md` describes every refusal in the service's catalogue, as the `type` of each leads there. */
+    /** Checks that `docs/problems.md` describes every refusal in the service's catalog, as the `type` of each leads there. */
     @Test
     @DisplayName("every refusal is described")
     fun everyRefusalIsDescribed() {

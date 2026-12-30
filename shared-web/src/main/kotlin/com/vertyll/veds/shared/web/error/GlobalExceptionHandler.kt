@@ -22,9 +22,9 @@ import tools.jackson.databind.DatabindException
  *
  * A caller sees one media type — `application/problem+json` — and one identity per
  * kind of failure, so the front-end handles a refusal from any service the same
- * way. What changes is the key, and that comes from the service's own catalogue.
+ * way. What changes is the key, and that comes from the service's own catalog.
  *
- * `type` is the address of the problem's description; `code` is the catalogue key, by
+ * `type` is the address of the problem's description; `code` is the catalog key, by
  * which a client looks up its translation. `detail` is left out on
  * purpose: RFC 9457 wants prose there, and the prose belongs to
  * `translation-service`, which resolves `code` in the reader's own language.
@@ -43,7 +43,7 @@ import tools.jackson.databind.DatabindException
 class GlobalExceptionHandler {
     private val log = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)
 
-    /** Answers a refusal with the status of its [ErrorKind] and its catalogue key. */
+    /** Answers a refusal with the status of its [ErrorKind] and its catalog key. */
     @ExceptionHandler(ApiException::class)
     fun handleApiException(ex: ApiException): ProblemDetail {
         if (ex.error.kind == ErrorKind.MISCONFIGURED) {
@@ -72,7 +72,7 @@ class GlobalExceptionHandler {
     fun handleValidationExceptions(ex: MethodArgumentNotValidException): ProblemDetail {
         val fields =
             ex.bindingResult.fieldErrors.associate { error ->
-                // A value of the wrong type carries Spring's own sentence, not a key of the catalogue.
+                // A value of the wrong type carries Spring's own sentence, not a key of the catalog.
                 FieldNames.inApi(error.field) to (error.defaultMessage?.takeUnless { error.isBindingFailure } ?: INVALID_VALUE)
             }
         log.debug("Validation rejected: {}", fields)
@@ -115,7 +115,7 @@ class GlobalExceptionHandler {
      * so it is passed through untouched. Only what nothing recognized is a `500`.
      *
      * Such a document carries no `code`: that member names a key in a service's error
-     * catalogue, and a request rejected before it reached the application has no entry
+     * catalog, and a request rejected before it reached the application has no entry
      * in one. A client reads `status` for these, which is what it means.
      */
     @ExceptionHandler(Exception::class)

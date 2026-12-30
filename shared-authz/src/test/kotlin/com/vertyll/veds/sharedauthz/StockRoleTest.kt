@@ -8,14 +8,14 @@ import kotlin.test.assertFailsWith
 internal class StockRoleTest {
     @Test
     fun `a stock role keeps the permissions it grants`() {
-        val catalogue =
+        val catalog =
             permissions("task") {
                 permission("VIEW_TASKS", description = "See tasks")
                 stockRole("TASK_VIEWER", RoleScope.PROJECT, "VIEW_TASKS")
             }
 
-        assertEquals(setOf("VIEW_TASKS"), catalogue.stockRoles.single().permissions)
-        assertEquals("See tasks", catalogue.definitions.single().description)
+        assertEquals(setOf("VIEW_TASKS"), catalog.stockRoles.single().permissions)
+        assertEquals("See tasks", catalog.definitions.single().description)
     }
 
     @Test

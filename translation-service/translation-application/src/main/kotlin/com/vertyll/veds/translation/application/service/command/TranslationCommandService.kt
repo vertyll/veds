@@ -1,12 +1,12 @@
 package com.vertyll.veds.translation.application.service.command
 
 import com.vertyll.veds.sharederror.ApiException
-import com.vertyll.veds.translation.application.command.CatalogueEntryCommand
+import com.vertyll.veds.translation.application.command.CatalogEntryCommand
 import com.vertyll.veds.translation.application.command.ClearOverrideCommand
 import com.vertyll.veds.translation.application.command.ImportTranslationsCommand
 import com.vertyll.veds.translation.application.command.ImportedRowCommand
 import com.vertyll.veds.translation.application.command.OverrideTranslationCommand
-import com.vertyll.veds.translation.application.command.RegisterCatalogueCommand
+import com.vertyll.veds.translation.application.command.RegisterCatalogCommand
 import com.vertyll.veds.translation.application.dto.ImportResultResponse
 import com.vertyll.veds.translation.application.dto.TranslationValueResponse
 import com.vertyll.veds.translation.application.mapper.TranslationValueMapper
@@ -30,7 +30,7 @@ class TranslationCommandService(
     private val languageRepository: LanguageRepository,
     private val logger: UseCaseLogger,
 ) : TranslationCommandUseCase {
-    override fun registerCatalogue(command: RegisterCatalogueCommand): Int {
+    override fun registerCatalog(command: RegisterCatalogCommand): Int {
         val known = languageRepository.findAll().map { it.tag }.toSet()
         var applied = 0
 
@@ -63,13 +63,13 @@ class TranslationCommandService(
     }
 
     // A key nobody gave a text would show readers the key in every language.
-    private fun requireTexts(entries: List<CatalogueEntryCommand>) =
+    private fun requireTexts(entries: List<CatalogEntryCommand>) =
         entries
             .firstOrNull { (_, _, texts) -> texts.isEmpty() || texts.values.any(String::isBlank) }
             ?.let { throw ApiException(TranslationError.VALUE_REQUIRED, mapOf("key" to it.key)) }
 
     // Checked before anything is stored: a service built with an older library would otherwise seed what no one may save.
-    private fun requireValidPatterns(entries: List<CatalogueEntryCommand>) =
+    private fun requireValidPatterns(entries: List<CatalogEntryCommand>) =
         entries.forEach { entry ->
             entry.defaultValues.forEach { (rawTag, value) ->
                 TranslationTextCheck.patternRefusalOf(key = entry.key, tag = LanguageTag.of(rawTag), text = value)?.let { throw it }
@@ -77,7 +77,7 @@ class TranslationCommandService(
         }
 
     private fun keyDeclaredBy(
-        entry: CatalogueEntryCommand,
+        entry: CatalogEntryCommand,
         sourceService: String,
     ): TranslationKey {
         val existing =
@@ -142,8 +142,8 @@ class TranslationCommandService(
     }
 
     override fun import(command: ImportTranslationsCommand): ImportResultResponse {
-        val catalogue = catalogueOf(command.rows)
-        val rejections = TranslationImportCheck(catalogue).rejectionsOf(command.rows)
+        val catalog = catalogOf(command.rows)
+        val rejections = TranslationImportCheck(catalog).rejectionsOf(command.rows)
         if (rejections.isNotEmpty()) {
             logger.info("Import refused: {} errors", rejections.size)
             throw ApiException(
@@ -152,7 +152,7 @@ class TranslationCommandService(
             )
         }
 
-        val changes = command.rows.map { catalogue.changesIn(it) }.filter { it.isNotEmpty() }
+        val changes = command.rows.map { catalog.changesIn(it) }.filter { it.isNotEmpty() }
         valueRepository.saveAll(
             changes.flatten().map { (current, text) ->
                 if (text == current.defaultValue.orEmpty()) {
@@ -167,9 +167,9 @@ class TranslationCommandService(
         return result
     }
 
-    private fun catalogueOf(rows: List<ImportedRowCommand>): ImportedCatalogue {
+    private fun catalogOf(rows: List<ImportedRowCommand>): ImportedCatalog {
         val named = rows.map { it.key }.toSet()
-        return ImportedCatalogue(
+        return ImportedCatalog(
             keys = keyRepository.findAll().filter { it.key in named }.associateBy { it.key },
             values = valueRepository.findAllForKeys(named).associateBy { it.key to it.language },
             languages = languageRepository.findAll().map { it.tag },

@@ -34,7 +34,7 @@ internal class TranslationSpreadsheetController(
     private val spreadsheet: TranslationSpreadsheet,
 ) {
     @GetMapping("/export")
-    @Operation(summary = "Download the whole catalogue as a spreadsheet")
+    @Operation(summary = "Download the whole catalog as a spreadsheet")
     fun export(): ResponseEntity<ByteArray> {
         val languages = queries.languages().map { it.tag }
         val file = spreadsheet.write(languages, exports.exportRows())

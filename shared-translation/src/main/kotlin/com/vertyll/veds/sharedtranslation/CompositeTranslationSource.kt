@@ -7,7 +7,7 @@ package com.vertyll.veds.sharedtranslation
  * @param fallbackDefaults values the owning services declared, packaged at
  *           build time. Not a per-key fallback — a key missing from both still
  *           renders as the key — but enough to keep e-mails going out with
- *           sensible text when the catalogue service is unreachable at start-up.
+ *           sensible text when the catalog service is unreachable at start-up.
  */
 class CompositeTranslationSource(
     private val snapshots: () -> Map<String, TranslationSnapshot>,

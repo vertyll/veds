@@ -14,7 +14,7 @@ import kotlin.test.assertNull
  */
 class ProblemsTest {
     @Test
-    fun `a refusal names the problem by its catalogue key`() {
+    fun `a refusal names the problem by its catalog key`() {
         val problem = Problems.of(HttpStatus.NOT_FOUND, "task.notFound")
 
         assertEquals(404, problem.status)

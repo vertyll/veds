@@ -5,7 +5,7 @@ import com.vertyll.veds.iam.RoleScope
 import com.vertyll.veds.shared.messaging.avro.AvroPayloadDeserializer
 import com.vertyll.veds.shared.messaging.kafka.CloudEventHeaders
 import com.vertyll.veds.shared.messaging.kafka.ProcessedEventGuard
-import com.vertyll.veds.sharedauthz.PermissionCatalogue
+import com.vertyll.veds.sharedauthz.PermissionCatalog
 import com.vertyll.veds.translation.infrastructure.persistence.entity.RolePermissionsJpaEntity
 import com.vertyll.veds.translation.infrastructure.persistence.repository.RolePermissionsJpaRepository
 import org.slf4j.LoggerFactory
@@ -20,7 +20,7 @@ import java.time.Instant
 internal class RolePermissionsConsumerAdapter(
     private val avroPayloadDeserializer: AvroPayloadDeserializer,
     private val repository: RolePermissionsJpaRepository,
-    private val catalogue: PermissionCatalogue,
+    private val catalog: PermissionCatalog,
     private val processedEventGuard: ProcessedEventGuard,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
@@ -40,7 +40,7 @@ internal class RolePermissionsConsumerAdapter(
         val role = event.role.toString()
 
         if (event.scope != RoleScope.GLOBAL) {
-            logger.debug("Ignoring {} role {}: the catalogue is administered platform-wide", event.scope, role)
+            logger.debug("Ignoring {} role {}: the catalog is administered platform-wide", event.scope, role)
             return
         }
 
@@ -54,7 +54,7 @@ internal class RolePermissionsConsumerAdapter(
         entity.permissions =
             event.permissions
                 .mapTo(mutableSetOf()) { it.toString() }
-                .intersect(catalogue.names)
+                .intersect(catalog.names)
                 .toMutableSet()
         entity.unrestricted = event.unrestricted
         entity.generation = event.generation

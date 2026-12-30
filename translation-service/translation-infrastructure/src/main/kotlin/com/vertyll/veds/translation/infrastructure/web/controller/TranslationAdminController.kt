@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/admin/translations")
-@Tag(name = "Translation administration", description = "Editing the translation catalogue")
+@Tag(name = "Translation administration", description = "Editing the translation catalog")
 @PreAuthorize("@authz.has('TRANSLATIONS_VIEW')")
 internal class TranslationAdminController(
     private val commands: TranslationCommandUseCase,

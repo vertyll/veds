@@ -7,7 +7,7 @@ data class BatchItem(
     val id: String,
     /** The status a request for this one alone would have. */
     val status: Int,
-    /** What went wrong, a key of the translation catalogue. */
+    /** What went wrong, a key of the translation catalog. */
     val description: String? = null,
 ) {
     companion object {

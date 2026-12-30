@@ -11,12 +11,12 @@ import com.vertyll.veds.translation.application.POLISH
 import com.vertyll.veds.translation.application.PROJECT_MANAGEMENT_SERVICE
 import com.vertyll.veds.translation.application.PROJECT_NOT_FOUND_KEY
 import com.vertyll.veds.translation.application.SilentLogger
-import com.vertyll.veds.translation.application.command.CatalogueEntryCommand
+import com.vertyll.veds.translation.application.command.CatalogEntryCommand
 import com.vertyll.veds.translation.application.command.ClearOverrideCommand
 import com.vertyll.veds.translation.application.command.ImportTranslationsCommand
 import com.vertyll.veds.translation.application.command.ImportedRowCommand
 import com.vertyll.veds.translation.application.command.OverrideTranslationCommand
-import com.vertyll.veds.translation.application.command.RegisterCatalogueCommand
+import com.vertyll.veds.translation.application.command.RegisterCatalogCommand
 import com.vertyll.veds.translation.application.dto.ImportResultResponse
 import com.vertyll.veds.translation.application.dto.RejectedTranslationResponse
 import com.vertyll.veds.translation.domain.error.TranslationError
@@ -56,12 +56,12 @@ internal class TranslationCommandServiceTest {
         description: String? = null,
         defaults: Map<String, String> = mapOf("en" to "Project not found"),
         locked: Boolean = false,
-    ) = CatalogueEntryCommand(key = key, description = description, defaultValues = defaults, locked = locked)
+    ) = CatalogEntryCommand(key = key, description = description, defaultValues = defaults, locked = locked)
 
     private fun register(
         sourceService: String = PROJECT_MANAGEMENT_SERVICE,
-        vararg entries: CatalogueEntryCommand,
-    ) = service.registerCatalogue(RegisterCatalogueCommand(sourceService, entries.toList()))
+        vararg entries: CatalogEntryCommand,
+    ) = service.registerCatalog(RegisterCatalogCommand(sourceService, entries.toList()))
 
     @Test
     fun `a service's keys are registered under its own name`() {
@@ -80,7 +80,7 @@ internal class TranslationCommandServiceTest {
     }
 
     @Test
-    fun `re-registering an unchanged catalogue writes nothing`() {
+    fun `re-registering an unchanged catalog writes nothing`() {
         register(entries = arrayOf(entry()))
 
         assertEquals(0, register(entries = arrayOf(entry())))
@@ -143,13 +143,13 @@ internal class TranslationCommandServiceTest {
     @Test
     fun `a key registered without a text, or with a blank one, is refused and nothing is stored`() {
         listOf(emptyMap(), mapOf("en" to " "), mapOf("pl" to "Tak", "en" to "")).forEach { texts ->
-            val catalogue =
-                RegisterCatalogueCommand(
+            val catalog =
+                RegisterCatalogCommand(
                     sourceService = PROJECT_MANAGEMENT_SERVICE,
-                    entries = listOf(CatalogueEntryCommand(key = PROJECT_NOT_FOUND_KEY, description = null, defaultValues = texts)),
+                    entries = listOf(CatalogEntryCommand(key = PROJECT_NOT_FOUND_KEY, description = null, defaultValues = texts)),
                 )
 
-            val error = assertFailsWith<ApiException> { service.registerCatalogue(catalogue) }
+            val error = assertFailsWith<ApiException> { service.registerCatalog(catalog) }
 
             assertEquals(TranslationError.VALUE_REQUIRED, error.error)
         }

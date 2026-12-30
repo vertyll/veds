@@ -1,11 +1,11 @@
 package com.vertyll.veds.sharederror
 
 /**
- * One entry in a service's error catalogue.
+ * One entry in a service's error catalog.
  *
  * A service declares its own enum of these — the keys are its own, and only it
  * knows what they mean. Implementing this is what lets one exception type and one
- * exception handler serve every service without knowing any of their catalogues.
+ * exception handler serve every service without knowing any of their catalogs.
  */
 interface DomainError {
     /** Translation key naming the failure, resolved by translation-service. */

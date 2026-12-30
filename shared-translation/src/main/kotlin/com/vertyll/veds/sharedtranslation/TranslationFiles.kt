@@ -5,7 +5,7 @@ import tools.jackson.core.json.JsonFactory
 import tools.jackson.core.type.TypeReference
 import tools.jackson.databind.json.JsonMapper
 
-/** The languages every catalogue ships a file for. */
+/** The languages every catalog ships a file for. */
 val SHIPPED_LANGUAGES: List<String> = listOf("pl", "en")
 
 private val TEXTS = object : TypeReference<Map<String, String>>() {}
@@ -21,7 +21,7 @@ private val MAPPER =
  * `i18n/<folder>/<language>.json`, an object of keys and ICU patterns.
  *
  * A key may be in one file only: the other language then lacks its text until an administrator fills it in.
- * The folder keeps the catalogues of modules that share a classpath apart.
+ * The folder keeps the catalogs of modules that share a classpath apart.
  *
  * Patterns are validated as they are read, so a malformed ICU pattern fails
  * at start-up in the service that owns it rather than at render time on
@@ -33,15 +33,15 @@ private val MAPPER =
  * @param isLocked whether nobody may reword the text of a key, not even an administrator.
  * @throws IllegalArgumentException on a missing file, a blank text or an invalid pattern.
  */
-fun translationCatalogue(
+fun translationCatalog(
     sourceService: String,
     folder: String,
     isLocked: (key: String) -> Boolean = { false },
-): TranslationCatalogue {
+): TranslationCatalog {
     val texts = SHIPPED_LANGUAGES.associateWith { textsIn("i18n/$folder/$it.json") }
     val keys = texts.values.flatMapTo(sortedSetOf()) { it.keys }
 
-    return TranslationCatalogue(
+    return TranslationCatalog(
         sourceService = sourceService,
         definitions =
             keys.map { key ->
@@ -53,6 +53,6 @@ fun translationCatalogue(
 }
 
 private fun textsIn(path: String): Map<String, String> {
-    val file = requireNotNull(TranslationCatalogue::class.java.classLoader.getResourceAsStream(path)) { "no translations at $path" }
+    val file = requireNotNull(TranslationCatalog::class.java.classLoader.getResourceAsStream(path)) { "no translations at $path" }
     return file.use { MAPPER.readValue(it, TEXTS) }
 }

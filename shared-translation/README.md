@@ -9,11 +9,11 @@ Why ICU4J and not `java.text.MessageFormat` is in [Translations](../docs/mechani
 
 ## What lives here
 
-| Type                   | Role                                                                          |
-|------------------------|-------------------------------------------------------------------------------|
-| `translationCatalogue` | Reads the keys and defaults of a service from `i18n/<folder>/<language>.json` |
-| `IcuPatternValidator`  | Refuses a pattern that will not compile, at start-up and at save              |
-| `MessageResolver`      | Renders a key; a missing one renders as the key itself                        |
-| `TranslationSnapshot`  | An immutable set for one language, with the version served as an ETag         |
+| Type                  | Role                                                                          |
+|-----------------------|-------------------------------------------------------------------------------|
+| `translationCatalog`  | Reads the keys and defaults of a service from `i18n/<folder>/<language>.json` |
+| `IcuPatternValidator` | Refuses a pattern that will not compile, at start-up and at save              |
+| `MessageResolver`     | Renders a key; a missing one renders as the key itself                        |
+| `TranslationSnapshot` | An immutable set for one language, with the version served as an ETag         |
 
 A key written twice in a file fails at start-up, as the second would silently win.
