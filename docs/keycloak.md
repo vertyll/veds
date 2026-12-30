@@ -137,7 +137,7 @@ The theme the reader last chose, in FastDo or in that menu, is kept in the cooki
 write: FastDo writes it whenever its theme changes, `theme.js` writes it on a choice in its menu, and each reads it
 whenever a page loads. It lives under the domain Keycloak shares with FastDo, the parent of Keycloak's host (on
 localhost, every port), for a year. Being a shared record rather than a message, it keeps the two in step however the
-reader moves between them: through a sign-in, a cancelled account action, whose redirect drops the `ui_theme` FastDo
+reader moves between them: through a sign-in, a canceled account action, whose redirect drops the `ui_theme` FastDo
 also sends through the gateway, the browser's history or another tab.
 
 With `register` in its query, `/auth/authorize` opens Keycloak's page for a new account instead of the sign-in page: the

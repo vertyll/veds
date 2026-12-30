@@ -136,7 +136,7 @@ one impossible to miss, which is the failure that hides best.
 | `notification-service`                  | delivery settings, notification lifecycle                          |
 | `translation-service`                   | default/override columns, language tags, key ownership             |
 | `file-service`                          | upload lifecycle, scope limits                                     |
-| `mail-service`                          | none — its logic is delivery, which mocks cannot prove             |
+| `mail-service`                          | email log, sender address                                          |
 
 Several of these exist to pin down a property that is easy to regress silently:
 
@@ -149,21 +149,17 @@ Several of these exist to pin down a property that is easy to regress silently:
 - **`permissionsOf` agrees with `evaluate`** in both access policies. The client renders controls from the first; if
   they drift, the UI offers actions the policy then refuses.
 
-## What is not covered yet
+## The shared libraries and the gateway
 
-- **`mail-service`** — its behavior is talking to an SMTP server, and a test with that mocked proves only that the mock
-  was called.
-- **Web-layer tests** (`@WebMvcTest`) for controllers, serialization and ETag handling.
-- **`ProjectQueryAdapter` and `TaskQueryAdapter`** — together the largest piece of handwritten JPQL in the repository,
-  and therefore the most likely to be wrong. They need a Testcontainers test against a real PostgreSQL; nothing else
-  would prove anything about them.
-- **Application services** — everything so far is domain-level. The use cases are constructible without Spring by
-  design, so this is a gap in effort rather than in possibility.
-- **The shared libraries** — none of them has a test of its own, and between them, they hold the outbox dispatcher,
-  the saga engine and compensation, and the Keycloak token mapping. They are exercised only indirectly, through the
-  services that consume them, so a regression there surfaces as a puzzling failure somewhere else.
-  `shared-saga-api` and `shared-translation` are the cheapest to start with: no Spring, no containers.
-- **`api-gateway`** — the Token Handler and session encryption are security-critical and untested.
+Each library with behavior of its own is tested where it lives: the outbox dispatcher and idempotent consumption in
+`shared-messaging-kafka`, the saga engine, its watchdog and compensation in `shared-saga-engine`, and the problem
+documents, the cursors and the mapping of Keycloak's tokens in `shared-web`. A regression there fails its own build,
+rather than surfacing in a service that uses it.
+
+`shared-error` holds only types, and `shared-archunit` is exercised by every service that applies its rules.
+
+`api-gateway` is tested as a whole: signing in through Keycloak, the session's encryption, the CSRF token, bearer
+tokens and what it answers when a service is down.
 
 ## Running the integration tests
 
