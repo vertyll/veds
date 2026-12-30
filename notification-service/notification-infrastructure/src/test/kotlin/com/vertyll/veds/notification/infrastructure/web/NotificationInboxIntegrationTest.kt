@@ -12,6 +12,7 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.net.URI
@@ -41,6 +42,7 @@ internal class NotificationInboxIntegrationTest(
         mockMvc
             .perform(get("/notifications").header("Prefer", "return=total-count").with(caller(reader)))
             .andExpect(status().isOk)
+            .andExpect(header().string("Preference-Applied", "return=total-count"))
             .andExpect(jsonPath("$.total").value(1))
             .andExpect(jsonPath("$.items[0].id").value(own.id.toString()))
     }

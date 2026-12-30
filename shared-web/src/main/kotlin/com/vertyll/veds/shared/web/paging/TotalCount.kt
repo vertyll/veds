@@ -8,7 +8,11 @@ object TotalCount {
     /** The header that asks. */
     const val PREFER: String = "Prefer"
 
-    private const val PREFERENCE = "return=total-count"
+    /** The header that says the preference was honored. */
+    const val PREFERENCE_APPLIED: String = "Preference-Applied"
+
+    /** What a client prefers when it asks for the total. */
+    const val PREFERENCE: String = "return=total-count"
     private val SPACES_AND_QUOTES = Regex("[\\s\"]")
 
     /** Whether [preferences], the value of the header, ask for the total. A preference may have parameters after `;`. */

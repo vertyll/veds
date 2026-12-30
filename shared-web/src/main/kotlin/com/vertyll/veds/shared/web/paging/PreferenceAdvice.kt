@@ -10,7 +10,10 @@ import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice
 
-/** Tells a cache that a page with the total is not the answer to who did not ask for it. */
+/**
+ * Says which preference the page honors (RFC 7240), and tells a cache that a page with the total is not the answer to
+ * who did not ask for it.
+ */
 @RestControllerAdvice
 internal class PreferenceAdvice : ResponseBodyAdvice<Any> {
     override fun supports(
@@ -27,6 +30,9 @@ internal class PreferenceAdvice : ResponseBodyAdvice<Any> {
         response: ServerHttpResponse,
     ): Any? {
         response.headers.add(HttpHeaders.VARY, TotalCount.PREFER)
+        if (TotalCount.isAskedForBy(request.headers[TotalCount.PREFER]?.joinToString(","))) {
+            response.headers[TotalCount.PREFERENCE_APPLIED] = TotalCount.PREFERENCE
+        }
         return body
     }
 }

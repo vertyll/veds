@@ -162,8 +162,9 @@ creating transaction, guarded by `UNIQUE (project_id, number)`.
 ### A list is counted when asked
 
 A page of a list has its links, and `total` only for a request with `Prefer: return=total-count` (RFC 7240), as counting
-reads the whole list. FastDo asks where it shows the number. The answer names `Prefer` in `Vary`, so no cache gives the
-one for the other.
+reads the whole list. FastDo asks where it shows the number. The answer with it says
+`Preference-Applied: return=total-count`, and every answer names `Prefer` in `Vary`, so no cache gives the one for the
+other.
 
 ### A refusal names its kind
 
