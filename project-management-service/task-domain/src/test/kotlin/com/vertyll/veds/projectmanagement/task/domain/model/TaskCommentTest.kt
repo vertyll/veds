@@ -61,7 +61,7 @@ class TaskCommentTest {
     }
 
     @Test
-    fun `recognises its author`() {
+    fun `recognizes its author`() {
         assertTrue(comment().isAuthoredBy(author))
     }
 }

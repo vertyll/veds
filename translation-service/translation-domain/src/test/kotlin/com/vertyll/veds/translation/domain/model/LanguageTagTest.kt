@@ -7,7 +7,7 @@ import kotlin.test.assertNull
 
 class LanguageTagTest {
     @Test
-    fun `normalises case and whitespace`() {
+    fun `normalizes case and whitespace`() {
         assertEquals("pl", LanguageTag.of("  PL ").value)
         assertEquals("de-at", LanguageTag.of("de-AT").value)
     }

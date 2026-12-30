@@ -18,7 +18,7 @@ import kotlin.test.assertNull
  * [org.springframework.http.ProblemDetail] by hand, as the gateway's authentication
  * entry point does, has to use the container's mapper for the same reason.
  */
-class ProblemSerialisationTest {
+class ProblemSerializationTest {
     private fun springMapper() =
         JsonMapper
             .builder()
@@ -26,7 +26,7 @@ class ProblemSerialisationTest {
             .build()
 
     @Test
-    fun `extension members are serialised beside the standard ones`() {
+    fun `extension members are serialized beside the standard ones`() {
         val json =
             springMapper().writeValueAsString(
                 Problems.of(

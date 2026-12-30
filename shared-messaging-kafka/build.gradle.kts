@@ -17,7 +17,7 @@ plugins {
 
 group = "com.vertyll.veds"
 version = "0.0.1-SNAPSHOT"
-description = "Transactional outbox, idempotent consumption and Avro serialisation over Kafka"
+description = "Transactional outbox, idempotent consumption and Avro serialization over Kafka"
 
 extra["author"] = "Mikołaj Gawron"
 extra["email"] = "gawrmiko@gmail.com"

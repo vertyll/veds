@@ -55,7 +55,7 @@ class ProjectTest {
     }
 
     @Test
-    fun `recognises its owner`() {
+    fun `recognizes its owner`() {
         val project = project()
 
         assertTrue(project.isOwnedBy(ownerId))

@@ -12,7 +12,8 @@ import reactor.core.publisher.Mono
 /**
  * `GET /auth/authorize` starts the sign-in: Spring's request with PKCE, plus an allowed `kc_action`, the reader's
  * `theme`, passed on as `ui_theme`, and their `ui_locales`, so Keycloak's pages open in the theme and the language
- * FastDo shows. `register` opens Keycloak on its page for a new account. `return_to`, the page of FastDo to come back to, rides in the request itself, see [ReturnPage].
+ * FastDo shows. `register` opens Keycloak on its page for a new account. `return_to`, the page of FastDo to come back
+ * to, rides in the request itself, see [ReturnPage].
  */
 internal class HostedSignInRequests(
     registrations: ReactiveClientRegistrationRepository,

@@ -49,7 +49,7 @@ internal class MailTemplateRenderingTest {
     fun `every template renders`() {
         EmailTemplate.entries.forEach { template ->
             val html = renderer.render(template.templateName, mapOf("projectName" to "P", "roleName" to "R"))
-            assertTrue(html.contains("VEDS"), "${template.templateName} rendered nothing recognisable")
+            assertTrue(html.contains("VEDS"), "${template.templateName} rendered nothing recognizable")
         }
     }
 }

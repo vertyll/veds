@@ -42,7 +42,7 @@ class NotificationSettingsTest {
     }
 
     @Test
-    fun `unmuting restores the previous behaviour`() {
+    fun `unmuting restores the previous behavior`() {
         val settings =
             NotificationSettings
                 .defaultFor(userId)

@@ -71,9 +71,9 @@ internal class ProjectApiIntegrationTest(
     private fun aProject(name: String = "Apollo"): String =
         createdId(post("/projects").asOwner().json("""{"name":"$name","description":"To the moon"}"""))
 
-    private fun inProgress(color: String) = labelled(color).replaceFirst("{", """{"stage":"IN_PROGRESS",""")
+    private fun inProgress(color: String) = labeled(color).replaceFirst("{", """{"stage":"IN_PROGRESS",""")
 
-    private fun labelled(color: String) =
+    private fun labeled(color: String) =
         """{"color":"$color","translations":[{"language":"en","name":"Label"},{"language":"pl","name":"Etykieta"}]}"""
 
     @Test
@@ -132,12 +132,12 @@ internal class ProjectApiIntegrationTest(
         val projectId = aProject()
 
         val categoryId =
-            createdId(post("/projects/{id}/categories", projectId).asOwner().json(labelled("#ff0000")))
+            createdId(post("/projects/{id}/categories", projectId).asOwner().json(labeled("#ff0000")))
         mockMvc
             .perform(
                 put("/projects/{id}/categories/{categoryId}", projectId, categoryId)
                     .asOwner()
-                    .json(labelled("#00ff00")),
+                    .json(labeled("#00ff00")),
             ).andExpect(status().isOk)
             .andExpect(jsonPath("$.color").value("#00ff00"))
         mockMvc
@@ -156,7 +156,7 @@ internal class ProjectApiIntegrationTest(
     @Test
     fun `a name is read in the language the request prefers, and in the first supported one when it names none`() {
         val projectId = aProject()
-        createdId(post("/projects/{id}/categories", projectId).asOwner().json(labelled("#ff0000")))
+        createdId(post("/projects/{id}/categories", projectId).asOwner().json(labeled("#ff0000")))
 
         mapOf("pl;q=0.5, en-US" to "Label", "de, pl;q=0.5" to "Etykieta", "de" to "Etykieta", null to "Etykieta")
             .forEach { (acceptLanguage, name) ->

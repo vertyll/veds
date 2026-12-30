@@ -70,7 +70,7 @@ class StoredFileTest {
     }
 
     @Test
-    fun `recognises its owner`() {
+    fun `recognizes its owner`() {
         assertTrue(pending().isOwnedBy(owner))
         assertFalse(pending().isOwnedBy(Uuid.generateV7().toJavaUuid()))
     }

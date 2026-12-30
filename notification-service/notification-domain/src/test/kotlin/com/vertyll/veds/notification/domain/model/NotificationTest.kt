@@ -61,7 +61,7 @@ class NotificationTest {
     }
 
     @Test
-    fun `recognises its recipient`() {
+    fun `recognizes its recipient`() {
         assertTrue(notification().isFor(recipient))
         assertFalse(notification().isFor(Uuid.generateV7().toJavaUuid()))
     }

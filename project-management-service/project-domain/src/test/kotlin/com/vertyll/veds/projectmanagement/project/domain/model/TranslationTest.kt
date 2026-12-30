@@ -83,7 +83,7 @@ class TranslationTest {
     }
 
     @Test
-    fun `normalises and validates language tags`() {
+    fun `normalizes and validates language tags`() {
         assertEquals("pl", LanguageTag.of(" PL ").value)
         assertEquals("de-at", LanguageTag.of("de-AT").value)
         assertFailsWith<IllegalArgumentException> { LanguageTag.of("polski!") }

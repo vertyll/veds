@@ -31,7 +31,7 @@ class SagaEngineTest {
     private fun startedSaga() = engine.startSaga("invitation", mapOf("email" to "a@example.com"))
 
     @Test
-    fun `a new saga starts in STARTED and serialises its payload`() {
+    fun `a new saga starts in STARTED and serializes its payload`() {
         val saga = startedSaga()
 
         assertEquals(SagaStatus.STARTED, saga.status)
