@@ -1,7 +1,7 @@
--- Translation catalogue.
+-- Translation catalog.
 --
 -- No outbox, no saga tables: this service publishes no integration events and
--- takes part in no distributed flow. It is a catalogue that other services read
+-- takes part in no distributed flow. It is a catalog that other services read
 -- and an administrator edits.
 
 -- Languages the application offers. Seeded from code — adding one is a
@@ -57,7 +57,7 @@ CREATE TABLE translation_value (
 CREATE INDEX idx_translation_value_updated ON translation_value (language, updated_at);
 
 -- What each role grants, as announced by iam-service. Administration of the
--- catalogue is guarded by a permission, and the answer has to be local: asking
+-- catalog is guarded by a permission, and the answer has to be local: asking
 -- iam on every request would make translations unreadable whenever it is down.
 CREATE TABLE role_permission_projection (
     role_name VARCHAR(64) PRIMARY KEY,

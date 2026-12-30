@@ -44,7 +44,7 @@
         "type": "array",
         "items": "string"
       },
-      "doc": "Every permission the role grants, across all modules. A consumer keeps only the names its own catalogue declares."
+      "doc": "Every permission the role grants, across all modules. A consumer keeps only the names its own catalog declares."
     },
     {
       "name": "version",

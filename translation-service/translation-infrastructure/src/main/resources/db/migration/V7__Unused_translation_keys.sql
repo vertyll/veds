@@ -1,4 +1,4 @@
--- Texts no service and no page asks for: the pages have theirs under interface.*. Registering a catalogue adds and
+-- Texts no service and no page asks for: the pages have theirs under interface.*. Registering a catalog adds and
 -- refreshes keys but drops none, so those taken out of the code are deleted here, and their values with them.
 DELETE FROM translation_key
 WHERE translation_key IN (

@@ -53,7 +53,7 @@ CREATE TABLE role (
 CREATE INDEX idx_role_scope ON role (scope);
 
 -- module is the module that enforces the permission. Services register their own
--- catalogue at start-up, so it is written by them and never by hand; it is what lets
+-- catalog at start-up, so it is written by them and never by hand; it is what lets
 -- the administration panel group permissions without knowing in advance which modules
 -- exist. scope says where the permission can be held — against a project membership
 -- or against the platform, never both: granting a project role the right to edit
