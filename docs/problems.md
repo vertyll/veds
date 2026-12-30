@@ -1,8 +1,8 @@
 # Problems
 
 The kinds of problem the API answers with. The `type` of a problem document (RFC 9457) is the address of its section
-here, its `title` is the heading, and its `code` is the key of the text a client shows: [Error
-responses](mechanisms/error-responses.md).
+here, its `title` is the heading, and its `code` is the key of the text a client shows:
+[Architecture: A refusal names its kind](architecture.md#a-refusal-names-its-kind).
 
 A refusal that says no more than its status, such as a path that leads nowhere or a missing permission, has no
 section: its type is `about:blank`, and the status says it all.

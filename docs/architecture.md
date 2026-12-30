@@ -155,9 +155,31 @@ creating transaction, guarded by `UNIQUE (project_id, number)`.
 - A request for many is taken whole or not at all, and answers as one for a single resource would. Only where some may
   fail while others succeed, `POST /mail/message-batches`, is the answer `207`, with an `id`, a `status` and a
   `description` for each.
-- A new resource with an address of its own is named in `Location`, relative to the request. An answer without a body is
-  `204`. What another system refused, such as the mail server a message of `POST /mail/messages`, is a `502`, and a
-  service the gateway cannot connect to a `503`.
+- A new resource with an address of its own is named in `Location` by its whole address, made from `API_PUBLIC_URL`,
+  never from the request. An answer without a body is `204`. What another system refused, such as the mail server a
+  message of `POST /mail/messages`, is a `502`, and a service the gateway cannot connect to a `503`.
+
+### A list is counted when asked
+
+A page of a list has its links, and `total` only for a request with `Prefer: return=total-count` (RFC 7240), as counting
+reads the whole list. FastDo asks where it shows the number. The answer names `Prefer` in `Vary`, so no cache gives the
+one for the other.
+
+### A refusal names its kind
+
+Every refusal is an RFC 9457 problem document, `application/problem+json`, built by `Problems` in `shared-web`:
+
+| Field    | Holds                                                                                                                              |
+|----------|------------------------------------------------------------------------------------------------------------------------------------|
+| `type`   | the address of the problem's description in [Problems](problems.md); none, which means `about:blank`, where the status says it all |
+| `title`  | the heading of that description, or the phrase of the status                                                                       |
+| `status` | the HTTP status                                                                                                                    |
+| `code`   | the key of the text a client shows, which `translation-service` keeps                                                              |
+| `params` | the arguments of that text                                                                                                         |
+| `fields` | in a validation error, the key of each invalid field's text                                                                        |
+
+There is no `detail`, as the text is the client's to render, and no `instance`, as `X-Flow-ID` names the request. The
+architecture check of every service fails when one of its refusals has no description.
 
 ### A request is followed by its flow id
 

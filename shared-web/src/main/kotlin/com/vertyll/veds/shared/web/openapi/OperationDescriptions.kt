@@ -1,5 +1,6 @@
 package com.vertyll.veds.shared.web.openapi
 
+import com.vertyll.veds.shared.web.paging.TotalCount
 import com.vertyll.veds.shared.web.security.PublicEndpoint
 import io.swagger.v3.oas.models.OpenAPI
 import io.swagger.v3.oas.models.Operation
@@ -35,6 +36,10 @@ internal class OperationDescriptions :
         operation.security = permissionsOf(endpoint).map { SecurityRequirement().addList(BEARER, it) }
         // A function that returns Unit is described with a body, which a 204 cannot have.
         operation.responses["204"]?.content = null
+        operation.parameters
+            .orEmpty()
+            .filter { it.name == TotalCount.PREFER }
+            .forEach { it.description = "With return=total-count the page says how many entries the list has." }
         operation.responses
             .filterKeys { it.startsWith("4") || it.startsWith("5") }
             .values
@@ -51,11 +56,9 @@ internal class OperationDescriptions :
             PROBLEM,
             ObjectSchema()
                 .description("A problem document of RFC 9457; what else it carries depends on its code.")
-                .addProperty("type", StringSchema().format(URI_REFERENCE))
+                .addProperty("type", StringSchema().format(URI))
                 .addProperty("title", StringSchema())
                 .addProperty("status", IntegerSchema())
-                .addProperty("detail", StringSchema())
-                .addProperty("instance", StringSchema().format(URI_REFERENCE))
                 .addProperty("code", StringSchema().description("The key of the message to show.")),
         )
         val used = headersIn(description)
@@ -121,7 +124,7 @@ internal class OperationDescriptions :
         private const val ANYONE_SIGNED_IN = "uid"
         private const val PROBLEM = "Problem"
         private const val LANGUAGE = "language"
-        private const val URI_REFERENCE = "uri-reference"
+        private const val URI = "uri"
 
         private val DESCRIBED_WHEN_REFERRED_TO =
             mapOf(
@@ -131,8 +134,8 @@ internal class OperationDescriptions :
                         .schema(StringSchema()),
                 "Location" to
                     Header()
-                        .description("The address of what was created, relative to the request.")
-                        .schema(StringSchema().format(URI_REFERENCE)),
+                        .description("The address of what was created.")
+                        .schema(StringSchema().format(URI)),
             )
     }
 }

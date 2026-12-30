@@ -25,12 +25,7 @@ internal class UnavailableServiceHandler {
 
         return Problems.of(
             status = HttpStatus.SERVICE_UNAVAILABLE,
-            code = SERVICE_UNAVAILABLE,
-            instance = exchange.request.path.value(),
+            code = Problems.SERVICE_UNAVAILABLE,
         )
-    }
-
-    private companion object {
-        private const val SERVICE_UNAVAILABLE = "common.serviceUnavailable"
     }
 }

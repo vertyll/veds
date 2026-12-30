@@ -63,13 +63,14 @@ internal class UserPersistenceAdapter(
         pageRequest: PageRequest,
         term: String,
     ): PageResult<User> {
-        val total =
+        val count = {
             entityManager
                 .createQuery("SELECT COUNT(u) FROM UserJpaEntity u WHERE $MATCHES", Long::class.javaObjectType)
                 .setParameter(TERM, term)
                 .singleResult
+        }
         val page =
-            PageResult.read(pageRequest, total, { id: Long -> mapOf(ID to id) }) { place, limit ->
+            PageResult.read(pageRequest, count, { id: Long -> mapOf(ID to id) }) { place, limit ->
                 val query =
                     entityManager
                         .createQuery(

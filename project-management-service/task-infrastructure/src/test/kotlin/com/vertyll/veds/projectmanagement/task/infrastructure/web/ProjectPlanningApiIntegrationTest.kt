@@ -181,7 +181,7 @@ internal class ProjectPlanningApiIntegrationTest(
             .andExpect(jsonPath("$.total_duration").value("PT1H30M"))
             .andExpect(jsonPath("$.entries.items[0].task.name").value("Work"))
         mockMvc
-            .perform(get("/tasks/assigned-to-me").asOwner())
+            .perform(get("/tasks/assigned-to-me").header("Prefer", "return=total-count").asOwner())
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.items[0].task.name").value("Work"))
             .andExpect(jsonPath("$.items[0].project.name").value("Apollo"))

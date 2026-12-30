@@ -11,6 +11,7 @@ import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.WorkLogPag
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
 import com.vertyll.veds.shared.web.paging.PageQuery
+import com.vertyll.veds.shared.web.paging.TotalCount
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import com.vertyll.veds.sharederror.ApiException
 import io.swagger.v3.oas.annotations.Operation
@@ -47,13 +48,14 @@ internal class WorkLogController(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable taskId: UUID,
         @Valid @ParameterObject page: PageQuery,
+        @RequestHeader(TotalCount.PREFER, required = false) prefer: String?,
         @RequestParam(defaultValue = "ALL") visibility: String,
     ): ResponseEntity<WorkLogPageResponse> {
         val chosen =
             WorkLogVisibility.fromString(visibility)
                 ?: throw ApiException(TaskError.INVALID_WORK_LOG_VISIBILITY, mapOf("visibility" to visibility))
         val entries =
-            workLogQueries.getEntries(taskId, CurrentUser.idOf(jwt), chosen, page.toPageRequest())
+            workLogQueries.getEntries(taskId, CurrentUser.idOf(jwt), chosen, page.toPageRequest(prefer))
         return ResponseEntity.ok(WorkLogPageResponse.from(entries))
     }
 

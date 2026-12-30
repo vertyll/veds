@@ -111,13 +111,13 @@ internal class TranslationCatalogueIntegrationTest(
         assertEquals(listOf("lookup.worded", "lookup.wordedBefore"), keysIn(TranslationStatus.OVERRIDDEN))
         assertEquals(listOf("lookup.wordedBefore"), keysIn(TranslationStatus.OUTDATED))
 
-        val firstPage = queries.searchKeys(LOOKUP, null, TranslationStatus.OVERRIDDEN, PageRequest(limit = 1))
+        val firstPage = queries.searchKeys(LOOKUP, null, TranslationStatus.OVERRIDDEN, PageRequest(limit = 1, counted = true))
         assertEquals(2, firstPage.totalElements)
         assertEquals(listOf("lookup.worded"), firstPage.content.map { it.key })
         val secondPage =
             queries.searchKeys(LOOKUP, null, TranslationStatus.OVERRIDDEN, PageRequest(assertNotNull(firstPage.next), limit = 1))
         assertEquals(listOf("lookup.wordedBefore"), secondPage.content.map { it.key })
-        assertEquals(4, queries.searchKeys(LOOKUP, null, null, PageRequest(limit = 10)).totalElements)
+        assertEquals(4, queries.searchKeys(LOOKUP, null, null, PageRequest(limit = 10, counted = true)).totalElements)
     }
 
     private fun ship(entry: Pair<String, Map<String, String>>) =

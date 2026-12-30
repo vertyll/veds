@@ -56,13 +56,14 @@ internal class ReportQueryAdapter(
         pageRequest: PageRequest,
     ): PageResult<ProjectWorkLogEntry> {
         val entries = entriesIn(readsHidden, filter)
-        val total =
+        val count = {
             entityManager
                 .createQuery("SELECT COUNT(e) $entries", Long::class.javaObjectType)
                 .bind(projectId, reader, filter)
                 .singleResult
+        }
         val page =
-            PageResult.read(pageRequest, total, NEWEST_WORK_FIRST::keysOf) { place, limit ->
+            PageResult.read(pageRequest, count, NEWEST_WORK_FIRST::keysOf) { place, limit ->
                 val query =
                     entityManager
                         .createQuery(

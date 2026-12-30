@@ -39,14 +39,15 @@ internal class TranslationKeyPersistenceAdapter(
                 .setParameter("sourceService", sourceService)
                 .setParameter("status", status?.name)
 
-        val total =
+        val count = {
             entityManager
                 .createQuery("SELECT COUNT(k) FROM TranslationKeyJpaEntity k WHERE $MATCHES", Long::class.javaObjectType)
                 .applyCriteria()
                 .singleResult
+        }
 
         return PageResult
-            .read(pageRequest, total, { key: TranslationKeyJpaEntity -> mapOf(KEY to key.key) }) { place, limit ->
+            .read(pageRequest, count, { key: TranslationKeyJpaEntity -> mapOf(KEY to key.key) }) { place, limit ->
                 val query =
                     entityManager
                         .createQuery(

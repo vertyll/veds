@@ -41,11 +41,7 @@ class ProblemAuthenticationEntryPoint(
         response.characterEncoding = Charsets.UTF_8.name()
         objectMapper.writeValue(
             response.outputStream,
-            Problems.of(status = HttpStatus.UNAUTHORIZED, code = NOT_AUTHENTICATED, instance = request.requestURI),
+            Problems.of(status = HttpStatus.UNAUTHORIZED, code = Problems.NOT_AUTHENTICATED),
         )
-    }
-
-    private companion object {
-        private const val NOT_AUTHENTICATED = "common.notAuthenticated"
     }
 }

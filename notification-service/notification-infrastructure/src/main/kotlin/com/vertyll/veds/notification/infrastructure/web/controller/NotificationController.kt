@@ -15,6 +15,7 @@ import com.vertyll.veds.notification.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
 import com.vertyll.veds.shared.web.paging.PageQuery
 import com.vertyll.veds.shared.web.paging.PagedResponse
+import com.vertyll.veds.shared.web.paging.TotalCount
 import com.vertyll.veds.shared.web.security.ScopedToCaller
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse
@@ -53,12 +54,13 @@ internal class NotificationController(
         @RequestParam("project_id", required = false) projectId: UUID?,
         @RequestParam(required = false) type: NotificationType?,
         @Valid @ParameterObject page: PageQuery,
+        @RequestHeader(TotalCount.PREFER, required = false) prefer: String?,
     ): ResponseEntity<PagedResponse<NotificationResponse>> {
         val notifications =
             queries.list(
                 params = NotificationSearchParams(onlyUnread, projectId, type),
                 actorId = CurrentUser.idOf(jwt),
-                pageRequest = page.toPageRequest(),
+                pageRequest = page.toPageRequest(prefer),
             )
         return ResponseEntity.ok(PagedResponse.of(notifications))
     }

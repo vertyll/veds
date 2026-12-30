@@ -36,8 +36,8 @@ internal class UnavailableServiceTest {
             .expectBody()
             .jsonPath("$.code")
             .isEqualTo("common.serviceUnavailable")
-            .jsonPath("$.instance")
-            .isEqualTo("/translations/en")
+            .jsonPath("$.title")
+            .isEqualTo("Service Unavailable")
     }
 
     private companion object {

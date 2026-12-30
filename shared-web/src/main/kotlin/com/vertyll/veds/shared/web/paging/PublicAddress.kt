@@ -11,7 +11,12 @@ class PublicAddress internal constructor(
     private val properties: PagingProperties,
 ) {
     /** The address of a resource, by the [segments] of its path. */
-    fun of(vararg segments: Any): URI = root().pathSegment(*segments.map { it.toString() }.toTypedArray()).encode().build().toUri()
+    fun of(vararg segments: Any): URI =
+        root()
+            .pathSegment(*segments.map { it.toString() }.toTypedArray())
+            .encode()
+            .build()
+            .toUri()
 
     internal fun root(): UriComponentsBuilder = UriComponentsBuilder.fromUriString(properties.publicUrl)
 }

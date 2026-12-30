@@ -8,14 +8,12 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.mock.http.MockHttpInputMessage
-import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.security.authorization.AuthorizationDecision
 import org.springframework.security.authorization.AuthorizationDeniedException
 import org.springframework.validation.BeanPropertyBindingResult
 import org.springframework.validation.FieldError
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.context.request.ServletWebRequest
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import org.springframework.web.server.ResponseStatusException
 import tools.jackson.databind.DatabindException
@@ -52,24 +50,22 @@ class GlobalExceptionHandlerTest {
     }
 
     private val handler = GlobalExceptionHandler()
-    private val request = ServletWebRequest(MockHttpServletRequest("GET", "/tasks/42"))
     private val parameter = MethodParameter(String::class.java.getMethod("concat", String::class.java), 0)
 
     private fun ProblemDetail.code() = properties?.get("code")
 
     @Test
     fun `a refusal answers with its kind, its key and its params`() {
-        val problem = handler.handleApiException(ApiException(TaskError.NOT_FOUND, mapOf("id" to "42")), request)
+        val problem = handler.handleApiException(ApiException(TaskError.NOT_FOUND, mapOf("id" to "42")))
 
         assertEquals(404, problem.status)
         assertEquals("task.notFound", problem.code())
         assertEquals(mapOf("id" to "42"), problem.properties?.get("params"))
-        assertEquals("/tasks/42", problem.instance.toString())
     }
 
     @Test
     fun `a misconfiguration is a server failure without params`() {
-        val problem = handler.handleApiException(ApiException(TaskError.MISCONFIGURED), request)
+        val problem = handler.handleApiException(ApiException(TaskError.MISCONFIGURED))
 
         assertEquals(500, problem.status)
         assertNull(problem.properties?.get("params"))
@@ -78,7 +74,7 @@ class GlobalExceptionHandlerTest {
     @Test
     fun `a refused authorization answers forbidden`() {
         val problem =
-            handler.handleAccessDenied(AuthorizationDeniedException("denied", AuthorizationDecision(false)), request)
+            handler.handleAccessDenied(AuthorizationDeniedException("denied", AuthorizationDecision(false)))
 
         assertEquals(403, problem.status)
         assertEquals("common.accessDenied", problem.code())
@@ -90,7 +86,7 @@ class GlobalExceptionHandlerTest {
         errors.addError(FieldError("request", "name", "must not be blank"))
         errors.addError(FieldError("request", "payload", null, false, null, null, null))
 
-        val problem = handler.handleValidationExceptions(MethodArgumentNotValidException(parameter, errors), request)
+        val problem = handler.handleValidationExceptions(MethodArgumentNotValidException(parameter, errors))
 
         assertEquals(400, problem.status)
         assertEquals("common.validationFailed", problem.code())
@@ -104,7 +100,7 @@ class GlobalExceptionHandlerTest {
     fun `a parameter of the wrong type is named as invalid`() {
         val mismatch = MethodArgumentTypeMismatchException("abc", Int::class.java, "page", parameter, null)
 
-        val problem = handler.handleTypeMismatch(mismatch, request)
+        val problem = handler.handleTypeMismatch(mismatch)
 
         assertEquals(400, problem.status)
         assertEquals(mapOf("page" to "common.invalidValue"), problem.properties?.get("fields"))
@@ -115,7 +111,7 @@ class GlobalExceptionHandlerTest {
         val identifier = MethodParameter(Addressed::class.java.getMethod("find", Int::class.java), 0)
         val mismatch = MethodArgumentTypeMismatchException("abc", Int::class.java, "id", identifier, null)
 
-        val problem = handler.handleTypeMismatch(mismatch, request)
+        val problem = handler.handleTypeMismatch(mismatch)
 
         assertEquals(404, problem.status)
         assertEquals("common.notFound", problem.code())
@@ -123,7 +119,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     fun `a parameter that means nothing is named as invalid`() {
-        val problem = handler.handleRejectedParameter(RejectedParameterException("sort"), request)
+        val problem = handler.handleRejectedParameter(RejectedParameterException("sort"))
 
         assertEquals(400, problem.status)
         assertEquals(mapOf("sort" to "common.invalidValue"), problem.properties?.get("fields"))
@@ -133,7 +129,7 @@ class GlobalExceptionHandlerTest {
     fun `an unreadable body is a validation problem with no fields`() {
         val unreadable = HttpMessageNotReadableException("bad json", MockHttpInputMessage(ByteArray(0)))
 
-        val problem = handler.handleUnreadableBody(unreadable, request)
+        val problem = handler.handleUnreadableBody(unreadable)
 
         assertEquals(400, problem.status)
         assertEquals("common.validationFailed", problem.code())
@@ -150,7 +146,6 @@ class GlobalExceptionHandlerTest {
         val problem =
             handler.handleUnreadableBody(
                 HttpMessageNotReadableException("bad value", unknownValue, MockHttpInputMessage(ByteArray(0))),
-                request,
             )
 
         assertEquals(mapOf("steps[0].day" to "common.invalidValue"), problem.properties?.get("fields"))
@@ -158,14 +153,14 @@ class GlobalExceptionHandlerTest {
 
     @Test
     fun `a failure of the framework keeps its own status`() {
-        val problem = handler.handleUnexpected(ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED), request)
+        val problem = handler.handleUnexpected(ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED))
 
         assertEquals(405, problem.status)
     }
 
     @Test
     fun `anything nobody recognized is a server failure that says nothing of the cause`() {
-        val problem = handler.handleUnexpected(IllegalStateException("database password is hunter2"), request)
+        val problem = handler.handleUnexpected(IllegalStateException("database password is hunter2"))
 
         assertEquals(500, problem.status)
         assertEquals("common.unexpectedError", problem.code())

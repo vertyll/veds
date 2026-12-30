@@ -28,15 +28,10 @@ internal class JsonAuthenticationEntryPoint(
             val problem =
                 Problems.of(
                     status = HttpStatus.UNAUTHORIZED,
-                    code = NOT_AUTHENTICATED,
-                    instance = exchange.request.path.value(),
+                    code = Problems.NOT_AUTHENTICATED,
                 )
 
             val buffer = response.bufferFactory().wrap(objectMapper.writeValueAsBytes(problem))
             response.writeWith(Mono.just(buffer))
         }
-
-    private companion object {
-        private const val NOT_AUTHENTICATED = "common.notAuthenticated"
-    }
 }

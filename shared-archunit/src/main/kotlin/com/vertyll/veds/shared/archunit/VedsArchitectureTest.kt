@@ -8,8 +8,13 @@ import com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_ACCESS_
 import com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_THROW_GENERIC_EXCEPTIONS
 import com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_USE_FIELD_INJECTION
 import com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_USE_JAVA_UTIL_LOGGING
+import com.vertyll.veds.sharederror.DomainError
+import com.vertyll.veds.sharederror.ErrorKind
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import java.nio.file.Path
+import kotlin.io.path.readText
 
 /**
  * Base class that runs the shared architecture rules against one service.
@@ -34,6 +39,24 @@ abstract class VedsArchitectureTest(
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
             .withImportOption(NoKotlinCompilerArtefacts)
             .importPackages(basePackage)
+    }
+
+    /** Checks that `docs/problems.md` describes every refusal in the service's catalogue, as the `type` of each leads there. */
+    @Test
+    @DisplayName("every refusal is described")
+    fun everyRefusalIsDescribed() {
+        val described = Path.of("../../docs/problems.md").readText()
+
+        val missing =
+            classes
+                .asSequence()
+                .filter { it.isEnum && it.isAssignableTo(DomainError::class.java) }
+                .flatMap { it.reflect().enumConstants.map { error -> error as DomainError } }
+                .filter { it.kind != ErrorKind.MISCONFIGURED && "code `${it.key}`" !in described }
+                .map { it.key }
+                .toList()
+
+        assertEquals(emptyList<String>(), missing)
     }
 
     /** Checks [VedsArchitectureRules.layering]. */

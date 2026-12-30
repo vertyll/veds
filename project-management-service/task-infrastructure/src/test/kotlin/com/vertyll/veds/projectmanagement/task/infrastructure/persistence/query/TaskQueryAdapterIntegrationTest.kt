@@ -151,7 +151,7 @@ internal class TaskQueryAdapterIntegrationTest(
                     author,
                     readsHidden = false,
                     visibility = WorkLogVisibility.ALL,
-                    pageRequest = PageRequest(limit = 25),
+                    pageRequest = PageRequest(limit = 25, counted = true),
                 ).entries.content
                 .single()
 
@@ -255,7 +255,7 @@ internal class TaskQueryAdapterIntegrationTest(
                 reader,
                 readsHidden = false,
                 visibility = WorkLogVisibility.ALL,
-                pageRequest = PageRequest(limit = 25),
+                pageRequest = PageRequest(limit = 25, counted = true),
             )
 
         assertEquals(2, page.entries.totalElements)
@@ -281,7 +281,7 @@ internal class TaskQueryAdapterIntegrationTest(
                 reader,
                 readsHidden = true,
                 visibility = WorkLogVisibility.HIDDEN,
-                pageRequest = PageRequest(limit = 25),
+                pageRequest = PageRequest(limit = 25, counted = true),
             )
 
         assertEquals(1, page.entries.totalElements)

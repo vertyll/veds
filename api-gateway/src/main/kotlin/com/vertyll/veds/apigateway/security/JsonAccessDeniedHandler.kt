@@ -34,8 +34,7 @@ internal class JsonAccessDeniedHandler(
             val problem =
                 Problems.of(
                     status = HttpStatus.FORBIDDEN,
-                    code = if (denied is CsrfException) CSRF_TOKEN_INVALID else ACCESS_DENIED,
-                    instance = exchange.request.path.value(),
+                    code = if (denied is CsrfException) CSRF_TOKEN_INVALID else Problems.ACCESS_DENIED,
                 )
 
             val buffer = response.bufferFactory().wrap(objectMapper.writeValueAsBytes(problem))
@@ -43,7 +42,6 @@ internal class JsonAccessDeniedHandler(
         }
 
     private companion object {
-        private const val ACCESS_DENIED = "common.accessDenied"
         private const val CSRF_TOKEN_INVALID = "common.csrfTokenInvalid"
     }
 }

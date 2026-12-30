@@ -3,6 +3,7 @@ package com.vertyll.veds.translation.infrastructure.web.controller
 import com.vertyll.veds.shared.web.http.ETagUtils
 import com.vertyll.veds.shared.web.paging.PageQuery
 import com.vertyll.veds.shared.web.paging.PagedResponse
+import com.vertyll.veds.shared.web.paging.TotalCount
 import com.vertyll.veds.translation.application.command.ClearOverrideCommand
 import com.vertyll.veds.translation.application.command.OverrideTranslationCommand
 import com.vertyll.veds.translation.application.dto.TranslationKeyDetailsResponse
@@ -47,8 +48,9 @@ internal class TranslationAdminController(
         @RequestParam("source_service", required = false) sourceService: String?,
         @RequestParam(required = false) status: TranslationStatus?,
         @Valid @ParameterObject page: PageQuery,
+        @RequestHeader(TotalCount.PREFER, required = false) prefer: String?,
     ): ResponseEntity<PagedResponse<TranslationKeyDetailsResponse>> {
-        val keys = queries.searchKeys(q, sourceService, status, page.toPageRequest())
+        val keys = queries.searchKeys(q, sourceService, status, page.toPageRequest(prefer))
         return ResponseEntity.ok(PagedResponse.of(keys))
     }
 

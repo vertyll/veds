@@ -6,6 +6,7 @@ import com.vertyll.veds.projectmanagement.task.application.port.inbound.query.Pr
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.dto.ProjectWorkLogResponse
 import com.vertyll.veds.projectmanagement.task.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.paging.PageQuery
+import com.vertyll.veds.shared.web.paging.TotalCount
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -16,6 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
@@ -50,13 +52,14 @@ internal class ProjectReportController(
         @RequestParam to: LocalDate,
         @RequestParam("author_id", required = false) authorId: UUID?,
         @Valid @ParameterObject page: PageQuery,
+        @RequestHeader(TotalCount.PREFER, required = false) prefer: String?,
     ): ResponseEntity<ProjectWorkLogResponse> {
         val workLog =
             reportQueries.getWorkLog(
                 projectId = projectId,
                 actorId = CurrentUser.idOf(jwt),
                 filter = ProjectTimeFilter(from = from, to = to, authorId = authorId),
-                pageRequest = page.toPageRequest(),
+                pageRequest = page.toPageRequest(prefer),
             )
         return ResponseEntity.ok(ProjectWorkLogResponse.from(workLog))
     }

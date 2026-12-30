@@ -12,6 +12,7 @@ import com.vertyll.veds.iam.infrastructure.web.dto.CreateRoleRequest
 import com.vertyll.veds.iam.infrastructure.web.dto.UpdateRoleRequest
 import com.vertyll.veds.shared.web.http.ETagUtils
 import com.vertyll.veds.shared.web.http.trimmedOrNull
+import com.vertyll.veds.shared.web.paging.PublicAddress
 import com.vertyll.veds.sharederror.ApiException
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.headers.Header
@@ -31,14 +32,13 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
-import org.springframework.web.util.UriUtils
-import java.net.URI
 
 @RestController
 @Tag(name = "Roles", description = "Role management APIs")
 internal class RoleController(
     private val roleServiceCommands: RoleCommandUseCase,
     private val roleServiceQueries: RoleQueryUseCase,
+    private val address: PublicAddress,
 ) {
     @PreAuthorize("@authz.has('ROLES_VIEW')")
     @GetMapping("/roles/{name}")
@@ -97,7 +97,7 @@ internal class RoleController(
                     scope = RoleScope.fromString(request.scope) ?: throw ApiException(IamError.ROLE_NOT_FOUND),
                 ),
             )
-        return ResponseEntity.created(URI.create("roles/${UriUtils.encodePathSegment(role.name, Charsets.UTF_8)}")).body(role)
+        return ResponseEntity.created(address.of("roles", role.name)).body(role)
     }
 
     @PreAuthorize("@authz.has('ROLES_MANAGE')")

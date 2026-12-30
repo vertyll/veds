@@ -85,13 +85,14 @@ internal class TaskQueryAdapter(
             Keyset(
                 criteria.sort.ifEmpty { NEWEST_FIRST }.map { it.toField() } + Keyset.Field(name = "number", expression = "t.number"),
             )
-        val total =
+        val count = {
             entityManager
                 .createQuery("SELECT COUNT(t) FROM TaskJpaEntity t $where", Long::class.javaObjectType)
                 .applyCriteria(criteria)
                 .singleResult
+        }
         val page =
-            PageResult.read(pageRequest, total, order::keysOf) { place, limit ->
+            PageResult.read(pageRequest, count, order::keysOf) { place, limit ->
                 val query =
                     entityManager
                         .createQuery(
@@ -204,14 +205,15 @@ internal class TaskQueryAdapter(
         pageRequest: PageRequest,
     ): PageResult<OpenTask> {
         val where = "$OPEN_TASKS_OF_USER AND t.projectId IN :projectIds"
-        val total =
+        val count = {
             entityManager
                 .createQuery("SELECT COUNT(t) FROM TaskJpaEntity t WHERE $where", Long::class.javaObjectType)
                 .setParameter(USER_ID_PARAM, userId)
                 .setParameter(PROJECT_IDS_PARAM, projectIds)
                 .singleResult
+        }
         return PageResult
-            .read(pageRequest, total, DUE_FIRST::keysOf) { place, limit ->
+            .read(pageRequest, count, DUE_FIRST::keysOf) { place, limit ->
                 val query =
                     entityManager
                         .createQuery(
@@ -298,7 +300,7 @@ internal class TaskQueryAdapter(
                 .map { it as Long }
 
         val page =
-            PageResult.read(pageRequest, total, NEWEST_WORK_FIRST::keysOf) { place, limit ->
+            PageResult.read(pageRequest, { total }, NEWEST_WORK_FIRST::keysOf) { place, limit ->
                 val query =
                     entityManager
                         .createQuery(

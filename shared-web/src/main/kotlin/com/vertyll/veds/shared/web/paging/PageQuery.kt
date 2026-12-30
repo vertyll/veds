@@ -19,8 +19,9 @@ data class PageQuery(
     @field:Max(value = MAX_LIMIT, message = INVALID_VALUE)
     val limit: Int = DEFAULT_LIMIT,
 ) {
-    /** The page to read. */
-    fun toPageRequest(): PageRequest = PageRequest(from = cursor ?: PageCursor.FIRST, limit = limit)
+    /** The page to read; [prefer], the header [TotalCount.PREFER], says whether to count the whole list. */
+    fun toPageRequest(prefer: String?): PageRequest =
+        PageRequest(from = cursor ?: PageCursor.FIRST, limit = limit, counted = TotalCount.isAskedForBy(prefer))
 
     /** What a list gives at once. */
     companion object {

@@ -74,8 +74,9 @@ dependencies {
     compileOnly("io.projectreactor:reactor-core")
     // Carries the flow id between the threads of a reactive request: only the gateway brings it
     compileOnly(libs.micrometer.context.propagation)
-    // The service brings these: the container's mapper, which a problem document is serialized with,
+    // The service brings these: Spring MVC, the container's mapper, which a problem document is serialized with,
     // the servlet API, and the validator that checks the constraints on the configuration properties
+    compileOnly(libs.springframework.webmvc)
     compileOnly(libs.jackson.databind)
     compileOnly(libs.jakarta.servlet.api)
     compileOnly(libs.jakarta.validation.api)
@@ -86,6 +87,7 @@ dependencies {
     testImplementation(libs.swagger.core)
     testImplementation(libs.swagger.core.models)
     testImplementation(libs.springdoc.openapi.starter.common)
+    testImplementation(libs.springframework.webmvc)
     testImplementation(libs.jackson.databind)
     testImplementation(libs.jakarta.servlet.api)
     testImplementation(libs.jakarta.persistence.api)

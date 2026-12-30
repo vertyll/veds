@@ -21,7 +21,7 @@ class PagingAutoConfigurationTest {
         PagingAutoConfiguration(
             PagingProperties(cursorKey = "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=", publicUrl = "https://api.example"),
         )
-    private val mapper = JsonMapper.builder().addModule(configuration.cursorModule(request)).build()
+    private val mapper = JsonMapper.builder().addModule(configuration.cursorModule(configuration.publicAddress(), request)).build()
 
     @Test
     fun `links the pages around with the filter`() {

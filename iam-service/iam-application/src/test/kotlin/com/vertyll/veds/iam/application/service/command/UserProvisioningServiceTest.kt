@@ -66,7 +66,7 @@ internal class UserProvisioningServiceTest {
         service.provision(identity)
         service.provision(identity)
 
-        assertEquals(1, users.findAll(PageRequest(limit = 10)).totalElements.toInt())
+        assertEquals(1, users.findAll(PageRequest(limit = 10)).totalElements?.toInt())
         assertEquals(1, events.published.size)
     }
 

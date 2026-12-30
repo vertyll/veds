@@ -15,18 +15,19 @@ Start with [Development Setup](docs/development-setup.md), then [Architecture](d
 
 ## Overview
 
-| Document                                             | Module | Kind     | Covers                                                                                        |
-|------------------------------------------------------|--------|----------|-----------------------------------------------------------------------------------------------|
-| [Development Setup](docs/development-setup.md)       | —      | overview | Running the whole system locally.                                                             |
-| [Testing](docs/testing.md)                           | —      | overview | The two test tiers and the architecture check.                                                |
-| [Architecture](docs/architecture.md)                 | —      | overview | Components and design principles.                                                             |
-| [Hexagonal Layering](docs/hexagonal-layering.md)     | —      | overview | The dependency rule and how it is enforced.                                                   |
-| [Shared Modules](docs/shared-modules.md)             | —      | overview | What each shared library is responsible for.                                                  |
-| [Service Dependencies](docs/service-dependencies.md) | —      | overview | What each service needs to build and to run.                                                  |
-| [Eventual Consistency](docs/eventual-consistency.md) | —      | overview | Why no transaction spans two services, and the building blocks that carry state between them. |
-| [Event Catalog](docs/events.md)                      | —      | overview | Every topic, its owner and its consumers.                                                     |
-| [Keycloak Configuration](docs/keycloak.md)           | —      | overview | Realm setup, authentication flow, role management.                                            |
-| [Authorization](docs/authorization.md)               | —      | overview | Permissions, roles and how services check them.                                               |
+| Document                                             | Module | Kind      | Covers                                                                                        |
+|------------------------------------------------------|--------|-----------|-----------------------------------------------------------------------------------------------|
+| [Development Setup](docs/development-setup.md)       | —      | overview  | Running the whole system locally.                                                             |
+| [Testing](docs/testing.md)                           | —      | overview  | The two test tiers and the architecture check.                                                |
+| [Architecture](docs/architecture.md)                 | —      | overview  | Components and design principles.                                                             |
+| [Problems](docs/problems.md)                         | —      | reference | Every kind of problem the services answer with, what it means and what to do.                 |
+| [Hexagonal Layering](docs/hexagonal-layering.md)     | —      | overview  | The dependency rule and how it is enforced.                                                   |
+| [Shared Modules](docs/shared-modules.md)             | —      | overview  | What each shared library is responsible for.                                                  |
+| [Service Dependencies](docs/service-dependencies.md) | —      | overview  | What each service needs to build and to run.                                                  |
+| [Eventual Consistency](docs/eventual-consistency.md) | —      | overview  | Why no transaction spans two services, and the building blocks that carry state between them. |
+| [Event Catalog](docs/events.md)                      | —      | overview  | Every topic, its owner and its consumers.                                                     |
+| [Keycloak Configuration](docs/keycloak.md)           | —      | overview  | Realm setup, authentication flow, role management.                                            |
+| [Authorization](docs/authorization.md)               | —      | overview  | Permissions, roles and how services check them.                                               |
 
 ## Mechanisms
 

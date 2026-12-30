@@ -91,14 +91,15 @@ internal class ProjectQueryAdapter : ProjectQueryPort {
             """.trimIndent()
 
         val order = Keyset(criteria.sort.ifEmpty { NEWEST_FIRST }.map { it.toField() } + Keyset.Field(name = "id", expression = "p.id"))
-        val total =
+        val count = {
             entityManager
                 .createQuery("SELECT COUNT(p) FROM ProjectJpaEntity p $where", Long::class.javaObjectType)
                 .applyCriteria(criteria)
                 .singleResult
+        }
 
         return PageResult
-            .read(pageRequest, total, order::keysOf) { place, limit ->
+            .read(pageRequest, count, order::keysOf) { place, limit ->
                 val query =
                     entityManager
                         .createQuery(

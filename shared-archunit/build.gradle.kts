@@ -31,6 +31,8 @@ dependencies {
     api(libs.archunit.junit5)
     api(libs.junit.jupiter.api)
     implementation(libs.kotlin.stdlib.jdk8)
+    // The errors a service refuses with, each of which the documents have to describe.
+    implementation("com.vertyll.veds:shared-error")
 }
 
 // ktlint and detekt run on the Kotlin compiler they declare, which the Spring Boot BOM would replace with the Kotlin it manages.

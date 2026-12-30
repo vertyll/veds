@@ -11,6 +11,7 @@ import com.vertyll.veds.mail.infrastructure.web.dto.SendBatchEmailRequest
 import com.vertyll.veds.mail.infrastructure.web.dto.SendEmailRequest
 import com.vertyll.veds.shared.web.paging.PageQuery
 import com.vertyll.veds.shared.web.paging.PagedResponse
+import com.vertyll.veds.shared.web.paging.TotalCount
 import com.vertyll.veds.sharederror.ApiException
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse
@@ -23,6 +24,7 @@ import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
@@ -38,8 +40,9 @@ internal class EmailController(
     @PreAuthorize("@authz.has('MAIL_LOGS_VIEW')")
     fun getEmailLogs(
         @Valid @ParameterObject page: PageQuery,
+        @RequestHeader(TotalCount.PREFER, required = false) prefer: String?,
     ): ResponseEntity<PagedResponse<EmailLogResponse>> {
-        val logs = emailService.getEmailLogs(page.toPageRequest())
+        val logs = emailService.getEmailLogs(page.toPageRequest(prefer))
         return ResponseEntity.ok(PagedResponse.of(logs))
     }
 

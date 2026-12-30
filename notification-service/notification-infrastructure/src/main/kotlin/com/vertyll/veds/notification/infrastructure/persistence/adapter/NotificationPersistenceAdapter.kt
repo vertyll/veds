@@ -33,14 +33,15 @@ internal class NotificationPersistenceAdapter(
         criteria: NotificationSearchCriteria,
         pageRequest: PageRequest,
     ): PageResult<Notification> {
-        val total =
+        val count = {
             entityManager
                 .createQuery("SELECT COUNT(n) FROM NotificationJpaEntity n WHERE $MATCHES", Long::class.javaObjectType)
                 .applyCriteria(criteria)
                 .singleResult
+        }
 
         return PageResult
-            .read(pageRequest, total, NotificationJpaEntity::keys) { place, limit ->
+            .read(pageRequest, count, NotificationJpaEntity::keys) { place, limit ->
                 val query =
                     entityManager
                         .createQuery(

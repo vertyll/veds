@@ -77,11 +77,30 @@ class PageResultTest {
         assertThrows<IllegalArgumentException> { PageRequest(limit = 0) }
     }
 
+    @Test
+    fun `the entries are counted only for who asks, or to find the last page`() {
+        var counts = 0
+        val count = {
+            counts++
+            7L
+        }
+        val keysOf = { entry: Int -> mapOf<String, Any>(ID to entry) }
+
+        val first = PageResult.read(PageRequest(PageCursor.FIRST, limit = 3), count, keysOf) { _, limit -> (1..7).take(limit) }
+        assertEquals(null, first.totalElements)
+        assertEquals(0, counts)
+
+        val last = PageResult.read(PageRequest(PageCursor.LAST, limit = 3), count, keysOf) { _, limit -> (1..7).toList().takeLast(limit) }
+        assertEquals(null, last.totalElements)
+        assertEquals(listOf(7), last.content)
+        assertEquals(1, counts)
+    }
+
     private fun read(
         from: PageCursor,
         list: List<Int> = (1..7).toList(),
     ): PageResult<Int> =
-        PageResult.read(PageRequest(from, limit = 3), list.size.toLong(), { mapOf(ID to it) }) { place, limit ->
+        PageResult.read(PageRequest(from, limit = 3, counted = true), { list.size.toLong() }, { mapOf(ID to it) }) { place, limit ->
             val key = place.keys[ID] as Int?
             if (place.backward) {
                 list.filter { key == null || it < key }.takeLast(limit)

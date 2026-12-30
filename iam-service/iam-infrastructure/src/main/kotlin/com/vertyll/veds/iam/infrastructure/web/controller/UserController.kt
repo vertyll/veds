@@ -8,6 +8,7 @@ import com.vertyll.veds.iam.infrastructure.web.security.CurrentUser
 import com.vertyll.veds.shared.web.http.ETagUtils
 import com.vertyll.veds.shared.web.paging.PageQuery
 import com.vertyll.veds.shared.web.paging.PagedResponse
+import com.vertyll.veds.shared.web.paging.TotalCount
 import com.vertyll.veds.shared.web.security.ScopedToCaller
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.headers.Header
@@ -42,9 +43,10 @@ internal class UserController(
     @Operation(summary = "Get all users")
     fun getAllUsers(
         @Valid @ParameterObject page: PageQuery,
+        @RequestHeader(TotalCount.PREFER, required = false) prefer: String?,
         @RequestParam(required = false) q: String?,
     ): ResponseEntity<PagedResponse<UserResponse>> {
-        val users = userServiceQueries.searchUsers(q.orEmpty(), page.toPageRequest())
+        val users = userServiceQueries.searchUsers(q.orEmpty(), page.toPageRequest(prefer))
         return ResponseEntity.ok(PagedResponse.of(users))
     }
 

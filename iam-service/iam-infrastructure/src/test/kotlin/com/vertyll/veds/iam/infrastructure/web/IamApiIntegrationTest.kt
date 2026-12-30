@@ -159,7 +159,7 @@ internal class IamApiIntegrationTest(
     fun `a role is created, read, changed and deleted, in Keycloak too`() {
         val name = aRoleName()
 
-        createRole(name).andExpect(header().string(HttpHeaders.LOCATION, "roles/$name"))
+        createRole(name).andExpect(header().string(HttpHeaders.LOCATION, "https://api.veds.test/roles/$name"))
 
         mockMvc
             .perform(get("/roles/{name}", name).asAdmin())
@@ -250,7 +250,7 @@ internal class IamApiIntegrationTest(
 
     private fun page(link: String): String =
         mockMvc
-            .perform(get(URI(link)).asAdmin())
+            .perform(get(URI(link)).header("Prefer", "return=total-count").asAdmin())
             .andExpect(status().isOk)
             .andReturn()
             .response.contentAsString

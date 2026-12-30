@@ -22,6 +22,7 @@ spring-boot-starter-oauth2-resource-server = { module = "org.springframework.boo
 spring-boot-restclient = { module = "org.springframework.boot:spring-boot-restclient" }
 micrometer-context-propagation = { module = "io.micrometer:context-propagation" }
 
+springframework-webmvc = { module = "org.springframework:spring-webmvc" }
 springframework-tx = { module = "org.springframework:spring-tx" }
 
 spring-boot-configuration-processor = { module = "org.springframework.boot:spring-boot-configuration-processor" }

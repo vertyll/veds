@@ -21,12 +21,22 @@ internal class PagingAutoConfiguration(
 ) {
     private val seal = CursorSeal(properties)
 
+    /** Names what a service creates. */
+    @Bean
+    fun publicAddress(): PublicAddress = PublicAddress(properties)
+
+    /** Tells a cache what the total of a page depends on. */
+    @Bean
+    fun preferenceAdvice(): PreferenceAdvice = PreferenceAdvice()
+
     /** Opens the `cursor` of a request. */
     @Bean
     fun cursorReader(request: HttpServletRequest): Converter<String, PageCursor> = CursorReader(seal, request)
 
     /** Writes the links of a page. */
     @Bean
-    fun cursorModule(request: HttpServletRequest): JacksonModule =
-        SimpleModule("cursors").addSerializer(CursorWriter(seal, properties, request))
+    fun cursorModule(
+        address: PublicAddress,
+        request: HttpServletRequest,
+    ): JacksonModule = SimpleModule("cursors").addSerializer(CursorWriter(seal, address, request))
 }

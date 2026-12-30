@@ -32,17 +32,16 @@ class ProblemSerialisationTest {
                 Problems.of(
                     HttpStatus.BAD_REQUEST,
                     "common.validationFailed",
-                    instance = "/tasks",
                     properties = mapOf("fields" to mapOf("name" to "common.invalidValue")),
                 ),
             )
 
         val parsed: Map<String, Any> = springMapper().readValue(json, object : TypeReference<Map<String, Any>>() {})
 
-        assertEquals("urn:veds:error:common.validationFailed", parsed["type"])
-        assertEquals("Bad Request", parsed["title"])
+        assertEquals("https://github.com/vertyll/veds/blob/main/docs/problems.md#validation-failed", parsed["type"])
+        assertEquals("Validation failed", parsed["title"])
         assertEquals(400, parsed["status"])
-        assertEquals("/tasks", parsed["instance"])
+        assertNull(parsed["instance"])
         assertEquals("common.validationFailed", parsed["code"])
         assertEquals(mapOf("name" to "common.invalidValue"), parsed["fields"])
         assertNull(parsed["properties"], "extensions must not nest under a holder")

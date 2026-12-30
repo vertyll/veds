@@ -1,7 +1,10 @@
 package com.vertyll.veds.shared.web.error
 
 import org.springframework.http.HttpStatus
+import java.nio.file.Path
+import kotlin.io.path.readText
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
@@ -12,12 +15,11 @@ import kotlin.test.assertNull
 class ProblemsTest {
     @Test
     fun `a refusal names the problem by its catalogue key`() {
-        val problem = Problems.of(HttpStatus.NOT_FOUND, "task.notFound", instance = "/tasks/42")
+        val problem = Problems.of(HttpStatus.NOT_FOUND, "task.notFound")
 
         assertEquals(404, problem.status)
-        assertEquals("urn:veds:error:task.notFound", problem.type.toString())
-        assertEquals("Not Found", problem.title)
-        assertEquals("/tasks/42", problem.instance.toString())
+        assertEquals("https://github.com/vertyll/veds/blob/main/docs/problems.md#task-not-found", problem.type.toString())
+        assertEquals("Task not found", problem.title)
         assertEquals("task.notFound", problem.properties?.get("code"))
     }
 
@@ -41,7 +43,18 @@ class ProblemsTest {
     }
 
     @Test
-    fun `an instance is omitted rather than guessed when the caller has none`() {
-        assertNull(Problems.of(HttpStatus.NOT_FOUND, "task.notFound").instance)
+    fun `what the status says has no type of its own`() {
+        val problem = Problems.of(HttpStatus.FORBIDDEN, Problems.ACCESS_DENIED)
+
+        assertNull(problem.type)
+        assertEquals("Forbidden", problem.title)
+    }
+
+    @Test
+    fun `the problems every service has are described`() {
+        val described = Path.of("../docs/problems.md").readText()
+
+        assertContains(described, "## Validation failed")
+        assertContains(described, "## Csrf token invalid")
     }
 }

@@ -27,7 +27,7 @@ internal class EmailLogPersistenceAdapter(
 
     override fun findAll(pageRequest: PageRequest): PageResult<EmailLog> =
         PageResult
-            .read(pageRequest, repository.count(), EmailLogJpaEntity::keys) { place, limit ->
+            .read(pageRequest, repository::count, EmailLogJpaEntity::keys) { place, limit ->
                 val query =
                     entityManager.createQuery(
                         """

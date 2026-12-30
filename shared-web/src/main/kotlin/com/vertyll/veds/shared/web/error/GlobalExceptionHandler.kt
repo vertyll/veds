@@ -14,7 +14,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestControllerAdvice
-import org.springframework.web.context.request.WebRequest
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import tools.jackson.databind.DatabindException
 
@@ -25,8 +24,8 @@ import tools.jackson.databind.DatabindException
  * kind of failure, so the front-end handles a refusal from any service the same
  * way. What changes is the key, and that comes from the service's own catalogue.
  *
- * `type` identifies the problem; `code` repeats the bare catalogue key so a client
- * can look up its translation without taking the URI apart. `detail` is left out on
+ * `type` is the address of the problem's description; `code` is the catalogue key, by
+ * which a client looks up its translation. `detail` is left out on
  * purpose: RFC 9457 wants prose there, and the prose belongs to
  * `translation-service`, which resolves `code` in the reader's own language.
  *
@@ -46,41 +45,31 @@ class GlobalExceptionHandler {
 
     /** Answers a refusal with the status of its [ErrorKind] and its catalogue key. */
     @ExceptionHandler(ApiException::class)
-    fun handleApiException(
-        ex: ApiException,
-        request: WebRequest,
-    ): ProblemDetail {
+    fun handleApiException(ex: ApiException): ProblemDetail {
         if (ex.error.kind == ErrorKind.MISCONFIGURED) {
             log.error("Misconfiguration: {} params={}", ex.error.key, ex.params, ex)
         } else {
             log.debug("Rejected request: {} params={}", ex.error.key, ex.params, ex)
         }
 
-        return problem(
+        return Problems.of(
             status = ErrorHttpStatusMapper.toStatus(ex.error.kind),
             code = ex.error.key,
-            request = request,
             properties = if (ex.params.isEmpty()) emptyMap() else mapOf("params" to ex.params),
         )
     }
 
     /** Answers a refused authorization with `403`. */
     @ExceptionHandler(AuthorizationDeniedException::class)
-    fun handleAccessDenied(
-        ex: AuthorizationDeniedException,
-        request: WebRequest,
-    ): ProblemDetail {
+    fun handleAccessDenied(ex: AuthorizationDeniedException): ProblemDetail {
         log.debug("Access denied: {}", ex.message)
 
-        return problem(HttpStatus.FORBIDDEN, ACCESS_DENIED, request)
+        return Problems.of(HttpStatus.FORBIDDEN, Problems.ACCESS_DENIED)
     }
 
     /** Answers a request that failed validation with `400` and the fields at fault. */
     @ExceptionHandler(MethodArgumentNotValidException::class)
-    fun handleValidationExceptions(
-        ex: MethodArgumentNotValidException,
-        request: WebRequest,
-    ): ProblemDetail {
+    fun handleValidationExceptions(ex: MethodArgumentNotValidException): ProblemDetail {
         val fields =
             ex.bindingResult.fieldErrors.associate { error ->
                 // A value of the wrong type carries Spring's own sentence, not a key of the catalogue.
@@ -88,42 +77,33 @@ class GlobalExceptionHandler {
             }
         log.debug("Validation rejected: {}", fields)
 
-        return validationProblem(fields, request)
+        return validationProblem(fields)
     }
 
     /** Answers a parameter of the wrong type with `400`, and an identifier in the path that is none with `404`. */
     @ExceptionHandler(MethodArgumentTypeMismatchException::class)
-    fun handleTypeMismatch(
-        ex: MethodArgumentTypeMismatchException,
-        request: WebRequest,
-    ): ProblemDetail {
+    fun handleTypeMismatch(ex: MethodArgumentTypeMismatchException): ProblemDetail {
         log.debug("Unparseable request parameter '{}': {}", ex.name, ex.value)
 
-        if (ex.parameter.hasParameterAnnotation(PathVariable::class.java)) return problem(HttpStatus.NOT_FOUND, NOT_FOUND, request)
-        return validationProblem(mapOf(ex.name to INVALID_VALUE), request)
+        if (ex.parameter.hasParameterAnnotation(PathVariable::class.java)) return Problems.of(HttpStatus.NOT_FOUND, Problems.NOT_FOUND)
+        return validationProblem(mapOf(ex.name to INVALID_VALUE))
     }
 
     /** Answers a parameter whose value means nothing with `400`. */
     @ExceptionHandler(RejectedParameterException::class)
-    fun handleRejectedParameter(
-        ex: RejectedParameterException,
-        request: WebRequest,
-    ): ProblemDetail {
+    fun handleRejectedParameter(ex: RejectedParameterException): ProblemDetail {
         log.debug("Rejected request parameter '{}'", ex.parameter)
 
-        return validationProblem(mapOf(ex.parameter to INVALID_VALUE), request)
+        return validationProblem(mapOf(ex.parameter to INVALID_VALUE))
     }
 
     /** Answers a body that cannot be read with `400`, naming the field whose value could not be, where there is one. */
     @ExceptionHandler(HttpMessageNotReadableException::class)
-    fun handleUnreadableBody(
-        ex: HttpMessageNotReadableException,
-        request: WebRequest,
-    ): ProblemDetail {
+    fun handleUnreadableBody(ex: HttpMessageNotReadableException): ProblemDetail {
         log.debug("Unreadable request body: {}", ex.message)
 
         val field = (ex.cause as? DatabindException)?.let { FieldNames.ofPath(it.path) }
-        return validationProblem(if (field == null) emptyMap() else mapOf(field to INVALID_VALUE), request)
+        return validationProblem(if (field == null) emptyMap() else mapOf(field to INVALID_VALUE))
     }
 
     /**
@@ -139,10 +119,7 @@ class GlobalExceptionHandler {
      * in one. A client reads `status` for these, which is what it means.
      */
     @ExceptionHandler(Exception::class)
-    fun handleUnexpected(
-        ex: Exception,
-        request: WebRequest,
-    ): ProblemDetail {
+    fun handleUnexpected(ex: Exception): ProblemDetail {
         if (ex is ErrorResponse) {
             log.debug("Rejected by the framework: {} {}", ex.statusCode, ex.javaClass.simpleName)
             return ex.body
@@ -150,31 +127,14 @@ class GlobalExceptionHandler {
 
         log.error("Unhandled exception", ex)
 
-        return problem(HttpStatus.INTERNAL_SERVER_ERROR, UNEXPECTED_ERROR, request)
+        return Problems.of(HttpStatus.INTERNAL_SERVER_ERROR, Problems.UNEXPECTED_ERROR)
     }
 
-    private fun validationProblem(
-        fields: Map<String, String>,
-        request: WebRequest,
-    ): ProblemDetail =
-        problem(
+    private fun validationProblem(fields: Map<String, String>): ProblemDetail =
+        Problems.of(
             status = HttpStatus.BAD_REQUEST,
             code = VALIDATION_FAILED,
-            request = request,
             properties = if (fields.isEmpty()) emptyMap() else mapOf("fields" to fields),
-        )
-
-    private fun problem(
-        status: HttpStatus,
-        code: String,
-        request: WebRequest,
-        properties: Map<String, Any> = emptyMap(),
-    ): ProblemDetail =
-        Problems.of(
-            status = status,
-            code = code,
-            instance = request.getDescription(false).removePrefix("uri="),
-            properties = properties,
         )
 
     /** The order of this advice among the others. */
@@ -186,10 +146,7 @@ class GlobalExceptionHandler {
          */
         const val ADVICE_ORDER: Int = Ordered.HIGHEST_PRECEDENCE + 10
 
-        private const val ACCESS_DENIED = "common.accessDenied"
-        private const val NOT_FOUND = "common.notFound"
         private const val VALIDATION_FAILED = "common.validationFailed"
-        private const val UNEXPECTED_ERROR = "common.unexpectedError"
         private const val INVALID_VALUE = "common.invalidValue"
     }
 }

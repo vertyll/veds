@@ -24,6 +24,8 @@ import com.vertyll.veds.shared.web.http.ETagUtils
 import com.vertyll.veds.shared.web.http.SortQuery
 import com.vertyll.veds.shared.web.paging.PageQuery
 import com.vertyll.veds.shared.web.paging.PagedResponse
+import com.vertyll.veds.shared.web.paging.PublicAddress
+import com.vertyll.veds.shared.web.paging.TotalCount
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
@@ -45,7 +47,6 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
-import java.net.URI
 import java.time.Instant
 import java.util.Locale
 import java.util.UUID
@@ -56,6 +57,7 @@ import java.util.UUID
 internal class TaskController(
     private val taskCommands: TaskCommandUseCase,
     private val taskQueries: TaskQueryUseCase,
+    private val address: PublicAddress,
 ) {
     // Each request parameter is bound and documented on its own, as the endpoint's contract.
     @GetMapping("/projects/{projectId}/tasks")
@@ -77,6 +79,7 @@ internal class TaskController(
         @RequestParam("only_active", defaultValue = "true") onlyActive: Boolean,
         @Parameter(description = "The fields to sort by, such as `-priority,due_date`") @RequestParam(required = false) sort: String?,
         @Valid @ParameterObject page: PageQuery,
+        @RequestHeader(TotalCount.PREFER, required = false) prefer: String?,
         locale: Locale,
     ): ResponseEntity<PagedResponse<TaskListItemResponse>> {
         val params =
@@ -93,7 +96,7 @@ internal class TaskController(
                 completedSince = completedSince,
                 onlyActive = onlyActive,
                 sort = SortQuery.parse<TaskSortField>(sort).map { TaskSortOrder(it.field, it.descending) },
-                page = page.toPageRequest(),
+                page = page.toPageRequest(prefer),
             )
         val tasks =
             taskQueries.searchTasks(
@@ -121,7 +124,7 @@ internal class TaskController(
         request: CreateTaskRequest,
     ): ResponseEntity<TaskResponse> {
         val task = taskCommands.createTask(request.toCommand(projectId), CurrentUser.actorOf(jwt))
-        return ResponseEntity.created(URI.create("../../tasks/${task.id}")).body(task)
+        return ResponseEntity.created(address.of("tasks", task.id)).body(task)
     }
 
     @GetMapping("/tasks/assigned-to-me")
@@ -129,11 +132,12 @@ internal class TaskController(
     fun getAssignedTasks(
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @ParameterObject page: PageQuery,
+        @RequestHeader(TotalCount.PREFER, required = false) prefer: String?,
         locale: Locale,
     ): ResponseEntity<PagedResponse<AssignedTaskResponse>> =
         ResponseEntity.ok(
             PagedResponse.of(
-                taskQueries.getAssignedTasks(CurrentUser.idOf(jwt), page.toPageRequest(), CurrentUser.languageOf(locale)),
+                taskQueries.getAssignedTasks(CurrentUser.idOf(jwt), page.toPageRequest(prefer), CurrentUser.languageOf(locale)),
             ),
         )
 

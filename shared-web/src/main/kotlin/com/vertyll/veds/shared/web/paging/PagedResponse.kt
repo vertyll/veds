@@ -10,8 +10,8 @@ import io.swagger.v3.oas.annotations.media.Schema
 data class PagedResponse<T>(
     /** The entries of the page. */
     val items: List<T>,
-    /** How many entries the whole list has. */
-    val total: Long,
+    /** How many entries the whole list has, for who asks for it with [TotalCount.PREFER]. */
+    val total: Long?,
     /** This page. */
     @field:Schema(implementation = String::class, format = "uri")
     val self: PageCursor,

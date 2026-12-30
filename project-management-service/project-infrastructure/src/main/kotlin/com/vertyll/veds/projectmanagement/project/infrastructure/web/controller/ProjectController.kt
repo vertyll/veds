@@ -16,6 +16,8 @@ import com.vertyll.veds.shared.web.http.ETagUtils
 import com.vertyll.veds.shared.web.http.SortQuery
 import com.vertyll.veds.shared.web.paging.PageQuery
 import com.vertyll.veds.shared.web.paging.PagedResponse
+import com.vertyll.veds.shared.web.paging.PublicAddress
+import com.vertyll.veds.shared.web.paging.TotalCount
 import com.vertyll.veds.shared.web.security.AuthorizedInUseCase
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
@@ -38,7 +40,6 @@ import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
-import java.net.URI
 import java.util.Locale
 import java.util.UUID
 
@@ -49,6 +50,7 @@ import java.util.UUID
 internal class ProjectController(
     private val projectServiceCommands: ProjectCommandUseCase,
     private val projectServiceQueries: ProjectQueryUseCase,
+    private val address: PublicAddress,
 ) {
     // Each request parameter is bound and documented on its own, as the endpoint's contract.
     @GetMapping
@@ -62,6 +64,7 @@ internal class ProjectController(
         @RequestParam("owned_only", defaultValue = "false") ownedOnly: Boolean,
         @Parameter(description = "The fields to sort by, such as `-updated_at,name`") @RequestParam(required = false) sort: String?,
         @Valid @ParameterObject page: PageQuery,
+        @RequestHeader(TotalCount.PREFER, required = false) prefer: String?,
     ): ResponseEntity<PagedResponse<ProjectListItemResponse>> {
         val actorId = CurrentUser.idOf(jwt)
         val params =
@@ -71,7 +74,7 @@ internal class ProjectController(
                 onlyActive = onlyActive,
                 ownedOnly = ownedOnly,
                 sort = SortQuery.parse<ProjectSortField>(sort).map { ProjectSortOrder(it.field, it.descending) },
-                page = page.toPageRequest(),
+                page = page.toPageRequest(prefer),
             )
         val projects = projectServiceQueries.searchProjects(params, actorId)
         return ResponseEntity.ok(PagedResponse.of(projects))
@@ -91,7 +94,7 @@ internal class ProjectController(
         request: CreateProjectRequest,
     ): ResponseEntity<ProjectResponse> {
         val project = projectServiceCommands.createProject(request.toCommand(), CurrentUser.identityOf(jwt).toActor())
-        return ResponseEntity.created(URI.create("projects/${project.id}")).body(project)
+        return ResponseEntity.created(address.of("projects", project.id)).body(project)
     }
 
     @GetMapping("/{projectId}")

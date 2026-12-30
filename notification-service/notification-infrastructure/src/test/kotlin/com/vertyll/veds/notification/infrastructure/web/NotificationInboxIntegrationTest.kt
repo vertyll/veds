@@ -29,7 +29,7 @@ internal class NotificationInboxIntegrationTest(
     fun `the health endpoint is open and the inbox needs a token`() {
         mockMvc.perform(get("/actuator/health")).andExpect(status().isOk)
 
-        mockMvc.perform(get("/notifications")).andExpect(status().isUnauthorized)
+        mockMvc.perform(get("/notifications").header("Prefer", "return=total-count")).andExpect(status().isUnauthorized)
     }
 
     @Test
@@ -39,7 +39,7 @@ internal class NotificationInboxIntegrationTest(
         notifications.save(Notification.create(UUID.randomUUID(), NotificationType.TASK_ASSIGNED))
 
         mockMvc
-            .perform(get("/notifications").with(caller(reader)))
+            .perform(get("/notifications").header("Prefer", "return=total-count").with(caller(reader)))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.total").value(1))
             .andExpect(jsonPath("$.items[0].id").value(own.id.toString()))
@@ -56,6 +56,7 @@ internal class NotificationInboxIntegrationTest(
         mockMvc
             .perform(
                 get("/notifications")
+                    .header("Prefer", "return=total-count")
                     .param("project_id", project.toString())
                     .param("type", NotificationType.TASK_CREATED.name)
                     .with(caller(reader)),
@@ -71,7 +72,7 @@ internal class NotificationInboxIntegrationTest(
         notifications.save(Notification.create(reader, NotificationType.TASK_ASSIGNED).markRead())
 
         mockMvc
-            .perform(get("/notifications").param("only_unread", "true").with(caller(reader)))
+            .perform(get("/notifications").header("Prefer", "return=total-count").param("only_unread", "true").with(caller(reader)))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.total").value(1))
             .andExpect(jsonPath("$.items[0].id").value(unread.id.toString()))
@@ -80,7 +81,7 @@ internal class NotificationInboxIntegrationTest(
     @Test
     fun `a token whose subject is no identifier is refused, naming the claim`() {
         mockMvc
-            .perform(get("/notifications").with(jwt().jwt { it.subject("not-a-uuid") }))
+            .perform(get("/notifications").header("Prefer", "return=total-count").with(jwt().jwt { it.subject("not-a-uuid") }))
             .andExpect(status().isForbidden)
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
     }
