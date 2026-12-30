@@ -24,6 +24,6 @@
   "validation.translation.valueRequired": "Translation text is required.",
   "validation.translation.keyRequired": "Key is required.",
   "validation.translation.sourceServiceRequired": "Source service is required.",
-  "validation.translation.entriesRequired": "The catalogue is empty.",
+  "validation.translation.entriesRequired": "The catalog is empty.",
   "validation.translation.defaultValuesRequired": "No default values were supplied."
 }

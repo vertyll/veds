@@ -22,7 +22,7 @@
   "validation.project.nameRequired": "Project name is required.",
   "validation.project.nameTooLong": "Project name is too long.",
   "validation.project.descriptionTooLong": "Description is too long.",
-  "validation.project.colorRequired": "Colour is required.",
+  "validation.project.colorRequired": "Color is required.",
   "validation.project.translationsRequired": "At least one translation is required.",
   "validation.project.translationNameRequired": "Translation name is required.",
   "validation.project.inviteeEmailRequired": "E-mail address is required.",
